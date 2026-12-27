@@ -149,7 +149,7 @@ TaBear speaks English and Spanish today. A language is a folder of text files, n
   <a href="https://github.com/rgment-dev/Tabear/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rgment-dev/Tabear/ci.yml?style=flat-square&logo=github-actions&label=Build" alt="Build Status"/></a>
   <a href="https://sonarcloud.io/summary/overall?id=rgdevment_LinkUnbound"><img src="https://img.shields.io/sonar/quality_gate/rgdevment_LinkUnbound?server=https%3A%2F%2Fsonarcloud.io&style=flat-square&logo=sonarcloud&label=Quality%20Gate" alt="Quality Gate"/></a>
   <a href="https://github.com/rgment-dev/Tabear/actions/workflows/mutants-sweep.yml"><img src="https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2Frgment-dev%2FTabear%2Fscore%2Fmutants.json" alt="Mutation score"/></a>
-  <a href="https://dashboard.stryker-mutator.io/reports/github.com/rgdevment/LinkUnbound/main"><img src="https://img.shields.io/endpoint?style=flat-square&label=window%20logic&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Frgdevment%2FLinkUnbound%2Fmain" alt="Window mutation score"/></a>
+  <a href="https://dashboard.stryker-mutator.io/reports/github.com/rgment-dev/Tabear/main"><img src="https://img.shields.io/endpoint?style=flat-square&label=window%20logic&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Frgment-dev%2FTabear%2Fmain" alt="Window mutation score"/></a>
   <a href="https://sonarcloud.io/summary/overall?id=rgdevment_LinkUnbound"><img src="https://img.shields.io/sonar/coverage/rgdevment_LinkUnbound?server=https%3A%2F%2Fsonarcloud.io&style=flat-square&logo=sonarcloud&label=Coverage" alt="Coverage"/></a>
 </p>
 
