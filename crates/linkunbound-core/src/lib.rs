@@ -11,6 +11,7 @@ pub mod home;
 mod hostile;
 mod i18n;
 mod icons;
+pub mod intercept;
 pub mod journal;
 mod launch;
 pub mod manager;
