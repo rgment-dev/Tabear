@@ -112,9 +112,10 @@ a little slower.
 
 When you add an application that is not on the list, or change which one it is,
 TaBear reads once, from its open window, the address its own interface comes
-from, such as `https://claude.ai`. That is how it tells the application from a
-page shown inside it. `intercept.json` keeps that address, the applications you
-chose and your patterns. **Reset the configuration** deletes it.
+from, such as `https://claude.ai`. To read it, it turns on that application's
+accessibility support. With that address it tells the application from a page
+shown inside it. `intercept.json` keeps that address, the applications you chose
+and your patterns. **Reset the configuration** deletes it.
 
 While you add or change an application, TaBear shows you the ones you have
 open, by name and icon, and does not store that list.

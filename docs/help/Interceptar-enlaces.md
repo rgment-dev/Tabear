@@ -65,4 +65,4 @@ Son cosas distintas. Aquí eliges en qué apps TaBear recibe tus clics. En [[Reg
 
 ## Tu privacidad
 
-TaBear solo mira en las apps que marcaste, y solo cuando haces clic. Lee si hay un enlace y cuál es. No guarda nada. El detalle está en [Privacidad](Privacidad#interceptar-enlaces).
+TaBear solo lee enlaces en las apps que marcaste, y solo cuando haces clic. No los guarda. El detalle está en [Privacidad](Privacidad#interceptar-enlaces).

@@ -16,7 +16,7 @@
       },
       {
         "title": "Solo donde tú digas",
-        "said": "TaBear mira solo en las apps que marques, y solo al hacer clic, si hay un enlace y cuál es. No guarda nada. La política de privacidad ya lo cuenta con todo detalle."
+        "said": "TaBear solo lee enlaces en las apps que marques, y solo cuando haces clic. No los guarda. La política de privacidad ya lo cuenta con todo detalle."
       }
     ],
     "en": [
@@ -30,7 +30,7 @@
       },
       {
         "title": "Only where you say",
-        "said": "TaBear looks only in the apps you tick, and only when you click, at whether there is a link and which one. It stores nothing. The privacy policy now tells it in full."
+        "said": "TaBear only reads links in the apps you tick, and only when you click. It does not store them. The privacy policy now tells it in full."
       }
     ]
   },

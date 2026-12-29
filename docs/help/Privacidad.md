@@ -32,7 +32,7 @@ Esta página es la versión corta. La política completa es [PRIVACY.md](https:/
 
 Mientras está encendido y una de esas apps está abierta, Windows le avisa a TaBear de lo que hace el ratón en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Para responder a tiempo enciende la accesibilidad de las apps marcadas, y eso puede hacerlas un poco más lentas.
 
-Cuando agregas una app que no está en la lista, o cambias cuál es, TaBear lee una sola vez, en su ventana abierta, la dirección de donde sale su interfaz, como `https://claude.ai`. Así distingue la app de una página que se ve dentro de ella. `intercept.json` guarda esa dirección, las apps que elegiste y tus patrones, y **Restablecer la configuración** lo borra.
+Cuando agregas una app que no está en la lista, o cambias cuál es, TaBear lee una sola vez, en su ventana abierta, la dirección de donde sale su interfaz, como `https://claude.ai`. Para leerla, enciende la accesibilidad de esa app. Con esa dirección distingue la app de una página que se ve dentro de ella. `intercept.json` guarda esa dirección, las apps que elegiste y tus patrones, y **Restablecer la configuración** lo borra.
 
 Mientras agregas o cambias una app, TaBear te muestra las que tienes abiertas, con su nombre y su ícono, y no guarda esa lista.
 

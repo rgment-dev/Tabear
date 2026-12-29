@@ -65,4 +65,4 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 
 ## Your privacy
 
-TaBear only looks in the apps you ticked, and only when you click. It reads whether there's a link and which one. Nothing is stored. The details are in [Privacy](Privacy#intercept-links).
+TaBear only reads links in the apps you ticked, and only when you click. It doesn't store them. The details are in [Privacy](Privacy#intercept-links).

@@ -32,7 +32,7 @@ This page is the short version. The full policy is [PRIVACY.md](https://github.c
 
 While it's on and one of those apps is open, Windows tells TaBear about the mouse in every app. In the ones you didn't tick, it only checks which app it is and lets the click through. To answer in time, it turns on the accessibility support of the apps you ticked, which can make them a little slower.
 
-When you add an app that isn't on the list, or change which one it is, TaBear reads once, from its open window, the address its own interface comes from, such as `https://claude.ai`. That's how it tells the app from a page shown inside it. `intercept.json` keeps that address, the apps you chose and your patterns, and **Reset the configuration** deletes it.
+When you add an app that isn't on the list, or change which one it is, TaBear reads once, from its open window, the address its own interface comes from, such as `https://claude.ai`. To read it, it turns on that app's accessibility support. With that address it tells the app from a page shown inside it. `intercept.json` keeps that address, the apps you chose and your patterns, and **Reset the configuration** deletes it.
 
 While you add or change an app, TaBear shows you the ones you have open, by name and icon, and doesn't store that list.
 
