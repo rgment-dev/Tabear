@@ -23,3 +23,6 @@ mod tests;
 
 #[cfg(test)]
 mod editing;
+
+#[cfg(test)]
+mod local;
