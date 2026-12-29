@@ -217,8 +217,11 @@ impl Tap {
                 std::ptr::from_ref(self).cast_mut().cast(),
             )
         };
-        let source = CFMachPort::new_run_loop_source(None, port.as_deref(), 0);
-        let (Some(port), Some(source), Some(here)) = (port, source, CFRunLoop::current()) else {
+        let Some(port) = port else {
+            return;
+        };
+        let source = CFMachPort::new_run_loop_source(None, Some(&port), 0);
+        let (Some(source), Some(here)) = (source, CFRunLoop::current()) else {
             return;
         };
         // The first look at the windows takes several times longer than the rest.
