@@ -68,8 +68,7 @@ pub fn largest_window(processes: &[i32]) -> Option<Seen> {
         .iter()
         .flat_map(|process| {
             let app = Seen::app(*process);
-            // Chromium builds its pages for whoever asks what the app itself is, and for no less.
-            let _ = app.read();
+            app.wake();
             app.all("AXWindows")
         })
         .filter(|window| !window.is_minimised())
@@ -113,6 +112,11 @@ pub struct Seen(CFRetained<AXUIElement>);
 impl Seen {
     fn app(process: i32) -> Self {
         Self(unsafe { AXUIElement::new_application(process) })
+    }
+
+    /// Chromium builds its pages for whoever asks what the app itself is, and for no less.
+    fn wake(&self) {
+        drop(self.read());
     }
 
     fn at(&self, at: CGPoint) -> Option<Self> {
