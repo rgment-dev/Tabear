@@ -600,5 +600,10 @@
   "interceptReading": "正在查看应用的窗口…",
   "interceptDeleted": "已删除 {{app}}",
   "interceptElevated": "该应用正以管理员身份运行，TaBear 无法查看。请以普通方式打开它，然后重试",
-  "interceptNoPage": "TaBear 无法识别该应用的窗口，因此无法拦截其中的链接"
+  "interceptNoPage": "TaBear 无法识别该应用的窗口，因此无法拦截其中的链接",
+  "interceptWaiting": "已开启，但还不能工作：缺少一项权限。",
+  "interceptPermissionTitle": "缺少一项权限",
+  "interceptPermissionBody": "请在系统设置 › 隐私与安全性 › 辅助功能中开启 TaBear。它用来找到你点击的链接，且仅限于你勾选的应用。",
+  "interceptPermissionGo": "打开系统设置",
+  "interceptNotAllowed": "TaBear 需要“辅助功能”权限才能查看该应用。请开启后再保存一次"
 }

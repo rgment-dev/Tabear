@@ -34,6 +34,7 @@ const KEYS = [
   "corners",
   "findsLeftovers",
   "font",
+  "interceptingNeedsPermission",
   "interceptsLinks",
   "localeVariant",
   "name",
@@ -56,6 +57,7 @@ describe("every system file", () => {
     expect(typeof value.blursBehind).toBe("boolean");
     expect(typeof value.offersUpdates).toBe("boolean");
     expect(typeof value.interceptsLinks).toBe("boolean");
+    expect(typeof value.interceptingNeedsPermission).toBe("boolean");
     const held = value.name === "macos" ? "metaKey" : "ctrlKey";
     expect(value.command).toEqual({ held, said: held === "metaKey" ? "⌘" : "Ctrl" });
   });
@@ -108,9 +110,11 @@ it("only linux does without the blur behind the page", () => {
   expect([...new Set(without)]).toEqual(["linux"]);
 });
 
-it("only windows offers to intercept links", () => {
+it("windows and macos offer to intercept links, and only macos needs a permission for it", () => {
   const offered = systems.filter((s) => s.value.interceptsLinks).map((s) => s.file);
-  expect(offered).toEqual(["windows"]);
+  expect(offered.sort()).toEqual(["macos", "windows"]);
+  const asking = systems.filter((s) => s.value.interceptingNeedsPermission).map((s) => s.file);
+  expect(asking).toEqual(["macos"]);
 });
 
 describe("the system the window runs on", () => {

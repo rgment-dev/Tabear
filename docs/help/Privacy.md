@@ -16,7 +16,7 @@ This page is the short version. The full policy is [PRIVACY.md](https://github.c
 | **Icons** | `icons\` | Extracted from your browsers, to show them in the picker |
 | The last **update check** | `update.json` | So it doesn't ask GitHub more than once a day |
 | The **apps links came from** | `apps-seen.json` | Only which app, how many links and when the last one came, for the latest 50, to offer them when you write a rule. Never a link |
-| The apps in **Intercept links** (Windows) | `intercept.json` | Which ones you chose, where each one's interface comes from and your patterns. Never a link |
+| The apps in **Intercept links** (Windows and macOS) | `intercept.json` | Which ones you chose, where each one's interface comes from and your patterns. Never a link |
 | A **log** | `tabear.log` | What failed and when TaBear started or updated, redacted (below) |
 
 ## What it never keeps
@@ -28,9 +28,11 @@ This page is the short version. The full policy is [PRIVACY.md](https://github.c
 
 ## Intercept links
 
-**[[Intercept links|Intercept-Links]]**, on Windows, is off until you turn it on, and it only looks in the apps you tick. When you click in one of them, TaBear asks Windows whether there is a link under the pointer, what its address is and which page holds it. It reads nothing else in that window, and never what you type: of the keyboard, it only checks whether you're holding `Ctrl`, `Shift`, `Alt` or the Windows key, to leave that click alone. The address is treated like any other link: held in memory while it's routed, and not stored.
+**[[Intercept links|Intercept-Links]]**, on Windows and macOS, is off until you turn it on, and it only looks in the apps you tick. When you click in one of them, TaBear asks the system whether there is a link under the pointer, what its address is and which page holds it. It reads nothing else in that window, and never what you type: of the keyboard, it only checks whether you're holding `Ctrl`, `Shift`, `Alt` or the Windows key (on a Mac, `⌃`, `⇧`, `⌥` or `⌘`), to leave that click alone. The address is treated like any other link: held in memory while it's routed, and not stored.
 
-While it's on and one of those apps is open, Windows tells TaBear about the mouse in every app. In the ones you didn't tick, it only checks which app it is and lets the click through. To answer in time, it turns on the accessibility support of the apps you ticked, which can make them a little slower.
+**On Windows**, while it's on and one of those apps is open, the system tells TaBear about the mouse in every app. In the ones you didn't tick, it only checks which app it is and lets the click through. To answer in time, it turns on the accessibility support of the apps you ticked, which can make them a little slower.
+
+**On a Mac**, it needs the **Accessibility** permission. macOS asks you for it when you turn Intercept links on, never before. That permission allows much more, such as reading what other apps show or controlling them; TaBear only uses it to learn of the click, hold it back while it looks and read the link and, when you add an app, where its interface comes from. While it's on and one of those apps is open, macOS tells TaBear each time you press, drag or release the main mouse button, in every app. In the ones you didn't tick, it only checks which app it is and lets the click through. When you click in an app you ticked, it turns on its accessibility support until you close it, which can make it a little slower. You can take the permission back whenever you like, in **System Settings › Privacy & Security › Accessibility**, and TaBear stops looking.
 
 When you add an app that isn't on the list, or change which one it is, TaBear reads once, from its open window, the address its own interface comes from, such as `https://claude.ai`. To read it, it turns on that app's accessibility support. With that address it tells the app from a page shown inside it. `intercept.json` keeps that address, the apps you chose and your patterns, and **Reset the configuration** deletes it.
 

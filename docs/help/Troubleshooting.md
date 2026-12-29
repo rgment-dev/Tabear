@@ -31,6 +31,10 @@ It's in the hidden icons, behind the `^` at the right of the taskbar. Windows ke
 
 Closing the settings window never stops TaBear; only **Exit** in the tray menu does.
 
+## Intercept links is on and does nothing (Mac)
+
+Almost always, the **Accessibility** permission is missing. In **System Settings › Privacy & Security › Accessibility**, turn TaBear on. If it's already on there and still doesn't work, turn it off and on again. See [[Intercept links|Intercept-Links]].
+
 ## A browser isn't in the picker
 
 1. **Settings › Browsers › Search again.** Useful if you installed it after TaBear.

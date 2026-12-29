@@ -24,5 +24,7 @@
   "defaultsIntro": "To ask you, macOS has to send the links to TaBear.",
   "defaultsGo": "Use TaBear for everything",
   "defaultsHow": "macOS asks you once: choose «Use TaBear».",
-  "defaultsWaitingNote": "It shows here as soon as you answer."
+  "defaultsWaitingNote": "It shows here as soon as you answer.",
+  "interceptOther": "Another, by its name…",
+  "interceptProgram": "Name, such as Slack"
 }

@@ -56,22 +56,34 @@ const OURS: [&str; 2] = ["linkunbound", "tabear"];
 
 /// Names no Windows program carries.
 const NEVER_ELSEWHERE: &[&str] = &[
+    "callpod",
+    "citrix",
     "connections",
     "edge",
     "edgemac",
     "epiphany",
     "firefoxdeveloperedition",
+    "keepassium",
+    "keepersecurity",
     "keychainaccess",
+    "macpass",
     "nightly",
     "onepassword",
     "onepassword7",
     "operagx",
+    "p5sys",
+    "parallels",
+    "parsec",
+    "pass",
+    "passwordmanager",
     "passwords",
     "rdc",
     "remmina",
+    "remotedesktop",
     "safari",
     "safaritechnologypreview",
     "screensharing",
+    "strongbox",
     "torbrowser",
 ];
 
@@ -86,7 +98,8 @@ pub(super) fn by_name(program: &Program) -> bool {
 }
 
 /// The list above and every browser this machine is known to have, hand-added ones included.
-pub(super) fn barred(program: &Program, browsers: &[Browser]) -> bool {
+#[must_use]
+pub fn barred(program: &Program, browsers: &[Browser]) -> bool {
     by_name(program) || browsers.iter().any(|browser| is_browser(program, browser))
 }
 

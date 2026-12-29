@@ -52,7 +52,7 @@ Closing the settings window frees its memory; the resident keeps working. Only *
 
 ## Apps with their own browser
 
-Some apps open links inside their own window, and then they never reach TaBear. On Windows you can get them back: see [[Intercept links|Intercept-Links]].
+Some apps open links inside their own window, and then they never reach TaBear. On Windows and macOS you can get them back: see [[Intercept links|Intercept-Links]].
 
 ## What it can't intercept
 

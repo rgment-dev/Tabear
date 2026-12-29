@@ -12,6 +12,7 @@ mod program;
 mod reach;
 mod watched;
 
+pub use barred::barred;
 pub use catalogue::{Catalogue, CatalogueError, Listed, bundled};
 pub use chosen::{Chosen, Custom, FILE, Standing, UNREAD};
 pub use edits::{Draft, Refused};

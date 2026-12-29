@@ -24,5 +24,7 @@
   "defaultsIntro": "为了向你询问，macOS 必须将链接发送给 TaBear。",
   "defaultsGo": "全部使用 TaBear",
   "defaultsHow": "macOS 只询问一次：选择“使用 TaBear”。",
-  "defaultsWaitingNote": "你回答后会立即显示在这里。"
+  "defaultsWaitingNote": "你回答后会立即显示在这里。",
+  "interceptOther": "其他应用，按名称指定…",
+  "interceptProgram": "名称，例如 Slack"
 }

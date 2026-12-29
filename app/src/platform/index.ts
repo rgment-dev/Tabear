@@ -21,6 +21,8 @@ export interface Platform {
   readonly offersUpdates: boolean;
   /// Whether tabear can take a click on a link inside another app, and so offers to.
   readonly interceptsLinks: boolean;
+  /// Whether the system asks the person before tabear may do so.
+  readonly interceptingNeedsPermission: boolean;
   /// The key that goes with a letter in a shortcut, as a keyboard event names it and as it is written.
   readonly command: { readonly held: "ctrlKey" | "metaKey"; readonly said: string };
   /// The corners of the window, a card, a control, a key and a button, in pixels: the redesign's

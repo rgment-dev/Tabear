@@ -1,6 +1,6 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CustomApp, Found, Interception, ListedApp, Standing } from "../../intercept";
 import { events, heard } from "../../tests/window";
 import InterceptWindow from "./Window";
@@ -39,6 +39,8 @@ type Args = { id: string; on: boolean; draft: Omit<CustomApp, "id" | "on"> };
 type Answer = (args: Args) => Promise<unknown>;
 
 let saved: Interception;
+/// What macOS answers about the permission.
+let allowed = true;
 
 /// What the commands would leave on disk, and what they answer.
 function backend(
@@ -69,6 +71,8 @@ function backend(
     intercept_add: ({ draft }) =>
       put({ customs: [...saved.customs, { ...draft, id: "custom:7", on: true }] }),
     intercept_remove: ({ id }) => put({ customs: saved.customs.filter((one) => one.id !== id) }),
+    intercept_allowed: () => Promise.resolve(allowed),
+    intercept_open_permission: () => Promise.resolve(null),
     settings_painted: () => Promise.resolve(null),
     ...overrides,
   };
@@ -91,8 +95,19 @@ const rowsOf = (title: string) =>
   [...section(title).querySelectorAll("[data-row]")].map((row) => row.getAttribute("data-row"));
 const search = () => screen.queryByRole("searchbox", { name: "Buscar una app" });
 
+const system = Object.getOwnPropertyDescriptor(navigator, "platform");
+const onAMac = () =>
+  Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+
 beforeEach(() => {
   invoke.mockReset();
+  allowed = true;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  if (system) Object.defineProperty(navigator, "platform", system);
+  else Reflect.deleteProperty(navigator, "platform");
 });
 
 describe("the window to intercept links", () => {
@@ -350,5 +365,52 @@ describe("the window to intercept links", () => {
     await userEvent.click(button("Eliminar"));
     expect(await screen.findByRole("alert")).toBeVisible();
     expect(screen.queryByRole("region", { name: "Mine eliminada" })).toBeNull();
+  });
+
+  describe("the permission macOS asks for", () => {
+    const missing = () => screen.queryByText("Falta un permiso", { ignore: "[role=status] *" });
+    const later = () => act(() => vi.advanceTimersByTimeAsync(1500));
+
+    it("shows and hides the notice by itself as it is given and taken back", async () => {
+      onAMac();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      allowed = false;
+      backend({ listed: [listed("Slack", "on")] });
+      await mount();
+      expect(missing()).toBeVisible();
+      expect(screen.getByText("Encendido, pero aún no funciona: falta un permiso.")).toBeVisible();
+      allowed = true;
+      await later();
+      expect(missing()).toBeNull();
+      expect(screen.getByText(/Haces clic en un enlace/)).toBeVisible();
+      allowed = false;
+      await later();
+      expect(missing()).toBeVisible();
+    });
+
+    it("is not asked about while it is off", async () => {
+      onAMac();
+      allowed = false;
+      backend({ on: false });
+      await mount();
+      expect(calls("intercept_allowed")).toHaveLength(0);
+      expect(missing()).toBeNull();
+    });
+
+    it("does not show the notice when nobody can say whether it is there", async () => {
+      onAMac();
+      backend({}, [], { intercept_allowed: () => Promise.reject("gone") });
+      await mount();
+      expect(missing()).toBeNull();
+    });
+
+    it("leads to where it is given", async () => {
+      onAMac();
+      allowed = false;
+      backend({});
+      await mount();
+      await userEvent.click(button("Abrir Ajustes del Sistema"));
+      expect(calls("intercept_open_permission")).toHaveLength(1);
+    });
   });
 });

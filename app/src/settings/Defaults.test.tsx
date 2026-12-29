@@ -73,6 +73,7 @@ function answers(overrides: Record<string, () => Promise<unknown>> = {}) {
     if (cmd === "system_legacy") return Promise.resolve(null);
     if (cmd === "apps_list") return Promise.resolve([]);
     if (cmd === "intercept_get") return Promise.resolve(NOTHING_INTERCEPTED);
+    if (cmd === "intercept_allowed") return Promise.resolve(true);
     return Promise.resolve(BASE);
   });
 }
@@ -1076,8 +1077,8 @@ describe("the line to intercept links", () => {
   const SWITCH = "Interceptar enlaces de otras apps";
   const lever = () => screen.findByRole("switch", { name: SWITCH });
 
-  it.each(["mac", "linux"] as const)("is not offered on %s, nor asked about", async (system) => {
-    on(system);
+  it("is not offered on Linux, nor asked about", async () => {
+    on("linux");
     view();
     await act(async () => {});
     expect(screen.queryByRole("switch", { name: SWITCH })).toBeNull();
@@ -1108,6 +1109,33 @@ describe("the line to intercept links", () => {
     expect(invoke).toHaveBeenCalledWith("intercept_set_on", { on: true });
     expect(await screen.findByText("Encendido. Ahora elige las apps.")).toBeVisible();
     expect(await lever()).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("says on a Mac that a permission is missing only once it is on, and opens where it is given", async () => {
+    on("mac");
+    answers({
+      intercept_allowed: () => Promise.resolve(false),
+      intercept_set_on: () => Promise.resolve({ ...INTERCEPTED }),
+    });
+    const seen = vi.fn();
+    Element.prototype.scrollIntoView = seen;
+    view();
+    await lever();
+    expect(calls("intercept_allowed")).toBe(0);
+    expect(screen.queryByText("Falta un permiso")).toBeNull();
+    await userEvent.click(await lever());
+    expect(await screen.findByText(/^Activa TaBear en Ajustes del Sistema/)).toBeVisible();
+    expect(screen.getByText("Encendido, pero aún no funciona: falta un permiso.")).toBeVisible();
+    expect(seen).toHaveBeenCalledWith({ block: "nearest" });
+    await userEvent.click(button("Abrir Ajustes del Sistema"));
+    expect(calls("intercept_open_permission")).toBe(1);
+  });
+
+  it("asks nothing about a permission on Windows", async () => {
+    answers({ intercept_get: () => Promise.resolve(INTERCEPTED) });
+    view();
+    await screen.findByText("Encendido en 2 apps.");
+    expect(calls("intercept_allowed")).toBe(0);
   });
 
   it("says why the switch could not be moved, and stays as it was", async () => {

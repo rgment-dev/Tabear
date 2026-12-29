@@ -277,6 +277,8 @@ fn answers() -> BTreeMap<&'static str, Value> {
         ("intercept_show", nothing.clone()),
         ("intercept_found", to(vec![Found::sample()])),
         ("intercept_apps", to(vec![Addable::sample()])),
+        ("intercept_allowed", json!(true)),
+        ("intercept_open_permission", nothing.clone()),
         ("intercept_pages", json!(["https://app.example.com/"])),
         ("report_text", json!("TaBear report, format 1")),
         ("report_copy", nothing.clone()),

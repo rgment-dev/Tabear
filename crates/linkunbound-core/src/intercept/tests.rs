@@ -129,8 +129,8 @@ fn running<'a>(program: &'a str, family: Option<&'a str>, class: &'a str) -> Run
 }
 
 #[test]
-fn the_shipped_catalogue_lists_claude_desktop_on_windows_and_nothing_elsewhere() {
-    let expected: [&[&str]; 3] = [&["claude-desktop"], &[], &[]];
+fn the_shipped_catalogue_lists_claude_desktop_on_windows_and_macos_and_nothing_on_linux() {
+    let expected: [&[&str]; 3] = [&["claude-desktop"], &["claude-desktop"], &[]];
     for (os, expected) in SYSTEMS.into_iter().zip(expected) {
         let read = Catalogue::read(SHIPPED, os).expect("a catalogue");
         let ids: Vec<&str> = read.apps().iter().map(|app| app.id.as_str()).collect();
@@ -563,6 +563,22 @@ fn browsers_and_password_keepers_are_never_watched_on_mac_or_linux() {
         (Os::Macos, mac("com.operasoftware.OperaGX")),
         (Os::Macos, mac("org.mozilla.firefoxdeveloperedition")),
         (Os::Macos, mac("com.1password.1password")),
+        (Os::Macos, mac("me.proton.pass.electron")),
+        (Os::Macos, mac("com.keepersecurity.passwordmanager")),
+        (Os::Macos, mac("com.nordsec.nordpass")),
+        (Os::Macos, mac("in.sinew.Enpass-Desktop")),
+        (Os::Macos, mac("com.lastpass.lastpassmacdesktop")),
+        (Os::Macos, mac("com.apple.Passwords")),
+        (Os::Macos, mac("com.microsoft.rdc.macos")),
+        (Os::Macos, mac("tv.parsec.www")),
+        (Os::Macos, mac("com.callpod.keepermac.lite")),
+        (Os::Macos, mac("com.hicknhacksoftware.MacPass")),
+        (Os::Macos, mac("com.markmcguill.strongbox")),
+        (Os::Macos, mac("com.keepassium.ios")),
+        (Os::Macos, mac("com.apple.RemoteDesktop")),
+        (Os::Macos, mac("com.p5sys.jump.mac.viewer")),
+        (Os::Macos, mac("com.parallels.desktop.console")),
+        (Os::Macos, mac("com.citrix.receiver.nomas")),
         (Os::Linux, linux("google-chrome")),
         (Os::Linux, linux("org.mozilla.firefox")),
         (Os::Linux, linux("org.keepassxc.KeePassXC")),

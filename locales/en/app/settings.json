@@ -608,5 +608,10 @@
   "interceptReading": "Looking at the app's window…",
   "interceptDeleted": "{{app}} deleted",
   "interceptElevated": "That app is running as administrator, where TaBear cannot look. Open it the usual way and try again",
-  "interceptNoPage": "TaBear does not recognise that app's window, so it cannot intercept its links"
+  "interceptNoPage": "TaBear does not recognise that app's window, so it cannot intercept its links",
+  "interceptWaiting": "On, but not working yet: a permission is missing.",
+  "interceptPermissionTitle": "A permission is missing",
+  "interceptPermissionBody": "Turn TaBear on in System Settings › Privacy & Security › Accessibility. It uses it to find the link you click, only in the apps you tick.",
+  "interceptPermissionGo": "Open System Settings",
+  "interceptNotAllowed": "TaBear needs the Accessibility permission to look at that app. Turn it on and save again"
 }

@@ -36,13 +36,13 @@ const SLACK: Point = (4, 4);
 const CHECKS_EVERY_SECONDS: f64 = 2.0;
 
 /// Everything is let go of when this is dropped: the tap and both threads.
-pub struct Catching {
+pub struct Hold {
     stop: Arc<AtomicBool>,
     turning: Turning,
     running: Option<JoinHandle<()>>,
 }
 
-impl Catching {
+impl Hold {
     /// Not any more once the person takes the permission back.
     #[must_use]
     pub fn holds(&self) -> bool {
@@ -52,7 +52,7 @@ impl Catching {
     }
 }
 
-impl Drop for Catching {
+impl Drop for Hold {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
         if let Some(running) = self.running.take() {
@@ -71,12 +71,8 @@ struct Turning(CFRetained<CFRunLoop>);
 // SAFETY: a run loop may be stopped from any thread, and nothing else is asked of it.
 unsafe impl Send for Turning {}
 
-/// Nothing starts with no app to watch, nor without the permission; it is never asked for here.
-#[must_use]
-pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option<Catching> {
-    if watched.is_empty() || !is_trusted() {
-        return None;
-    }
+/// Nothing, where macOS does not allow it.
+pub fn hold(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option<Hold> {
     let (ask, asked) = channel();
     let (answer, answers) = channel();
     std::thread::Builder::new()
@@ -114,7 +110,7 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
             .ok()?
     };
     let turning = came_up.recv().ok()?;
-    Some(Catching {
+    Some(Hold {
         stop,
         turning,
         running: Some(running),
@@ -186,6 +182,12 @@ fn may_hold_the_mouse() -> bool {
         )
     };
     port.inspect(|port| port.invalidate()).is_some()
+}
+
+/// Whether the permission is there now. A tap is only tried with it: without, macOS would ask.
+#[must_use]
+pub fn may_look() -> bool {
+    is_trusted() && may_hold_the_mouse()
 }
 
 /// The mark the end-to-end tests put on a click of theirs, which stands for a person's.
@@ -495,10 +497,5 @@ mod tests {
         for ((x, y), expected) in cases {
             assert_eq!(whole(CGPoint::new(x, y)), expected, "{x} {y}");
         }
-    }
-
-    #[test]
-    fn nothing_is_caught_with_no_app_to_watch() {
-        assert!(catch(Watched::default(), |_| {}).is_none());
     }
 }

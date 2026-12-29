@@ -5,9 +5,11 @@ import {
   findApps,
   hearInterception,
   type Interception,
+  isAllowed,
   readInterception,
   tellInterception,
 } from "../../intercept";
+import { platform } from "../../platform";
 import { saidPlainly } from "../../refusal";
 import { onReturn } from "../returning";
 
@@ -68,6 +70,34 @@ export function useInterception() {
   return { now, problem, change };
 }
 
+/// macOS tells nobody when the permission comes or goes, so it is asked this often while it is on.
+const ASKED_EVERY = 1500;
+
+/// Whether the system lets TaBear look at other apps; nothing until it answers.
+export function useAllowed(on: boolean | undefined): boolean | null {
+  const asks = platform().interceptingNeedsPermission;
+  const [allowed, setAllowed] = useState<boolean | null>(asks ? null : true);
+  useEffect(() => {
+    if (!asks || on === undefined) return;
+    if (!on) {
+      setAllowed(true);
+      return;
+    }
+    let current = true;
+    const ask = () =>
+      void isAllowed()
+        .catch(() => true)
+        .then((said) => current && setAllowed(said));
+    ask();
+    const asking = setInterval(ask, ASKED_EVERY);
+    return () => {
+      current = false;
+      clearInterval(asking);
+    };
+  }, [asks, on]);
+  return allowed;
+}
+
 /// What this computer knows of each app, by its id; nothing until it answers. Asked again when `added` changes.
 export function useFound(added: string | undefined) {
   const [found, setFound] = useState<Map<string, Found> | null>(null);
@@ -92,9 +122,10 @@ export function useFound(added: string | undefined) {
 export const countOn = ({ listed, customs }: Interception) =>
   listed.filter((app) => app.standing === "on").length + customs.filter((app) => app.on).length;
 
-export function useSummary(now: Interception | null): string {
+export function useSummary(now: Interception | null, allowed: boolean | null): string {
   const t = useWords();
   if (!now?.on) return t("interceptOff");
+  if (allowed === false) return t("interceptWaiting");
   const count = countOn(now);
   return count === 0 ? t("interceptOnNone") : t("interceptOn", { count });
 }

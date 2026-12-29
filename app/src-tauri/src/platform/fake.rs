@@ -59,6 +59,7 @@ pub struct System<P = OtherLike> {
     bundles: Vec<PathBuf>,
     installed: Option<String>,
     pages: Result<Vec<String>, Unread>,
+    refuses_to_look: bool,
     asked: RefCell<Vec<String>>,
     profile: PhantomData<P>,
 }
@@ -89,6 +90,7 @@ impl<P> Default for System<P> {
             bundles: Vec::new(),
             installed: None,
             pages: Err(Unread::NoPage),
+            refuses_to_look: false,
             asked: RefCell::new(Vec::new()),
             profile: PhantomData,
         }
@@ -171,6 +173,12 @@ impl<P> System<P> {
     #[must_use]
     pub fn showing(mut self, pages: Result<Vec<String>, Unread>) -> Self {
         self.pages = pages;
+        self
+    }
+
+    #[must_use]
+    pub fn refusing_to_look(mut self) -> Self {
+        self.refuses_to_look = true;
         self
     }
 
@@ -355,6 +363,14 @@ impl<P> AppWindows for System<P> {
     fn pages_of(&self, program: &str) -> Result<Vec<String>, Unread> {
         self.note(format!("pages_of {program}"));
         self.pages.clone()
+    }
+
+    fn may_look(&self) -> bool {
+        !self.refuses_to_look
+    }
+
+    fn ask_to_look(&self) {
+        self.note("ask_to_look");
     }
 }
 
