@@ -17,6 +17,7 @@ import { saidPlainly } from "../../refusal";
 import { useFocusBack, useTrap } from "../focus";
 import MenuButton from "../MenuButton";
 import { Button, Choice, Dialog, Input, Text } from "../parts";
+import { onReturn } from "../returning";
 import { AppIcon } from "../rules/Glyph";
 
 type Kind = Links["kind"];
@@ -97,10 +98,19 @@ export default function Form({
   useEffect(() => {
     if (typing) program.current?.focus();
   }, [typing]);
+  // Asked again on each return: the person may have left to open the app they are adding.
   useEffect(() => {
-    void addableApps()
-      .then(setApps)
-      .catch(() => {});
+    let current = true;
+    const look = () =>
+      void addableApps()
+        .then((all) => current && setApps(all))
+        .catch(() => {});
+    look();
+    const leave = onReturn(look);
+    return () => {
+      current = false;
+      leave();
+    };
   }, []);
 
   const picked = apps.find((one) => one.program === app);

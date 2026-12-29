@@ -2,10 +2,12 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CustomApp, Interception } from "../../intercept";
+import { comeBackByTheDock } from "../../tests/window";
 import Form from "./Form";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...a) }));
+vi.mock("@tauri-apps/api/event", async () => (await import("../../tests/window")).events);
 
 const APPS = [
   { name: "Slack", program: "slack", icon: null },
@@ -98,6 +100,20 @@ describe("adding an app", () => {
     await userEvent.click(screen.getByRole("menuitemradio", { name: "Teams" }));
     expect(field("Nombre")).toHaveValue("Slack");
     expect(picker()).toHaveAccessibleName("App: Teams");
+  });
+
+  it("offers an app opened after the form, on coming back, and keeps what was written", async () => {
+    const zoom = { name: "Zoom", program: "zoom", icon: null };
+    let open = APPS;
+    answers({ intercept_apps: () => Promise.resolve(open) });
+    mount();
+    await pick("Slack");
+    open = [...APPS, zoom];
+    await comeBackByTheDock();
+    expect(field("Nombre")).toHaveValue("Slack");
+    expect(picker()).toHaveAccessibleName("App: Slack");
+    await userEvent.click(picker());
+    expect(screen.getByRole("menuitemradio", { name: "Zoom" })).toBeVisible();
   });
 
   it("lets the program of another app be written", async () => {
