@@ -40,7 +40,7 @@ Cuando varias reglas coinciden con un enlace:
 
 ## Cuando una regla decide
 
-El enlace se abre directamente y aparece un aviso breve en una esquina de la pantalla: *Abierto en Firefox · Una regla decidió por google.com*, con un botón **Deshacer** durante seis segundos. El aviso nunca te quita el teclado, así que puedes seguir escribiendo.
+El enlace se abre directamente y aparece un aviso breve en una esquina de la pantalla: *Abierto en Firefox · Una regla decidió por google.com*, con un botón **Deshacer** durante seis segundos. Si la regla vale para todos los enlaces de una aplicación, nombra la aplicación en vez del sitio. El aviso nunca te quita el teclado, así que puedes seguir escribiendo.
 
 **Deshacer** borra la regla que acaba de decidir. Ese enlace ya está abierto, pero desde el siguiente, los enlaces que cubría vuelven a preguntarte. Es la salida rápida de una regla que creaste por error.
 
