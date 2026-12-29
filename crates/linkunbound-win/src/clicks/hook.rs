@@ -9,7 +9,9 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, SyncSender, channel, s
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use linkunbound_core::intercept::{App, Running, Watched, interface_of};
+use linkunbound_core::intercept::{
+    App, Patience, Point, Press, Released, Running, Watched, interface_of,
+};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Com::{
@@ -55,8 +57,6 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, BSTR};
 
 use super::Heard;
-use super::patience::Patience;
-use super::press::{Point, Press, Released};
 use crate::native::{image_path, integrity_of, known};
 use crate::package_of;
 
