@@ -1,0 +1,18 @@
+//! «Intercept links»: the apps whose clicks TaBear looks at, and which of their links it takes.
+//! Off until the person turns it on, and never in an app they did not mark.
+
+mod barred;
+mod catalogue;
+mod chosen;
+mod program;
+mod reach;
+mod watched;
+
+pub use catalogue::{Catalogue, CatalogueError, Listed, bundled};
+pub use chosen::{Chosen, Custom, FILE, Standing};
+pub use program::{LinuxApp, MacApp, Os, Program, Running, WindowsApp};
+pub use reach::{Click, LinkKind, Reach, interface_of};
+pub use watched::{App, Watched, watched};
+
+#[cfg(test)]
+mod tests;
