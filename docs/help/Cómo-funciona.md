@@ -50,6 +50,10 @@ TaBear son dos programas pequeños que se instalan juntos:
 
 Cerrar la ventana de ajustes libera su memoria; el residente sigue trabajando. Solo **Salir** en el menú de la bandeja lo detiene.
 
+## Las apps con navegador propio
+
+Algunas aplicaciones abren los enlaces dentro de su propia ventana, y entonces no llegan a TaBear. En Windows puedes recuperarlos: consulta [[Interceptar enlaces|Interceptar-enlaces]].
+
 ## Lo que no puede interceptar
 
 Algunas aplicaciones de Microsoft (partes de Teams, Outlook, los widgets y la búsqueda de Windows) pueden enviar un enlace **directamente a Edge** por un canal propio, saltándose el navegador predeterminado. Windows 11 no permite que otra aplicación se ponga en medio de ese canal, así que ningún selector de navegador puede atrapar esos clics. Casi siempre se evita con un ajuste de la propia aplicación: consulta [[Solución de problemas|Solución-de-problemas#teams-u-outlook-abren-edge]].

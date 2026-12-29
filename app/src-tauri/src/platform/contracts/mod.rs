@@ -1,5 +1,6 @@
 mod app_lifecycle;
 mod app_names;
+mod app_windows;
 mod autostart;
 mod diagnostics;
 mod legacy;
@@ -10,6 +11,7 @@ mod window_chrome;
 
 pub use app_lifecycle::AppLifecycle;
 pub use app_names::AppNames;
+pub use app_windows::{AppWindows, OpenApp, Unread};
 pub use autostart::Autostart;
 pub use diagnostics::Diagnostics;
 pub use legacy::Legacy;

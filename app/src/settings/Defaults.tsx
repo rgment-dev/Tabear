@@ -14,6 +14,7 @@ import {
 } from "../system";
 import { type FileApps, OfferedApps, useFileApps } from "./Apps";
 import ConfirmDialog from "./ConfirmDialog";
+import InterceptLine from "./intercept/Line";
 import KeepFocus from "./KeepFocus";
 import {
   Button,
@@ -617,6 +618,8 @@ function Known({
             <Text kind="note">{t("defaultsMailNote")}</Text>
           </Section>
         )}
+
+        {system.interceptsLinks && <InterceptLine />}
 
         {/* Only Windows reports Edge: the channel the notice is about exists nowhere else. */}
         {state.edge_installed && <TeamsAndOutlook />}

@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { emit, listen } from "@tauri-apps/api/event";
 
 /// Which links of an app the person added go to TaBear. A wildcard covers the whole address, with
 /// `*` for any text; a regex, any part of it. Neither minds the case.
@@ -34,3 +35,28 @@ export const removeApp = (id: string) => invoke<Interception>("intercept_remove"
 
 export const tryLink = (links: Links, link: string) =>
   invoke<boolean>("intercept_try", { links, link });
+
+/// What this computer knows of an app, by the id it has in `Interception`. `links` is what TaBear
+/// received from it, in any way.
+export type Found = { id: string; icon: string | null; installed: boolean; links: number };
+
+/// An app that can be added; `program` is what goes in `Draft.app`.
+export type Addable = { name: string; program: string; icon: string | null };
+
+export const showInterception = () => invoke<null>("intercept_show");
+
+export const findApps = () => invoke<Found[]>("intercept_found");
+
+export const addableApps = () => invoke<Addable[]>("intercept_apps");
+
+/// Reads the open window of the app once, to fill `ui_origins`. What is there is left out of it.
+export const readPages = (id: string | null, draft: Draft) =>
+  invoke<string[]>("intercept_pages", { id, draft });
+
+const CHANGED = "intercepted";
+
+/// Settings and the window of its own show the same, whichever of the two changed it.
+export const tellInterception = (now: Interception) => emit(CHANGED, now);
+
+export const hearInterception = (hear: (now: Interception) => void) =>
+  listen<Interception>(CHANGED, ({ payload }) => hear(payload));

@@ -17,7 +17,7 @@ pub use chosen::{Chosen, Custom, FILE, Standing, UNREAD};
 pub use edits::{Draft, Refused};
 pub use links::Links;
 pub use patience::Patience;
-pub use press::{Point, Press, Released};
+pub use press::{Down, Point, Press, Released};
 pub use program::{LinuxApp, MacApp, Os, Program, Running, WindowsApp};
 pub use reach::{Click, LinkKind, Reach, interface_of};
 pub use watched::{App, Watched, watched};

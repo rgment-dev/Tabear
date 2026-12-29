@@ -11,6 +11,7 @@
 **Usarlo a diario**
 - [[El selector|El-selector]]
 - [[Reglas]]
+- [[Interceptar enlaces|Interceptar-enlaces]]
 - [[Navegadores y perfiles|Navegadores-y-perfiles]]
 - [[Ajustes]]
 - [[Enlaces desde otras apps|Enlaces-desde-otras-apps]]
@@ -39,6 +40,7 @@
 **Everyday use**
 - [[The picker|The-Picker]]
 - [[Rules]]
+- [[Intercept links|Intercept-Links]]
 - [[Browsers and profiles|Browsers-and-Profiles]]
 - [[Settings]]
 - [[Links from other apps|Links-From-Other-Apps]]

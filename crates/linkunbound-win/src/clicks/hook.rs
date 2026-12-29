@@ -10,7 +10,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use linkunbound_core::intercept::{
-    App, Patience, Point, Press, Released, Running, Watched, interface_of,
+    App, Down, Patience, Point, Press, Released, Running, Watched, interface_of,
 };
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
@@ -269,6 +269,12 @@ fn by_a_person(flags: u32, extra: usize) -> bool {
     PLAYED == Some(extra) || (flags & LLMHF_INJECTED == 0 && !is_touch(extra))
 }
 
+/// A press just inside the time may read as just outside it: the clock of the mouse moves in steps.
+fn double_click_time() -> u32 {
+    const STEP_MS: u32 = 16;
+    unsafe { GetDoubleClickTime() }.saturating_add(STEP_MS)
+}
+
 fn a_modifier_is_down() -> bool {
     [VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN]
         .iter()
@@ -382,19 +388,30 @@ impl Hook {
         }
         let at = (event.pt.x, event.pt.y);
         match what {
-            WM_LBUTTONDOWN => self.pressed(at),
+            WM_LBUTTONDOWN => self.pressed(Down {
+                at,
+                when: event.time,
+            }),
             WM_MOUSEMOVE => self.moved(at),
             WM_LBUTTONUP => self.released(),
             _ => false,
         }
     }
 
-    fn pressed(&self, at: Point) -> bool {
+    fn pressed(&self, down: Down) -> bool {
         let began = Instant::now();
         self.press.borrow_mut().let_go();
         if a_modifier_is_down() || a_menu_is_open() {
             return false;
         }
+        if self
+            .press
+            .borrow_mut()
+            .holds_a_second(down, double_click_time())
+        {
+            return true;
+        }
+        let at = down.at;
         let point = POINT { x: at.0, y: at.1 };
         let window = unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) };
         let Some(under) = self.app_of(window) else {
@@ -426,7 +443,9 @@ impl Hook {
             )
         };
         self.pressed_on.set(under.window.0 as isize);
-        self.press.borrow_mut().hold(at, slack, url, under.program);
+        self.press
+            .borrow_mut()
+            .hold(down, slack, url, under.program);
         true
     }
 
@@ -440,8 +459,7 @@ impl Hook {
     }
 
     fn released(&self) -> bool {
-        let double = Duration::from_millis(u64::from(unsafe { GetDoubleClickTime() }));
-        let released = self.press.borrow_mut().released(Instant::now(), double);
+        let released = self.press.borrow_mut().released(double_click_time());
         match released {
             Released::NotOurs => false,
             Released::SecondOfADouble => true,

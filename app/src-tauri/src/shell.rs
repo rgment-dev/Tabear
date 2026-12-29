@@ -6,6 +6,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 pub const SETTINGS: &str = "settings";
 pub const WELCOME: &str = "welcome";
+pub const INTERCEPT: &str = "intercept";
 
 #[must_use]
 pub fn dressed_as(theme: Theme) -> Option<tauri::Theme> {
@@ -25,9 +26,13 @@ pub fn ground(theme: Theme) -> Option<tauri::window::Color> {
 }
 
 pub fn repaint<R: Runtime>(app: &AppHandle<R>, theme: Theme) {
-    for window in [app.get_webview_window(SETTINGS), welcome(app)]
-        .into_iter()
-        .flatten()
+    for window in [
+        app.get_webview_window(SETTINGS),
+        welcome(app),
+        intercept(app),
+    ]
+    .into_iter()
+    .flatten()
     {
         let _ = window.set_theme(dressed_as(theme));
         let _ = window.set_background_color(ground(theme));
@@ -75,24 +80,36 @@ fn can_show<R: Runtime>(app: &AppHandle<R>, settings: Option<&tauri::WebviewWind
 
 #[must_use]
 pub fn is_welcome(label: &str) -> bool {
+    is_one_of(WELCOME, label)
+}
+
+fn is_one_of(name: &str, label: &str) -> bool {
     label
-        .strip_prefix(WELCOME)
+        .strip_prefix(name)
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
 }
 
 fn welcome<R: Runtime>(app: &AppHandle<R>) -> Option<tauri::WebviewWindow<R>> {
-    app.webview_windows()
-        .into_values()
-        .find(|window| is_welcome(window.label()) && exists(window))
+    living(app, WELCOME)
 }
 
-/// A label can still be held by a welcome that is gone, so the one built after it needs another.
-fn free_welcome(taken: impl Fn(&str) -> bool) -> String {
-    let mut label = WELCOME.to_owned();
+fn intercept<R: Runtime>(app: &AppHandle<R>) -> Option<tauri::WebviewWindow<R>> {
+    living(app, INTERCEPT)
+}
+
+fn living<R: Runtime>(app: &AppHandle<R>, name: &str) -> Option<tauri::WebviewWindow<R>> {
+    app.webview_windows()
+        .into_values()
+        .find(|window| is_one_of(name, window.label()) && exists(window))
+}
+
+/// A label can still be held by a window that is gone, so the one built after it needs another.
+fn free_label(name: &str, taken: impl Fn(&str) -> bool) -> String {
+    let mut label = name.to_owned();
     let mut count = 1;
     while taken(&label) {
         count += 1;
-        label = format!("{WELCOME}-{count}");
+        label = format!("{name}-{count}");
     }
     label
 }
@@ -194,17 +211,11 @@ pub fn open_welcome<R: Runtime>(app: &AppHandle<R>, theme: Theme) {
         return;
     }
     if let Some(window) = welcome(app) {
-        // Still painting: it shows itself when done, never as a blank sheet.
-        if !window.is_visible().unwrap_or(false) {
-            return;
-        }
-        shown(&window);
-        let _ = window.unminimize();
-        let _ = window.set_focus();
+        raised(&window);
         return;
     }
     let url = tauri::WebviewUrl::App("index.html#welcome".into());
-    let label = free_welcome(|label| app.get_webview_window(label).is_some());
+    let label = free_label(WELCOME, |label| app.get_webview_window(label).is_some());
     let builder = hidden(app, &label, url, theme)
         .inner_size(600.0, 460.0)
         .resizable(false)
@@ -216,6 +227,37 @@ pub fn open_welcome<R: Runtime>(app: &AppHandle<R>, theme: Theme) {
             Current.keep_over(&window, &settings);
         }
     }
+}
+
+/// Apart from settings, which may be closed while it stays.
+pub fn open_intercept<R: Runtime>(app: &AppHandle<R>, theme: Theme) {
+    if BUILDING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let _building = Building;
+    if let Some(window) = intercept(app) {
+        raised(&window);
+        return;
+    }
+    let url = tauri::WebviewUrl::App("index.html#intercept".into());
+    let label = free_label(INTERCEPT, |label| app.get_webview_window(label).is_some());
+    let builder = hidden(app, &label, url, theme)
+        .inner_size(640.0, 560.0)
+        .min_inner_size(480.0, 420.0)
+        .center();
+    if let Ok(window) = builder.build() {
+        dressed(&window, theme);
+    }
+}
+
+fn raised<R: Runtime>(window: &tauri::WebviewWindow<R>) {
+    // Still painting: it shows itself when done, never as a blank sheet.
+    if !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    shown(window);
+    let _ = window.unminimize();
+    let _ = window.set_focus();
 }
 
 /// The windows show the app's own pages, or the ones `tauri dev` serves, and nothing else.
@@ -293,8 +335,8 @@ pub fn reveal<R: Runtime>(window: &tauri::WebviewWindow<R>) {
 #[cfg(test)]
 mod tests {
     use super::{
-        Next, SETTINGS, WELCOME, dressed_as, free_welcome, ground, is_our_page, is_welcome, next,
-        page_in,
+        INTERCEPT, Next, SETTINGS, WELCOME, dressed_as, free_label, ground, is_our_page,
+        is_welcome, next, page_in,
     };
 
     fn page(said: &str) -> tauri::Url {
@@ -382,7 +424,7 @@ mod tests {
 
     #[test]
     fn a_welcome_that_failed_leaves_its_label_and_the_next_one_takes_another() {
-        let label = |taken: &[&str]| free_welcome(|one| taken.contains(&one));
+        let label = |taken: &[&str]| free_label(WELCOME, |one| taken.contains(&one));
         assert_eq!(label(&[SETTINGS]), WELCOME);
         assert_eq!(label(&[SETTINGS, WELCOME]), "welcome-2");
         assert_eq!(label(&[WELCOME, "welcome-2"]), "welcome-3");
@@ -391,9 +433,11 @@ mod tests {
 
         let capabilities = include_str!("../capabilities/default.json");
         assert!(capabilities.contains("\"welcome-*\""));
+        assert!(capabilities.contains(&format!("\"{INTERCEPT}\"")));
+        assert!(capabilities.contains(&format!("\"{INTERCEPT}-*\"")));
     }
 
-    /// Both windows are built by `hidden`, so what it sets holds for the two of them.
+    /// Every window is built by `hidden`, so what it sets holds for them all.
     #[test]
     fn every_window_is_built_with_its_pages_settled() {
         let source = include_str!("shell.rs");

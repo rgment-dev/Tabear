@@ -11,7 +11,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use linkunbound_core::intercept::{App, Patience, Point, Press, Released, Running, Watched};
+use linkunbound_core::intercept::{App, Down, Patience, Point, Press, Released, Running, Watched};
 use objc2::rc::autoreleasepool;
 use objc2::{ClassType, msg_send};
 use objc2_app_kit::{NSEvent, NSPopUpMenuWindowLevel, NSRunningApplication, NSWindow};
@@ -86,7 +86,9 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
             answer_until_done(&asked, &answer);
         })
         .ok()?;
-    let double = Duration::from_secs_f64(NSEvent::doubleClickInterval().clamp(0.0, 5.0));
+    let double = millis(Duration::from_secs_f64(
+        NSEvent::doubleClickInterval().clamp(0.0, 5.0),
+    ));
     let stop = Arc::new(AtomicBool::new(false));
     let (up, came_up) = channel();
     let running = {
@@ -99,6 +101,7 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
                     heard: Box::new(heard),
                     ask,
                     answers,
+                    started: Instant::now(),
                     double,
                     port: OnceCell::new(),
                     press: RefCell::default(),
@@ -134,7 +137,8 @@ struct Tap {
     heard: Box<dyn Fn(Heard)>,
     ask: Sender<Ask>,
     answers: Receiver<(u32, Option<String>)>,
-    double: Duration,
+    started: Instant,
+    double: u32,
     port: OnceCell<CFRetained<CFMachPort>>,
     press: RefCell<Press>,
     /// The press the app was not told of, as macOS sent it.
@@ -193,6 +197,11 @@ const PLAYED: Option<i64> = None;
 /// What a program sends carries its process; the mouse has none.
 fn by_a_person(process: i64, mark: i64) -> bool {
     process == 0 || PLAYED == Some(mark)
+}
+
+/// It starts over every 49 days, as the clock of a `Down` may.
+fn millis(time: Duration) -> u32 {
+    time.as_millis() as u32
 }
 
 fn whole(at: CGPoint) -> Point {
@@ -294,12 +303,14 @@ impl Tap {
             return false;
         }
         let at = CGEvent::location(Some(event));
-        let mut press = self.press.borrow_mut();
-        if press.hold_the_second(whole(at), began, self.double) {
-            self.kept.replace(CGEvent::new_copy(Some(event)));
+        let down = Down {
+            at: whole(at),
+            when: millis(began.duration_since(self.started)),
+        };
+        // Whoever is in front: what the first click opened may be by now.
+        if self.press.borrow_mut().holds_a_second(down, self.double) {
             return true;
         }
-        drop(press);
         // An event goes to the active app even when it falls on the window of another, which only
         // comes to the front.
         let front =
@@ -321,15 +332,14 @@ impl Tap {
             return false;
         };
         self.patience.borrow_mut().answered(&bundle_id);
-        answer.is_some_and(|url| self.hold(event, url, bundle_id))
+        answer.is_some_and(|url| self.hold(event, down, url, bundle_id))
     }
 
-    fn hold(&self, event: &CGEvent, url: String, bundle_id: String) -> bool {
+    fn hold(&self, event: &CGEvent, down: Down, url: String, bundle_id: String) -> bool {
         let Some(kept) = CGEvent::new_copy(Some(event)) else {
             return false;
         };
-        let at = whole(CGEvent::location(Some(event)));
-        self.press.borrow_mut().hold(at, SLACK, url, bundle_id);
+        self.press.borrow_mut().hold(down, SLACK, url, bundle_id);
         self.kept.replace(Some(kept));
         true
     }
@@ -349,10 +359,7 @@ impl Tap {
 
     fn released(&self) -> bool {
         self.kept.take();
-        let released = self
-            .press
-            .borrow_mut()
-            .released(Instant::now(), self.double);
+        let released = self.press.borrow_mut().released(self.double);
         match released {
             Released::NotOurs => false,
             Released::SecondOfADouble => true,
