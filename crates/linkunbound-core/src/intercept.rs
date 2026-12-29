@@ -22,7 +22,7 @@ pub use patience::Patience;
 pub use press::{Down, Point, Press, Released};
 pub use program::{LinuxApp, MacApp, Os, Program, Running, WindowsApp};
 pub use reach::{Click, LinkKind, Reach, interface_of};
-pub use terminal::{belongs_to_terminal, is_terminal};
+pub use terminal::{belongs_to_terminal, is_terminal, terminal_is_on_a_link};
 pub use watched::{App, Watched, watched};
 
 #[cfg(test)]

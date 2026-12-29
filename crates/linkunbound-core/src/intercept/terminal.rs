@@ -2,6 +2,8 @@
 const XTERM: &str = "xterm";
 /// What an app shows over a terminal, such as the card of a link, is inside it and is not it.
 const OVER_IT: &str = "xterm-hover";
+/// What it wears while the pointer is over a link of its own.
+const ON_A_LINK: &str = "xterm-cursor-pointer";
 
 /// Whether a click is on a terminal, by the classes of what lies there and of each thing that holds
 /// it: the first that answers counts. The links of a terminal are painted, so no system tells their
@@ -19,6 +21,13 @@ pub fn is_terminal(classes: &[&str]) -> Option<bool> {
 #[must_use]
 pub fn belongs_to_terminal(classes: &[&str]) -> bool {
     classes.iter().any(|class| class.starts_with(XTERM))
+}
+
+/// Whether the terminal itself says the pointer is over a link. It may take a moment to say so: the
+/// pointer is what counts.
+#[must_use]
+pub fn terminal_is_on_a_link(classes: &[&str]) -> bool {
+    classes.contains(&ON_A_LINK)
 }
 
 #[cfg(test)]
@@ -41,6 +50,12 @@ mod tests {
         for classes in ["", "terminal", "my-xterm", "XTERM"] {
             assert_eq!(told(classes), (None, false), "{classes}");
         }
+    }
+
+    #[test]
+    fn a_terminal_says_when_the_pointer_is_over_a_link() {
+        assert!(terminal_is_on_a_link(&["xterm-screen", ON_A_LINK]));
+        assert!(!terminal_is_on_a_link(&["xterm-screen", "xterm"]));
     }
 
     #[test]
