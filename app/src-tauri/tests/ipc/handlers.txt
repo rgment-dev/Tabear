@@ -24,6 +24,13 @@ browsers_show_all
 browsers_update
 bundle_reinstall
 fonts_list
+intercept_add
+intercept_edit
+intercept_get
+intercept_remove
+intercept_set_app
+intercept_set_on
+intercept_try
 maintenance_rescan
 maintenance_reset
 news

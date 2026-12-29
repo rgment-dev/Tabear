@@ -31,7 +31,7 @@ pub const SETTINGS: [&str; 8] = [
 ];
 const PICKED: &str = "picked";
 pub const WITH_THEM: [&str; 2] = [PICKED, crate::APPS_SEEN];
-pub const CARRIED: [&str; 7] = [
+pub const CARRIED: [&str; 9] = [
     crate::JOURNAL,
     crate::journal::LOG,
     crate::journal::ROTATED,
@@ -39,9 +39,15 @@ pub const CARRIED: [&str; 7] = [
     "rules.1x.json",
     "browsers.1x.json",
     "preferences.unread.json",
+    crate::intercept::FILE,
+    crate::intercept::UNREAD,
 ];
 pub const ICONS: &str = "icons";
-const OLD_RULES_AND_BROWSERS: [&str; 2] = ["rules.1x.json", "browsers.1x.json"];
+const SET_ASIDE: [&str; 3] = [
+    "rules.1x.json",
+    "browsers.1x.json",
+    crate::intercept::UNREAD,
+];
 const GUARDED: [&str; 3] = ["rules.json", "preferences.json", "browsers.json"];
 
 const LANDING_TRIES: u32 = 10;
@@ -563,7 +569,7 @@ fn landed(part: &Path, new: &Path) -> std::io::Result<()> {
 /// folders a build moved out of still hold the rules themselves.
 pub fn forget_what_was_set_aside(home: &Path, former: &[PathBuf]) -> std::io::Result<()> {
     for dir in std::iter::once(home).chain(former.iter().map(PathBuf::as_path)) {
-        for name in OLD_RULES_AND_BROWSERS {
+        for name in SET_ASIDE {
             gone(fs::remove_file(dir.join(name)))?;
         }
         gone(fs::remove_dir_all(dir.join(EARLIER)))?;
@@ -571,7 +577,12 @@ pub fn forget_what_was_set_aside(home: &Path, former: &[PathBuf]) -> std::io::Re
         let _ = fs::remove_dir_all(dir.join(ICONS));
     }
     for dir in former.iter().filter(|dir| *dir != home) {
-        for name in ["rules.json", "browsers.json", crate::APPS_SEEN] {
+        for name in [
+            "rules.json",
+            "browsers.json",
+            crate::APPS_SEEN,
+            crate::intercept::FILE,
+        ] {
             gone(fs::remove_file(dir.join(name)))?;
         }
     }

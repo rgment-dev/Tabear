@@ -7,7 +7,7 @@ use linkunbound_core::home::{
     CARRIED, LEDGER, MOVED, POINTER, SETTINGS, TUCKED, WITH_THEM, forget_what_was_set_aside,
 };
 use linkunbound_core::update::{Looked, Progress, Vouched, keep, tell, vouch};
-use linkunbound_core::{BrowserConfig, Claim, Origin, RuleSet, Store, note, runs};
+use linkunbound_core::{BrowserConfig, Claim, Origin, RuleSet, Store, intercept, note, runs};
 
 fn named_by_the_uninstaller(name: &str) -> bool {
     let hooks = include_str!("../../../app/src-tauri/nsis/hooks.nsh");
@@ -34,6 +34,8 @@ fn the_uninstaller_names_every_file_tabear_writes() {
     store.hold_shortcut(Some("Ctrl+Shift+L"));
     store.note_shortcut(&Claim::Refused);
     store.note_picked();
+    std::fs::write(dir.path().join(intercept::FILE), "broken").unwrap();
+    store.edit_intercepted(|_| true).unwrap();
     let origin = Origin {
         key: "slack".to_owned(),
         label: "Slack".to_owned(),
@@ -46,7 +48,7 @@ fn the_uninstaller_names_every_file_tabear_writes() {
     vouch(dir.path(), &Vouched::default());
 
     let written = names_in(dir.path());
-    assert!(written.len() >= 14, "{written:?}");
+    assert!(written.len() >= 17, "{written:?}");
     let kept_from_before = SETTINGS
         .iter()
         .chain(&WITH_THEM)
@@ -86,13 +88,24 @@ fn a_reset_leaves_no_copy_of_the_rules_nor_a_picture_and_keeps_the_settings() {
     forget_what_was_set_aside(&home, &former).expect("nothing left is no failure");
 
     let (home, former) = (names_in(&home), former.map(|dir| names_in(&dir)).concat());
-    for gone in ["rules.1x.json", "browsers.1x.json", "icons", "earlier"] {
+    for gone in [
+        "rules.1x.json",
+        "browsers.1x.json",
+        "intercept.unread.json",
+        "icons",
+        "earlier",
+    ] {
         assert!(
             !home.iter().chain(&former).any(|name| name == gone),
             "{gone}"
         );
     }
-    for gone in ["rules.json", "browsers.json", "apps-seen.json"] {
+    for gone in [
+        "rules.json",
+        "browsers.json",
+        "apps-seen.json",
+        "intercept.json",
+    ] {
         assert!(!former.iter().any(|name| name == gone), "{gone}");
     }
     for kept in [

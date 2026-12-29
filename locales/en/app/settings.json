@@ -542,5 +542,14 @@
   "defaultsTeamsNote": "It is changed in the app itself: Settings › Files and links.",
   "defaultsTeamsHow": "How",
   "defaultsOkTitle": "All in order",
-  "defaultsOkNote": "TaBear still receives every type."
+  "defaultsOkNote": "TaBear still receives every type.",
+  "interceptNoName": "Give it a name",
+  "interceptNameTaken": "There is one with that name already; try another",
+  "interceptNoApp": "Choose an app",
+  "interceptBarred": "TaBear stays out of browsers, password managers and remote desktops; choose another app",
+  "interceptNoWindow": "Open that app, leave its window in view and try again",
+  "interceptNoPattern": "Say which links, or choose all",
+  "interceptBadPattern": "That pattern does not work; check it or make it shorter",
+  "interceptTooMany": "That is a lot of apps already; delete one to add another",
+  "interceptGone": "That app is no longer on the list"
 }

@@ -24,6 +24,13 @@ browsers_show_all() -> Result<Vec<BrowserView>, String>
 browsers_update(id: String, edit: Edit) -> Result<Vec<BrowserView>, String>
 bundle_reinstall() -> Option<&'static str>
 fonts_list() -> Fonts
+intercept_add(draft: Draft) -> Result<Interception, String>
+intercept_edit(id: String, draft: Draft) -> Result<Interception, String>
+intercept_get() -> Interception
+intercept_remove(id: String) -> Result<Interception, String>
+intercept_set_app(id: String, on: bool) -> Result<Interception, String>
+intercept_set_on(on: bool) -> Result<Interception, String>
+intercept_try(links: Links, link: String) -> Result<bool, String>
 maintenance_rescan() -> Result<Rescanned, String>
 maintenance_reset() -> Result<(), String>
 news(waiting: tauri::State<'_, Waiting>) -> Vec<String>
