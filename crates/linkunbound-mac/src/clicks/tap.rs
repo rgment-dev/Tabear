@@ -57,8 +57,12 @@ impl Catching {
 impl Drop for Catching {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
-        self.turning.0.stop();
         if let Some(running) = self.running.take() {
+            // Between two turns there is nothing to stop yet, and the next one would run in full.
+            while !running.is_finished() {
+                self.turning.0.stop();
+                std::thread::sleep(Duration::from_millis(1));
+            }
             let _ = running.join();
         }
     }
