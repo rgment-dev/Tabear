@@ -37,7 +37,7 @@ linkunbound-linux.workspace = true
 
 [features]
 # Lets the end-to-end tests give the resident a socket of its own. Off in every build but theirs.
-e2e-seam = ["linkunbound-win/e2e-seam"]
+e2e-seam = ["linkunbound-win/e2e-seam", "linkunbound-mac/e2e-seam"]
 # The resident's double, for the app's tests.
 testing = ["linkunbound-platform/testing"]
 

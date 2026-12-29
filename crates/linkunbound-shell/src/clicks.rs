@@ -28,6 +28,17 @@ impl<S: Clicks> Taking<S> {
         }
     }
 
+    /// The permission may come or go with nothing else changing. Whether that made a difference.
+    pub fn hold_again(&mut self, system: &S, heard: impl Fn(Caught) + Send + 'static) -> bool {
+        let holds = |catching| system.holds(catching);
+        if self.paused || self.apps.is_empty() || self.catching.as_ref().is_some_and(holds) {
+            return false;
+        }
+        let held = self.catching.is_some();
+        self.hold(system, heard);
+        held != self.catching.is_some()
+    }
+
     pub fn pause_or_go_on(&mut self, system: &S, heard: impl Fn(Caught) + Send + 'static) {
         self.paused = !self.paused;
         self.hold(system, heard);
