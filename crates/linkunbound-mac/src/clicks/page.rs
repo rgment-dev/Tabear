@@ -1,4 +1,10 @@
+use std::collections::VecDeque;
+
+use linkunbound_core::intercept::interface_of;
+
 const DEEPEST: usize = 80;
+/// The page of an app is a few steps from its window; past this many it has none of its own.
+const NEAREST: usize = 400;
 /// A title bar and a row of tools over the page.
 const OVER_THE_PAGE: f64 = 60.0;
 const ROUNDING: f64 = 2.0;
@@ -15,8 +21,15 @@ pub struct Size {
     pub height: f64,
 }
 
+impl Size {
+    pub fn area(self) -> f64 {
+        self.width * self.height
+    }
+}
+
 pub trait Element: Sized {
     fn read(&self) -> Option<Read<Self>>;
+    fn within(&self) -> Vec<Self>;
     /// Only for a link and for the page that holds it.
     fn address(&self) -> Option<String>;
     fn size(&self) -> Option<Size>;
@@ -94,6 +107,27 @@ pub fn is_main<E: Element>(document: &E) -> bool {
         }
     }
     false
+}
+
+/// Where the main page of a window is served from: from the window down to the first pages with an
+/// address, and not into them. Never the whole address.
+pub fn origin_below<E: Element>(window: E, too_late: impl Fn() -> bool) -> Option<String> {
+    let room = window.size()?;
+    let mut near = VecDeque::from([window]);
+    for _ in 0..NEAREST {
+        let here = near.pop_front().filter(|_| !too_late())?;
+        let is_a_page = here.read().is_some_and(|read| read.role == "AXWebArea");
+        if let Some(page) = is_a_page.then(|| here.address()).flatten() {
+            let is_main = here.size().is_some_and(|size| covers(size, room));
+            match interface_of(&page).filter(|_| is_main) {
+                Some(origin) => return Some(origin),
+                None => continue,
+            }
+        }
+        let left = NEAREST.saturating_sub(near.len());
+        near.extend(here.within().into_iter().take(left));
+    }
+    None
 }
 
 fn covers(page: Size, window: Size) -> bool {
@@ -190,6 +224,17 @@ mod tests {
                     ..self.clone()
                 }),
             })
+        }
+
+        fn within(&self) -> Vec<Self> {
+            let below = self.here.checked_sub(1);
+            below
+                .map(|here| Self {
+                    here,
+                    ..self.clone()
+                })
+                .into_iter()
+                .collect()
         }
 
         fn address(&self) -> Option<String> {
@@ -451,5 +496,118 @@ mod tests {
         for (case, nodes) in cases {
             assert!(!is_main(&innermost_first(&nodes)), "{case}");
         }
+    }
+
+    /// Outermost first: each one holds the ones under it.
+    #[derive(Clone)]
+    struct Tree {
+        node: Node,
+        under: Vec<Tree>,
+        read: Rc<Cell<usize>>,
+    }
+
+    impl Element for Tree {
+        fn read(&self) -> Option<Read<Self>> {
+            self.read.set(self.read.get() + 1);
+            self.node.readable.then(|| Read {
+                role: self.node.role.to_owned(),
+                holder: None,
+            })
+        }
+
+        fn within(&self) -> Vec<Self> {
+            self.under.clone()
+        }
+
+        fn address(&self) -> Option<String> {
+            assert_eq!(self.node.role, "AXWebArea", "only a page is asked for it");
+            self.node.address.map(str::to_owned)
+        }
+
+        fn size(&self) -> Option<Size> {
+            self.node.size
+        }
+    }
+
+    fn tree(node: Node, under: Vec<Tree>) -> Tree {
+        Tree {
+            node,
+            under,
+            read: Rc::default(),
+        }
+    }
+
+    fn filling(address: &'static str) -> Node {
+        node("AXWebArea").at(address).sized(1200.0, 772.0)
+    }
+
+    fn served_from(window: Tree) -> Option<String> {
+        origin_below(window, || false)
+    }
+
+    #[test]
+    fn an_app_is_served_from_the_first_page_that_fills_its_window() {
+        let main = || tree(filling("https://chat.test/a/b?c=d"), Vec::new());
+        let panel = || tree(node("AXWebArea").at(OUTER).sized(400.0, 772.0), Vec::new());
+        let nameless = tree(node("AXWebArea").sized(1200.0, 772.0), vec![main()]);
+        let cases: [(&str, Vec<Tree>); 4] = [
+            ("alone", vec![main()]),
+            (
+                "deep",
+                vec![tree(group(), vec![tree(group(), vec![main()])])],
+            ),
+            ("after a panel", vec![panel(), main()]),
+            ("in a page with no address", vec![nameless]),
+        ];
+        for (case, under) in cases {
+            let origin = served_from(tree(window(), under));
+            assert_eq!(origin.as_deref(), Some("https://chat.test"), "{case}");
+        }
+    }
+
+    #[test]
+    fn a_page_shown_inside_another_or_beside_it_is_not_the_app() {
+        let inside = || tree(filling("https://site.test/"), Vec::new());
+        let small = node("AXWebArea").at(PAGE).sized(400.0, 772.0);
+        let cases: [(&str, Tree); 6] = [
+            ("no page", tree(window(), vec![tree(group(), Vec::new())])),
+            ("a panel", tree(window(), vec![tree(small, vec![inside()])])),
+            (
+                "a page that names nobody",
+                tree(window(), vec![tree(filling("about:blank"), vec![inside()])]),
+            ),
+            (
+                "a page of no size",
+                tree(window(), vec![tree(page(), Vec::new())]),
+            ),
+            (
+                "a window of no size",
+                tree(node("AXWindow"), vec![inside()]),
+            ),
+            (
+                "a page that cannot be read",
+                tree(window(), vec![tree(filling(PAGE).unreadable(), Vec::new())]),
+            ),
+        ];
+        for (case, window) in cases {
+            assert_eq!(served_from(window), None, "{case}");
+        }
+    }
+
+    #[test]
+    fn an_app_with_too_much_in_its_window_or_too_little_time_is_given_up_on() {
+        let read = Rc::new(Cell::new(0));
+        let counted = |node: Node| Tree {
+            node,
+            under: Vec::new(),
+            read: Rc::clone(&read),
+        };
+        let mut under = vec![counted(group()); NEAREST];
+        under.push(counted(filling(PAGE)));
+        assert_eq!(served_from(tree(window(), under)), None);
+        assert!(read.get() <= NEAREST, "{}", read.get());
+
+        let window = tree(window(), vec![tree(filling(PAGE), Vec::new())]);
+        assert_eq!(origin_below(window, || true), None);
     }
 }

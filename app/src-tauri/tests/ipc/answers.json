@@ -924,6 +924,7 @@
     ],
     "on": true
   },
+  "intercept_allowed": true,
   "intercept_apps": [
     {
       "icon": "data:image/png;base64,AAAA",
@@ -991,6 +992,7 @@
     ],
     "on": true
   },
+  "intercept_open_permission": null,
   "intercept_pages": [
     "https://app.example.com/"
   ],

@@ -856,6 +856,8 @@ pub fn run() {
             interception::intercept_found,
             interception::intercept_apps,
             interception::intercept_pages,
+            interception::intercept_allowed,
+            interception::intercept_open_permission,
             about::report_text,
             about::report_copy,
             about::report_save,

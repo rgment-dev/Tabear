@@ -20,7 +20,8 @@ import Glyph from "../rules/Glyph";
 import Toasts, { useToast } from "../Toasts";
 import Form from "./Form";
 import { Columns, type Does, type Entry, Tally } from "./List";
-import { useFound, useInterception, useSummary } from "./state";
+import Permission from "./Permission";
+import { useAllowed, useFound, useInterception, useSummary } from "./state";
 
 /// How many of this computer show before the rest are asked for.
 const AT_FIRST = 8;
@@ -93,10 +94,11 @@ function Apps() {
   const toast = useToast();
   const { now, problem, change } = useInterception();
   const found = useFound(now?.customs.map((one) => `${one.id} ${one.app}`).join());
-  const summary = useSummary(now);
+  const allowed = useAllowed(now?.on);
+  const summary = useSummary(now, allowed);
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<{ custom: CustomApp | null } | null>(null);
-  const ready = now !== null && found !== null;
+  const ready = now !== null && found !== null && allowed !== null;
 
   useEffect(() => {
     if (ready) void invoke("settings_painted").catch(noop);
@@ -149,9 +151,10 @@ function Apps() {
               onChange={(on) => void change(setInterception(on))}
             />
           </div>
-          <Text kind="note">{now.on ? t("interceptNote") : summary}</Text>
+          <Text kind="note">{now.on && allowed ? t("interceptNote") : summary}</Text>
         </div>
         {problem && <Problem role="alert">{problem}</Problem>}
+        <Permission missing={now.on && !allowed} />
         <KeepFocus>
           <div className={`flex shrink-0 flex-col gap-3 transition ${now.on ? "" : "opacity-50"}`}>
             {all.length > AT_FIRST && (

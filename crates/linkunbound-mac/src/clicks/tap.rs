@@ -188,6 +188,12 @@ fn may_hold_the_mouse() -> bool {
     port.inspect(|port| port.invalidate()).is_some()
 }
 
+/// Whether the permission is there now. A tap is only tried with it: without, macOS would ask.
+#[must_use]
+pub fn may_look() -> bool {
+    is_trusted() && may_hold_the_mouse()
+}
+
 /// The mark the end-to-end tests put on a click of theirs, which stands for a person's.
 #[cfg(feature = "e2e-seam")]
 const PLAYED: Option<i64> = Some(0x5445_5354);

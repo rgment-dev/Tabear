@@ -25,10 +25,12 @@ browsers_update
 bundle_reinstall
 fonts_list
 intercept_add
+intercept_allowed
 intercept_apps
 intercept_edit
 intercept_found
 intercept_get
+intercept_open_permission
 intercept_pages
 intercept_remove
 intercept_set_app

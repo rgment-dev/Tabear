@@ -13,7 +13,9 @@ import {
   findApps,
   hearInterception,
   type Interception,
+  isAllowed,
   type Links,
+  openPermission,
   readInterception,
   readPages,
   removeApp,
@@ -46,6 +48,8 @@ const calls: [string, () => Promise<unknown>, unknown[]][] = [
   ["intercept_show", () => showInterception(), ["intercept_show"]],
   ["intercept_found", () => findApps(), ["intercept_found"]],
   ["intercept_apps", () => addableApps(), ["intercept_apps"]],
+  ["intercept_allowed", () => isAllowed(), ["intercept_allowed"]],
+  ["intercept_open_permission", () => openPermission(), ["intercept_open_permission"]],
   ["intercept_pages", () => readPages(null, draft), ["intercept_pages", { id: null, draft }]],
 ];
 

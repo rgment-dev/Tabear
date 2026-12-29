@@ -31,6 +31,10 @@ Está entre los íconos ocultos, detrás de la `^` a la derecha de la barra de t
 
 Cerrar la ventana de ajustes nunca detiene TaBear; solo **Salir** en el menú de la bandeja lo hace.
 
+## Interceptar enlaces está encendido y no hace nada (Mac)
+
+Casi siempre falta el permiso de **Accesibilidad**. En **Ajustes del Sistema › Privacidad y seguridad › Accesibilidad**, activa TaBear. Si ya sale activado y aun así no funciona, apágalo y enciéndelo otra vez ahí. Consulta [[Interceptar enlaces|Interceptar-enlaces]].
+
 ## Un navegador no aparece en el selector
 
 1. **Ajustes › Navegadores › Volver a buscar.** Útil si lo instalaste después de TaBear.

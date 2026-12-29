@@ -16,7 +16,7 @@ Esta página es la versión corta. La política completa es [PRIVACY.md](https:/
 | **Íconos** | `icons\` | Extraídos de tus navegadores, para mostrarlos en el selector |
 | La última **revisión de actualizaciones** | `update.json` | Para no preguntarle a GitHub más de una vez al día |
 | Las **aplicaciones de donde vinieron enlaces** | `apps-seen.json` | Solo qué aplicación, cuántos enlaces y cuándo llegó el último, de las últimas 50, para ofrecértelas al escribir una regla. Nunca un enlace |
-| Las apps de **Interceptar enlaces** (Windows) | `intercept.json` | Cuáles elegiste, de dónde sale la interfaz de cada una y tus patrones. Nunca un enlace |
+| Las apps de **Interceptar enlaces** (Windows y macOS) | `intercept.json` | Cuáles elegiste, de dónde sale la interfaz de cada una y tus patrones. Nunca un enlace |
 | Un **registro** | `tabear.log` | Qué falló y cuándo TaBear arrancó o se actualizó, sin datos personales (más abajo) |
 
 ## Qué nunca guarda
@@ -28,9 +28,11 @@ Esta página es la versión corta. La política completa es [PRIVACY.md](https:/
 
 ## Interceptar enlaces
 
-**[[Interceptar enlaces|Interceptar-enlaces]]**, en Windows, viene apagado y solo mira en las apps que marques. Cuando haces clic en una de ellas, TaBear le pregunta a Windows si hay un enlace bajo el puntero, cuál es su dirección y qué página lo contiene. No lee nada más de esa ventana, y nunca lo que escribes: del teclado solo mira si tienes presionada `Ctrl`, `Shift`, `Alt` o la tecla Windows, para dejar pasar ese clic. La dirección se trata como cualquier otro enlace: queda en memoria mientras se abre y no se guarda.
+**[[Interceptar enlaces|Interceptar-enlaces]]**, en Windows y en macOS, viene apagado y solo mira en las apps que marques. Cuando haces clic en una de ellas, TaBear le pregunta al sistema si hay un enlace bajo el puntero, cuál es su dirección y qué página lo contiene. No lee nada más de esa ventana, y nunca lo que escribes: del teclado solo mira si tienes presionada `Ctrl`, `Shift`, `Alt` o la tecla Windows (en Mac, `⌃`, `⇧`, `⌥` o `⌘`), para dejar pasar ese clic. La dirección se trata como cualquier otro enlace: queda en memoria mientras se abre y no se guarda.
 
-Mientras está encendido y una de esas apps está abierta, Windows le avisa a TaBear de lo que hace el ratón en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Para responder a tiempo enciende la accesibilidad de las apps marcadas, y eso puede hacerlas un poco más lentas.
+**En Windows**, mientras está encendido y una de esas apps está abierta, el sistema le avisa a TaBear de lo que hace el ratón en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Para responder a tiempo enciende la accesibilidad de las apps marcadas, y eso puede hacerlas un poco más lentas.
+
+**En Mac** necesita el permiso de **Accesibilidad**. macOS te lo pide cuando enciendes Interceptar enlaces, nunca antes. Ese permiso deja hacer mucho más, como leer lo que muestran otras apps o manejarlas; TaBear solo lo usa para enterarse del clic, retenerlo mientras mira y leer el enlace y, cuando agregas una app, de dónde sale su interfaz. Mientras está encendido y hay alguna app marcada, macOS le avisa a TaBear cada vez que presionas, arrastras o sueltas el botón principal del ratón, en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Cuando haces clic en una app marcada, ella enciende su accesibilidad hasta que la cierras, y eso puede hacerla un poco más lenta. Puedes quitar el permiso cuando quieras, en **Ajustes del Sistema › Privacidad y seguridad › Accesibilidad**, y TaBear deja de mirar.
 
 Cuando agregas una app que no está en la lista, o cambias cuál es, TaBear lee una sola vez, en su ventana abierta, la dirección de donde sale su interfaz, como `https://claude.ai`. Para leerla, enciende la accesibilidad de esa app. Con esa dirección distingue la app de una página que se ve dentro de ella. `intercept.json` guarda esa dirección, las apps que elegiste y tus patrones, y **Restablecer la configuración** lo borra.
 

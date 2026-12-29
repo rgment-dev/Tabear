@@ -52,7 +52,7 @@ Cerrar la ventana de ajustes libera su memoria; el residente sigue trabajando. S
 
 ## Las apps con navegador propio
 
-Algunas aplicaciones abren los enlaces dentro de su propia ventana, y entonces no llegan a TaBear. En Windows puedes recuperarlos: consulta [[Interceptar enlaces|Interceptar-enlaces]].
+Algunas aplicaciones abren los enlaces dentro de su propia ventana, y entonces no llegan a TaBear. En Windows y en macOS puedes recuperarlos: consulta [[Interceptar enlaces|Interceptar-enlaces]].
 
 ## Lo que no puede interceptar
 

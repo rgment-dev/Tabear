@@ -35,7 +35,7 @@ accounts out of that folder.
 | `browsers.json` | Your browsers: name, path, icon, arguments, order and keys, and the name, folder and colour of each profile. On Windows, also the applications you chose for each kind of file. A browser that is no longer found stays here, and is offered nowhere, until you look for browsers again or reset the configuration |
 | `preferences.json` | Your settings, and what TaBear already showed or asked you, so it does not repeat it |
 | `apps-seen.json` | The applications links came from (below) |
-| `intercept.json` | On Windows, what you chose in **Intercept links**: the applications, the address each one's interface comes from and your patterns (below) |
+| `intercept.json` | On Windows and macOS, what you chose in **Intercept links**: the applications, the address each one's interface comes from and your patterns (below) |
 | `picked` | When you last opened a link. Never which one |
 | `tabear.log`, `tabear.log.1` | The log (below) |
 | `runs.json` | The version you run, when it last started, whether it closed well and when it last updated |
@@ -96,19 +96,32 @@ latest 50 applications. It lets you pick one from a list when you write a rule.
 
 ### The links you click in the applications you choose
 
-**Intercept links**, on Windows, is off until you turn it on, and it only looks in
-the applications you tick. When you click in one of them, TaBear asks Windows
-whether there is a link under the pointer, what its address is and which page
-holds it. It reads nothing else in that window, and never what you type: of the
-keyboard, it only checks whether you are holding Ctrl, Shift, Alt or the Windows
-key, to leave that click alone. The address is treated like any other link: held
-in memory while it is routed, and not stored.
+**Intercept links**, on Windows and macOS, is off until you turn it on, and it
+only looks in the applications you tick. When you click in one of them, TaBear
+asks the system whether there is a link under the pointer, what its address is
+and which page holds it. It reads nothing else in that window, and never what you
+type: of the keyboard, it only checks whether you are holding Ctrl, Shift, Alt or
+the Windows key (on a Mac, Control, Shift, Option or Command), to leave that click
+alone. The address is treated like any other link: held in memory while it is
+routed, and not stored.
 
-While it is on and one of those applications is open, Windows tells TaBear about
-the mouse in every application. In the ones you did not tick, it only checks
+**On Windows**, while it is on and one of those applications is open, the system
+tells TaBear about the mouse in every application. In the ones you did not tick, it only checks
 which application it is and lets the click through. To answer in time, it turns
 on the accessibility support of the applications you ticked, which can make them
 a little slower.
+
+**On a Mac**, it needs the **Accessibility** permission. macOS asks you for it when
+you turn Intercept links on, never before. That permission allows much more, such
+as reading what other applications show or controlling them. TaBear only uses it to
+learn of the click, hold it back while it looks and read the link and, when you add
+an application, where its interface comes from. While it is on and some application
+is ticked, macOS tells TaBear each time you press, drag or release the main mouse
+button, in every application. In the ones you did not tick, it only checks which
+application it is and lets the click through. When you click in an application you
+ticked, it turns on its accessibility support until you close it, which can make it
+a little slower. You can take the permission back whenever you like, in System
+Settings › Privacy & Security › Accessibility, and TaBear stops looking.
 
 When you add an application that is not on the list, or change which one it is,
 TaBear reads once, from its open window, the address its own interface comes
@@ -275,8 +288,8 @@ application data** to delete the rest. To remove it all:
 | macOS | `~/Library/Application Support/LinkUnbound/`, `~/Library/Preferences/dev.rgdevment.linkunbound.plist`, `~/Library/Preferences/com.rgdevment.linkunbound.plist`, `~/Library/Saved Application State/dev.rgdevment.linkunbound.savedState`, and the folders named `dev.rgdevment.linkunbound` in `~/Library/WebKit/` and `~/Library/Caches/` |
 | Linux | `~/.local/share/LinkUnbound/`, `~/.local/share/dev.rgdevment.linkunbound/` and `~/.config/autostart/dev.rgdevment.linkunbound.desktop` |
 
-On a Mac, also take TaBear out of System Settings › General › Login Items if it
-is still there.
+On a Mac, also take TaBear out of System Settings › General › Login Items, and of
+Privacy & Security › Accessibility, if it is still there.
 
 Reports you saved stay where you saved them.
 

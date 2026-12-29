@@ -1,5 +1,32 @@
 [
   {
+    "version": "2.24.0",
+    "headline": {
+      "es": "Interceptar enlaces llega al Mac",
+      "en": "Intercept links comes to the Mac"
+    },
+    "es": [
+      {
+        "title": "Interceptar enlaces, ahora en Mac",
+        "said": "algunas apps, como Claude, abren los enlaces en un navegador propio. Ahora también en Mac puedes hacer clic como siempre y que se abra TaBear. Viene apagado: enciéndelo en Predeterminadas y marca tus apps en «Elegir apps…»."
+      },
+      {
+        "title": "Un permiso, y solo si lo enciendes",
+        "said": "macOS te pedirá el permiso de Accesibilidad. TaBear lo usa para encontrar el enlace en el que haces clic, solo en las apps que marques, y no guarda ninguno. La política de privacidad lo cuenta con todo detalle."
+      }
+    ],
+    "en": [
+      {
+        "title": "Intercept links, now on the Mac",
+        "said": "Some apps, like Claude, open links in a browser of their own. Now you can click as usual and have TaBear open on the Mac too. It is off to begin with: turn it on in Defaults and tick your apps in Choose apps…"
+      },
+      {
+        "title": "One permission, and only if you turn it on",
+        "said": "macOS will ask you for the Accessibility permission. TaBear uses it to find the link you click, only in the apps you tick, and stores none. The privacy policy tells it in full."
+      }
+    ]
+  },
+  {
     "version": "2.23.0",
     "headline": {
       "es": "TaBear ahora habla chino",

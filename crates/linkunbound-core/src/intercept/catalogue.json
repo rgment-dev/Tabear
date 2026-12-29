@@ -9,6 +9,9 @@
           "exe": "claude.exe",
           "package_family": "Claude_pzs8sxrjxfjjc",
           "window_class": "Chrome_WidgetWin_1"
+        },
+        "macos": {
+          "bundle_id": "com.anthropic.claudefordesktop"
         }
       },
       "click": {

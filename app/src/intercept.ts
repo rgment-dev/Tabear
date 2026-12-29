@@ -53,6 +53,12 @@ export const addableApps = () => invoke<Addable[]>("intercept_apps");
 export const readPages = (id: string | null, draft: Draft) =>
   invoke<string[]>("intercept_pages", { id, draft });
 
+/// Whether the system lets TaBear look at other apps now; only macOS may say no.
+export const isAllowed = () => invoke<boolean>("intercept_allowed");
+
+/// The page of the system's settings where the person gives the permission.
+export const openPermission = () => invoke<null>("intercept_open_permission");
+
 const CHANGED = "intercepted";
 
 /// Settings and the window of its own show the same, whichever of the two changed it.

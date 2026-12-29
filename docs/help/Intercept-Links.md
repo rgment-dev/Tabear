@@ -2,12 +2,28 @@
 
 Some apps open links in a browser of their own, inside their window. The link never reaches TaBear or your browser. With **Intercept links**, you click as usual and TaBear opens.
 
-For now it's only on Windows, and it's off to begin with. Turn it on in **Settings › Defaults**, with the switch or with **Choose apps…**
+It's on Windows and macOS, and it's off to begin with. Turn it on in **Settings › Defaults**, with the switch or with **Choose apps…**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-dark.png"/>
     <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-light.png" alt="The Intercept links window: the switch at the top, and below it the apps on this computer and the custom ones, each with its box to tick"/>
+  </picture>
+</p>
+
+## On a Mac, a permission is missing
+
+When you turn it on, macOS asks you for the **Accessibility** permission: without it, TaBear can't see which link you click.
+
+1. Press **Open System Settings**, in the notice from macOS or in the one from TaBear.
+2. In **Privacy & Security › Accessibility**, turn **TaBear** on.
+
+There's nothing to restart: TaBear's notice goes away by itself. If you take the permission back one day, the notice returns and each app opens its links as before.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-permission-en-dark.png"/>
+    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-permission-en-light.png" alt="The Intercept links window on a Mac, turned on, with the notice “A permission is missing” and the button Open System Settings"/>
   </picture>
 </p>
 
@@ -36,7 +52,8 @@ If the app can't be added, the form says why:
 | Reason | What to do |
 | :-- | :-- |
 | The app is closed, minimised or behind another | Open it, leave its window in view and save again |
-| It's running as administrator | Close it and open it the usual way |
+| It's running as administrator, on Windows | Close it and open it the usual way |
+| The Accessibility permission is missing, on a Mac | Turn it on and save again |
 | TaBear doesn't recognise its window | That app can't be intercepted |
 | It's a browser, a password manager or a remote desktop | TaBear never looks there |
 
@@ -47,20 +64,22 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 ## What stays the same
 
 - Dragging a link, selecting text and right-clicking.
-- `Ctrl`, `Shift` or `Alt` + click: they do whatever the app says.
+- `Ctrl`, `Shift` or `Alt` + click, and `⌘` + click on a Mac: they do whatever the app says.
+- On a Mac, the first click on a window behind another: it only brings it to the front.
 - Links to your own computer, such as `localhost`, and the ones to the app's own site.
 - Pages already open inside the app, and the ones its agent opens.
 
 ## If something bothers you
 
-- **A pause**: right-click the tray icon › **Pause Intercept links**. It lasts until you resume it or restart TaBear.
+- **A pause**: right-click the tray icon, or the menu bar one on a Mac › **Pause Intercept links**. It lasts until you resume it or restart TaBear.
 - **A slow app**: if it doesn't answer several clicks in a row in time, TaBear lets it go and tells you. It opens its own links again. To try again, pause and resume.
 
 ## What it can't intercept
 
 - Links inside a terminal.
 - Links you tap with a finger or a pen.
-- Apps running as administrator.
+- Apps running as administrator, on Windows.
+- On a Mac, sometimes, the first link in an app you just opened. The next one reaches TaBear.
 - Links Windows sends straight to Edge. See [[Troubleshooting|Troubleshooting#teams-or-outlook-open-edge]].
 
 ## Your privacy

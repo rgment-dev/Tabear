@@ -608,5 +608,10 @@
   "interceptReading": "Mirando la ventana de la app…",
   "interceptDeleted": "{{app}} eliminada",
   "interceptElevated": "Esa app está abierta como administrador, y ahí TaBear no puede mirar. Ábrela de forma normal e inténtalo de nuevo",
-  "interceptNoPage": "TaBear no reconoce la ventana de esa app, así que no puede interceptar sus enlaces"
+  "interceptNoPage": "TaBear no reconoce la ventana de esa app, así que no puede interceptar sus enlaces",
+  "interceptWaiting": "Encendido, pero aún no funciona: falta un permiso.",
+  "interceptPermissionTitle": "Falta un permiso",
+  "interceptPermissionBody": "Activa TaBear en Ajustes del Sistema › Privacidad y seguridad › Accesibilidad. Lo usa para encontrar el enlace en el que haces clic, solo en las apps que marques.",
+  "interceptPermissionGo": "Abrir Ajustes del Sistema",
+  "interceptNotAllowed": "A TaBear le falta el permiso de Accesibilidad para mirar esa app. Actívalo y guarda otra vez"
 }

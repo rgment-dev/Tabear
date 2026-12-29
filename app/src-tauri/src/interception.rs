@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use linkunbound_core::intercept::{Chosen, Draft, Os, Program, Refused, bundled};
+use linkunbound_core::intercept::{Chosen, Draft, Os, Program, Refused, barred, bundled};
 use linkunbound_core::{Browser, SeenApp, as_file_name};
 use serde::Serialize;
 
@@ -32,6 +32,30 @@ pub struct Addable {
 
 type Icon<'a> = &'a dyn Fn(&str, &str) -> Option<String>;
 
+/// A Mac app goes by its id, and is drawn from where it is.
+fn drawn_from(program: &str, names: &impl AppNames) -> String {
+    names.path_of(program).unwrap_or_else(|| program.to_owned())
+}
+
+/// An app typed by its name where that is not what it is known by: a Mac one goes by its id.
+pub(crate) fn by_its_key(draft: Draft, os: Option<Os>, names: &impl AppNames) -> Draft {
+    let said = draft.app.trim();
+    let is_a_key = match os.and_then(|os| Program::named(said, os)) {
+        // «monday.com» reads as an id, and is a name.
+        Some(Program::Macos(_)) => names.path_of(said).is_some(),
+        known => known.is_some(),
+    };
+    let key = if is_a_key {
+        None
+    } else {
+        names.key_named(said)
+    };
+    Draft {
+        app: key.unwrap_or_else(|| said.to_owned()),
+        ..draft
+    }
+}
+
 fn key_of(program: &str) -> Option<String> {
     Program::named(program, Os::here()?).map(|program| program.key())
 }
@@ -53,7 +77,7 @@ fn keep_the_icon(app: &str, system: &impl AppWindows) {
     if let Some(app) = open.find(|one| key_of(&one.program).as_ref() == Some(&key)) {
         let dir = added_icon_dir(&key);
         let _ = std::fs::remove_dir_all(&dir);
-        let _ = icon_data_in(&dir, &app.program, &key);
+        let _ = icon_data_in(&dir, &drawn_from(&app.program, &Current), &key);
     }
 }
 
@@ -90,14 +114,14 @@ fn found_in(
         .collect()
 }
 
-/// The open ones first; a browser is left out, since it is never looked at.
+/// The open ones first, without those TaBear never looks at.
 fn addable(
     open: Vec<OpenApp>,
     seen: Vec<SeenApp>,
     browsers: &[Browser],
     icon: Icon,
 ) -> Vec<Addable> {
-    let mut taken: BTreeSet<String> = browsers.iter().filter_map(|b| key_of(&b.exe)).collect();
+    let mut taken = BTreeSet::new();
     let seen = seen.into_iter().map(|app| OpenApp {
         name: app.label,
         program: app.program.unwrap_or(app.key),
@@ -105,7 +129,11 @@ fn addable(
     open.into_iter()
         .chain(seen)
         .filter_map(|app| {
-            let key = key_of(&app.program)?;
+            let program = Program::named(&app.program, Os::here()?)?;
+            let key = program.key();
+            if barred(&program, browsers) {
+                return None;
+            }
             taken.insert(key.clone()).then(|| Addable {
                 icon: icon(&app.program, &key),
                 name: app.name,
@@ -135,6 +163,7 @@ fn pages_for(
         Ok(()) => Ok(Vec::new()),
         Err(Refused::NoInterface) => system.pages_of(&blank.app).map_err(|why| {
             match why {
+                Unread::NotAllowed => "interceptNotAllowed",
                 Unread::Closed => "interceptNoWindow",
                 Unread::Elevated => "interceptElevated",
                 Unread::NoPage => "interceptNoPage",
@@ -174,10 +203,11 @@ pub fn intercept_apps() -> Vec<Addable> {
         .collect();
     let passing = icons_dir().join("passing");
     let icon = |program: &str, key: &str| {
+        let program = drawn_from(program, &Current);
         if known.contains(key) {
-            app_icon_data(program, key)
+            app_icon_data(&program, key)
         } else {
-            icon_data_in(&passing, program, key)
+            icon_data_in(&passing, &program, key)
         }
     };
     let all = addable(Current.open_apps(), seen, &catalogue(), &icon);
@@ -189,10 +219,22 @@ pub fn intercept_apps() -> Vec<Addable> {
 #[tauri::command(async)]
 pub fn intercept_pages(id: Option<String>, draft: Draft) -> Result<Vec<String>, String> {
     let tried = store().intercepted();
+    let draft = by_its_key(draft, Os::here(), &Current);
     let app = draft.app.clone();
     let pages = pages_for(tried, id.as_deref(), draft, &catalogue(), &Current)?;
     keep_the_icon(&app, &Current);
     Ok(pages)
+}
+
+/// Asked every little while by the page, which nothing else tells of the permission.
+#[tauri::command(async)]
+pub fn intercept_allowed() -> bool {
+    Current.may_look()
+}
+
+#[tauri::command]
+pub fn intercept_open_permission() -> Result<(), String> {
+    Current.open_permission()
 }
 
 #[cfg(test)]
@@ -225,8 +267,10 @@ mod tests {
     use linkunbound_core::intercept::{Chosen, Draft, Links, Os, bundled};
     use linkunbound_core::{Browser, SeenApp};
 
-    use super::{Addable, Found, addable, found_in, only_picture_in, pages_for};
-    use crate::platform::fake::{OtherLike, System};
+    use super::{
+        Addable, Found, addable, by_its_key, drawn_from, found_in, only_picture_in, pages_for,
+    };
+    use crate::platform::fake::{MacLike, OtherLike, System};
     use crate::platform::{OpenApp, Unread};
 
     fn app(stem: &str) -> String {
@@ -234,6 +278,14 @@ mod tests {
             Some(Os::Windows) => format!("{stem}.exe"),
             Some(Os::Macos) => format!("com.{stem}.app"),
             _ => stem.to_owned(),
+        }
+    }
+
+    /// As the list of browsers keeps it: a Mac one by its path.
+    fn browser() -> String {
+        match Os::here() {
+            Some(Os::Macos) => "/Applications/MyBrowser.app".to_owned(),
+            _ => app("mybrowser"),
         }
     }
 
@@ -357,12 +409,13 @@ mod tests {
     }
 
     #[test]
-    fn what_can_be_added_has_the_open_ones_first_each_app_once_and_no_browser() {
+    fn what_can_be_added_has_the_open_ones_first_each_app_once_and_none_barred() {
         let browsers = [Browser {
-            exe: app("mybrowser"),
+            exe: browser(),
             ..Default::default()
         }];
         let now = vec![
+            open("Secrets", "bitwarden"),
             open("Open", "open"),
             open("Surfing", "mybrowser"),
             open("Both", "both"),
@@ -389,6 +442,36 @@ mod tests {
     }
 
     #[test]
+    fn an_app_that_goes_by_an_id_is_drawn_from_where_it_is() {
+        let mac = System::<MacLike>::new().naming("com.one.app", "One", "/Applications/One.app");
+        assert_eq!(drawn_from("com.one.app", &mac), "/Applications/One.app");
+        assert_eq!(drawn_from(r"C:\one.exe", &mac), r"C:\one.exe");
+    }
+
+    #[test]
+    fn an_app_typed_by_its_name_is_saved_by_its_key_and_one_with_a_key_is_left_as_it_is() {
+        let names = System::<MacLike>::new()
+            .naming("com.one.app", "One", "/One.app")
+            .naming("com.day.desktop", "day.com", "/day.app");
+        let rows = [
+            (Os::Macos, " One ", "com.one.app"),
+            (Os::Macos, "day.com", "com.day.desktop"),
+            (Os::Macos, " com.one.app ", "com.one.app"),
+            (Os::Macos, "com.nobody.app", "com.nobody.app"),
+            (Os::Macos, "Nobody", "Nobody"),
+            (Os::Windows, "One", "One"),
+        ];
+        for (os, said, expected) in rows {
+            let typed = Draft {
+                app: said.to_owned(),
+                ..draft("One", "one")
+            };
+            let saved = by_its_key(typed, Some(os), &names).app;
+            assert_eq!(saved, expected, "{os:?} {said}");
+        }
+    }
+
+    #[test]
     fn an_app_picked_from_what_can_be_added_is_saved_under_the_name_it_was_offered_by() {
         for stem in ["one", "One.Two"] {
             let offered = addable(vec![open("One", stem)], Vec::new(), &[], &drawn);
@@ -405,12 +488,8 @@ mod tests {
 
     #[test]
     fn an_app_that_would_be_refused_is_never_looked_at() {
-        let exe = match Os::here() {
-            Some(Os::Macos) => "/Applications/MyBrowser.app".to_owned(),
-            _ => app("mybrowser"),
-        };
         let browsers = [Browser {
-            exe,
+            exe: browser(),
             ..Default::default()
         }];
         let fresh = || draft("Fresh", "fresh");
@@ -472,6 +551,7 @@ mod tests {
         let english = include_str!("../../../locales/en/app/settings.json");
         let spanish = include_str!("../../../locales/es/app/settings.json");
         let rows = [
+            (Unread::NotAllowed, "interceptNotAllowed"),
             (Unread::Closed, "interceptNoWindow"),
             (Unread::Elevated, "interceptElevated"),
             (Unread::NoPage, "interceptNoPage"),

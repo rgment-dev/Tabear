@@ -25,10 +25,12 @@ browsers_update(id: String, edit: Edit) -> Result<Vec<BrowserView>, String>
 bundle_reinstall() -> Option<&'static str>
 fonts_list() -> Fonts
 intercept_add(draft: Draft) -> Result<Interception, String>
+intercept_allowed() -> bool
 intercept_apps() -> Vec<Addable>
 intercept_edit(id: String, draft: Draft) -> Result<Interception, String>
 intercept_found() -> Vec<Found>
 intercept_get() -> Interception
+intercept_open_permission() -> Result<(), String>
 intercept_pages(id: Option<String>, draft: Draft) -> Result<Vec<String>, String>
 intercept_remove(id: String) -> Result<Interception, String>
 intercept_set_app(id: String, on: bool) -> Result<Interception, String>

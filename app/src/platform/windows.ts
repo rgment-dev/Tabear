@@ -9,6 +9,7 @@ export const windows: Platform = {
   blursBehind: true,
   offersUpdates: true,
   interceptsLinks: true,
+  interceptingNeedsPermission: false,
   command: { held: "ctrlKey", said: "Ctrl" },
   corners: { win: 8, card: 8, ctl: 5, key: 4, button: 5 },
   font: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',

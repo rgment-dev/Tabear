@@ -39,7 +39,7 @@ Si el sistema le está enviando los enlaces a TaBear, y el botón para lograrlo.
 - **Qué abre cada tipo hoy**: tres grupos, **Enlaces**, **Páginas web guardadas** y **Opcionales**, cada uno con la app que lo abre hoy, o *TaBear te pregunta*. Abre un grupo para verlo tipo por tipo (`http`, `.html`, `.svg`, `.pdf`…). Esta lista solo informa: los tipos opcionales no cuentan para recibir los enlaces y se eligen en el sistema. Si otro programa cambia un tipo después, aquí aparece quién lo tiene.
 - **En el selector, también** (Windows): dentro de un grupo, bajo cada tipo de archivo, las apps que Windows ofrece para él. Las que marques aparecen en el selector de TaBear junto a tus navegadores cuando abres un archivo de ese tipo; la fila de arriba sigue diciendo con qué lo abre el sistema. Ninguna aparece hasta que la marques.
 - El correo (`mailto`) queda fuera: TaBear elige navegador, no cliente de correo.
-- **Apps con navegador propio** (Windows): el interruptor de **Interceptar enlaces de otras apps**, y **Elegir apps…**, que abre su ventana. Consulta [[Interceptar enlaces|Interceptar-enlaces]].
+- **Apps con navegador propio** (Windows y macOS): el interruptor de **Interceptar enlaces de otras apps**, y **Elegir apps…**, que abre su ventana. Consulta [[Interceptar enlaces|Interceptar-enlaces]].
 - **Teams y Outlook** (Windows): algunas apps de Microsoft abren Edge sin pasar por el predeterminado. Se cambia en la propia app: Configuración › Archivos y vínculos. **Cómo** explica el porqué. Consulta [[Solución de problemas|Solución-de-problemas#teams-u-outlook-abren-edge]].
 - **Dejar de ser el navegador predeterminado** (Mac y Linux, cuando TaBear tiene algún tipo): los enlaces vuelven al navegador que los tenía.
 

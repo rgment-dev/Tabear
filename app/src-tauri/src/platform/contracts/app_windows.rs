@@ -10,6 +10,8 @@ pub struct OpenApp {
 /// Why nothing could be read off the window of an app the person adds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unread {
+    /// The system asks the person before TaBear may look, and they have not said yes.
+    NotAllowed,
     /// Or minimised, or behind the windows of others.
     Closed,
     /// It runs with more rights than TaBear, which may not look inside.
@@ -34,5 +36,19 @@ pub trait AppWindows {
     /// Where the main page of its open windows is served from. Slow, so never on the main thread.
     fn pages_of(&self, _program: &str) -> Result<Vec<String>, Unread> {
         Err(Unread::NoPage)
+    }
+
+    /// Whether the system lets TaBear see the clicks and the windows of other apps now. Only macOS
+    /// asks the person first.
+    fn may_look(&self) -> bool {
+        true
+    }
+
+    /// Has the system ask the person, where it does and they have not said yes.
+    fn ask_to_look(&self) {}
+
+    /// The page of the system's settings where the person says yes, or takes it back.
+    fn open_permission(&self) -> Result<(), String> {
+        Err("notOnThisPlatform".to_owned())
     }
 }

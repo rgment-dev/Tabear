@@ -2,10 +2,12 @@
 
 use linkunbound_core::Store;
 use linkunbound_core::intercept::{
-    Catalogue, Chosen, Custom, Draft, Links, Refused, Standing, bundled,
+    Catalogue, Chosen, Custom, Draft, Links, Os, Refused, Standing, bundled,
 };
 use serde::Serialize;
 
+use crate::interception::by_its_key;
+use crate::platform::{AppWindows, Current};
 use crate::{catalogue, store};
 
 #[derive(Serialize)]
@@ -112,10 +114,19 @@ pub fn intercept_get() -> Interception {
 
 #[tauri::command]
 pub fn intercept_set_on(on: bool) -> Result<Interception, String> {
-    changed_in(&store(), |chosen| {
+    switched(&store(), &Current, on)
+}
+
+/// The system is asked for its permission here and nowhere else: only once the person wants this.
+fn switched(store: &Store, system: &impl AppWindows, on: bool) -> Result<Interception, String> {
+    let saved = changed_in(store, |chosen| {
         chosen.on = on;
         Ok(())
-    })
+    })?;
+    if on && !system.may_look() {
+        system.ask_to_look();
+    }
+    Ok(saved)
 }
 
 /// One app, listed or added. Turning on a paused one accepts what it asks for now.
@@ -127,12 +138,14 @@ pub fn intercept_set_app(id: String, on: bool) -> Result<Interception, String> {
 // Off the main thread, as the next one: both look for the installed browsers.
 #[tauri::command(async)]
 pub fn intercept_add(draft: Draft) -> Result<Interception, String> {
+    let draft = by_its_key(draft, Os::here(), &Current);
     let browsers = catalogue();
     changed_in(&store(), |chosen| chosen.add(&draft, &browsers))
 }
 
 #[tauri::command(async)]
 pub fn intercept_edit(id: String, draft: Draft) -> Result<Interception, String> {
+    let draft = by_its_key(draft, Os::here(), &Current);
     let browsers = catalogue();
     changed_in(&store(), |chosen| chosen.change(&id, &draft, &browsers))
 }
@@ -183,7 +196,8 @@ mod tests {
     };
     use serde_json::{Value, json};
 
-    use super::{Interception, changed_in, intercept_try, said, shown, turned};
+    use super::{Interception, changed_in, intercept_try, said, shown, switched, turned};
+    use crate::platform::fake::{MacLike, System};
 
     fn folder() -> (tempfile::TempDir, Store) {
         let dir = tempfile::tempdir().unwrap();
@@ -242,6 +256,21 @@ mod tests {
         );
         assert_eq!(answer["customs"][0]["ui_origins"], json!(["app://main"]));
         assert_eq!(answer["customs"][0]["on"], json!(true));
+    }
+
+    #[test]
+    fn the_system_is_asked_only_when_it_is_turned_on_and_not_allowed_yet() {
+        let (_dir, store) = folder();
+        let mac = System::<MacLike>::new().refusing_to_look();
+        assert!(switched(&store, &mac, false).is_ok());
+        assert!(mac.calls().is_empty());
+        let answer = seen(switched(&store, &mac, true)).unwrap();
+        assert_eq!(answer["on"], json!(true), "it stays on while it waits");
+        assert_eq!(mac.calls(), ["ask_to_look"]);
+
+        let allowed = System::<MacLike>::new();
+        assert!(switched(&store, &allowed, true).is_ok());
+        assert!(allowed.calls().is_empty());
     }
 
     #[test]

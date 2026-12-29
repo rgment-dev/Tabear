@@ -17,7 +17,7 @@ use objc2_core_foundation::{
     CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType, CFURL, CGPoint, CGSize,
 };
 
-use super::page::{Element, Read, Size, is_a_block, is_main, link_around};
+use super::page::{Element, Read, Size, is_a_block, is_main, link_around, origin_below};
 
 /// How long a click may wait to learn whether it fell on a link.
 pub const PATIENCE: Duration = Duration::from_millis(40);
@@ -28,6 +28,7 @@ const SETTLES_WITHIN: Duration = Duration::from_millis(8);
 /// first click in a page held by another.
 const A_BLOCK_SETTLES_WITHIN: Duration = Duration::from_millis(24);
 const ASKING_GIVES_UP_SECONDS: f32 = 0.25;
+
 #[must_use]
 pub fn is_trusted() -> bool {
     unsafe { AXIsProcessTrusted() }
@@ -52,11 +53,39 @@ pub struct Ask {
     pub asked: Instant,
 }
 
-/// The link of each click that TaBear takes, under the number it was asked with.
-pub fn answer_until_done(asks: &Receiver<Ask>, answer: &Sender<(u32, Option<String>)>) {
+/// For every question this process asks from now on.
+fn give_up_soon() {
     unsafe {
         let _ = AXUIElement::new_system_wide().set_messaging_timeout(ASKING_GIVES_UP_SECONDS);
     }
+}
+
+/// The largest window of these processes that is not minimised: a smaller one may show a site the
+/// person opened, which is not the app.
+pub fn largest_window(processes: &[i32]) -> Option<Seen> {
+    give_up_soon();
+    processes
+        .iter()
+        .flat_map(|process| {
+            let app = Seen::app(*process);
+            // Chromium builds its pages for whoever asks what the app itself is, and for no less.
+            let _ = app.read();
+            app.all("AXWindows")
+        })
+        .filter(|window| !window.is_minimised())
+        .filter_map(|window| Some((window.size()?, window)))
+        .max_by(|(one, _), (other, _)| one.area().total_cmp(&other.area()))
+        .map(|(_, window)| window)
+}
+
+/// Where the main page of a window is served from.
+pub fn origin_in(window: &Seen, until: Instant) -> Option<String> {
+    autoreleasepool(|_| origin_below(window.clone(), || Instant::now() >= until))
+}
+
+/// The link of each click that TaBear takes, under the number it was asked with.
+pub fn answer_until_done(asks: &Receiver<Ask>, answer: &Sender<(u32, Option<String>)>) {
+    give_up_soon();
     for ask in asks {
         if ask.asked.elapsed() >= PATIENCE {
             continue;
@@ -78,8 +107,8 @@ fn link_at(at: CGPoint, process: i32, app: &App, asked: Instant) -> Option<Strin
     })
 }
 
-#[derive(PartialEq)]
-struct Seen(CFRetained<AXUIElement>);
+#[derive(Clone, PartialEq)]
+pub struct Seen(CFRetained<AXUIElement>);
 
 impl Seen {
     fn app(process: i32) -> Self {
@@ -126,6 +155,28 @@ impl Seen {
         Some(unsafe { CFRetained::from_raw(value) })
     }
 
+    fn all(&self, name: &'static str) -> Vec<Self> {
+        let Some(found) = self
+            .get(name)
+            .and_then(|found| found.downcast::<CFArray>().ok())
+        else {
+            return Vec::new();
+        };
+        // SAFETY: an array of the accessibility tree holds objects, each looked at before it is used.
+        let found = unsafe { CFRetained::cast_unchecked::<CFArray<CFType>>(found) };
+        found
+            .iter()
+            .filter_map(|one| one.downcast::<AXUIElement>().ok())
+            .map(Self)
+            .collect()
+    }
+
+    fn is_minimised(&self) -> bool {
+        self.get("AXMinimized")
+            .and_then(|said| said.downcast::<CFBoolean>().ok())
+            .is_some_and(|said| said.as_bool())
+    }
+
     fn measure<T: Default>(&self, name: &'static str, kind: AXValueType) -> Option<T> {
         let value = self.get(name)?.downcast::<AXValue>().ok()?;
         let mut measure = T::default();
@@ -159,6 +210,10 @@ impl Element for Seen {
                 .and_then(|holder| holder.downcast::<AXUIElement>().ok())
                 .map(Self),
         })
+    }
+
+    fn within(&self) -> Vec<Self> {
+        self.all("AXChildren")
     }
 
     fn address(&self) -> Option<String> {
