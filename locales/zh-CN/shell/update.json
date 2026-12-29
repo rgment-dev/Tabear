@@ -1,0 +1,23 @@
+{
+  "update_ready": "版本 {{version}} 已就绪",
+  "update_how": "会自动下载、安装并重启 TaBear",
+  "update_how_password": "会自动下载，系统会要求输入密码，然后重启 TaBear",
+  "update_store": "由 Microsoft Store 从设置中安装",
+  "update_store_coming": "Microsoft Store 正在推送；设置中会显示进度",
+  "update_store_landed": "已在此电脑上；TaBear 退出后即会生效",
+  "update_open_settings": "在设置中查看详情",
+  "update_take": "更新",
+  "update_open": "打开",
+  "update_starting": "正在准备更新…",
+  "update_getting": "正在下载 {{version}}…",
+  "update_installing": "正在安装 {{version}}…",
+  "update_restart": "TaBear 即将重启",
+  "update_failed": "更新未完成",
+  "update_again": "重试",
+  "update_later": "暂不",
+  "update_auto_ask": "自动安装更新？",
+  "update_auto_yes": "是",
+  "update_auto_never": "不再询问",
+  "update_download": "从网页下载",
+  "update_store_timeout": "Microsoft Store 在 {{minutes}} 分钟内没有响应"
+}

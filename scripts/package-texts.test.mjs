@@ -130,12 +130,16 @@ test("the package gets a .resw per language and the manifest lists them, English
   const out = mkdtempSync(join(tmpdir(), "package-texts-out-"));
   try {
     writeFileSync(join(out, "AppxManifest.xml"), template);
-    assert.deepEqual(write(locales, out), ["en-US", "es-ES"]);
+    assert.deepEqual(write(locales, out), ["en-US", "es-ES", "zh-CN"]);
     const manifest = readFileSync(join(out, "AppxManifest.xml"), "utf8");
-    assert.match(manifest, /<Resources>\s*<Resource Language="en-US" \/>\s*<Resource Language="es-ES" \/>\s*<\/Resources>/);
+    assert.match(
+      manifest,
+      /<Resources>\s*<Resource Language="en-US" \/>\s*<Resource Language="es-ES" \/>\s*<Resource Language="zh-CN" \/>\s*<\/Resources>/,
+    );
     assert.doesNotMatch(manifest, /@RESOURCES@/);
     assert.match(readFileSync(join(out, "Strings", "en-US", "resources.resw"), "utf8"), /<value>Choose which browser opens every link<\/value>/);
     assert.match(readFileSync(join(out, "Strings", "es-ES", "resources.resw"), "utf8"), /<value>Elige qué navegador abre cada enlace<\/value>/);
+    assert.match(readFileSync(join(out, "Strings", "zh-CN", "resources.resw"), "utf8"), /<value>选择用哪个浏览器打开每个链接<\/value>/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

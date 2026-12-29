@@ -1,0 +1,7 @@
+{
+  "macos_app_data_usage": "TaBear 会读取浏览器配置文件的列表（名称、文件夹、颜色和头像），以便选择器能打开每一个配置文件；只有在你于设置中要求后才会读取。",
+  "macos_desktop_folder_usage": "TaBear 会用你选择的浏览器打开你在桌面上双击的网页或 PDF。",
+  "macos_documents_folder_usage": "TaBear 会用你选择的浏览器打开你在文稿中双击的网页或 PDF。",
+  "macos_downloads_folder_usage": "TaBear 会用你选择的浏览器打开你在下载中双击的网页或 PDF。",
+  "macos_web_document_type": "网页文档"
+}

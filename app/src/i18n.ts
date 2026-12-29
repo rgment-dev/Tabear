@@ -153,7 +153,8 @@ function find(catalogues: Catalogues, language: string, name: string): string | 
 
 function pluralFormOf(language: string, count: number): string {
   try {
-    return new Intl.PluralRules(language).select(count);
+    const known = Intl.PluralRules.supportedLocalesOf(language).length > 0;
+    return new Intl.PluralRules(known ? language : REFERENCE).select(count);
   } catch {
     return "other";
   }
