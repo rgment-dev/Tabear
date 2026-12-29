@@ -298,10 +298,12 @@ impl Tap {
             return false;
         }
         let at = CGEvent::location(Some(event));
-        let again = self.press.borrow().again(whole(at), began, self.double);
-        if let Some((url, bundle_id)) = again {
-            return self.hold(event, url, bundle_id);
+        let mut press = self.press.borrow_mut();
+        if press.hold_the_second(whole(at), began, self.double) {
+            self.kept.replace(CGEvent::new_copy(Some(event)));
+            return true;
         }
+        drop(press);
         // An event goes to the active app even when it falls on the window of another, which only
         // comes to the front.
         let front =
