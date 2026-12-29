@@ -266,6 +266,34 @@ export const STANDARD: Row[] = [
     },
   },
 
+  { role: "row to tick", at: "CheckButton button", when: "row", look: { padding: "px-3" } },
+  {
+    role: "words to tick",
+    at: "CheckButton button",
+    when: "not row",
+    look: { radius: "rounded-btn" },
+  },
+  { role: "tick", at: "Tick span", look: { radius: "rounded-key" } },
+  {
+    role: "tick on",
+    at: "Tick span",
+    when: "any",
+    look: { color: "text-brand-ink", background: "bg-brand", border: "border border-brand" },
+  },
+  { role: "tick off", at: "Tick span", when: "not any", look: { border: "border border-mut" } },
+  {
+    role: "tip",
+    at: "Tip span",
+    look: {
+      size: "text-sm",
+      color: "text-panel",
+      radius: "rounded-ctl",
+      background: "bg-ink",
+      shadow: "shadow-lg",
+      padding: "px-3 py-2",
+    },
+  },
+
   {
     role: "pill",
     at: "Pill button",
@@ -543,6 +571,12 @@ export const EXCEPTIONS: Exception[] = [
   },
   {
     file: "Welcome.tsx",
+    tag: "h-full flex-col bg-panel",
+    allows: ["text-ink", "box"],
+    why: "the window itself, which gives the page its ground and its ink",
+  },
+  {
+    file: "settings/intercept/Window.tsx",
     tag: "h-full flex-col bg-panel",
     allows: ["text-ink", "box"],
     why: "the window itself, which gives the page its ground and its ink",

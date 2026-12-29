@@ -3,8 +3,8 @@
 mod contracts;
 
 pub use contracts::{
-    AppLifecycle, AppNames, Autostart, Diagnostics, Legacy, Registration, Shop, Updates,
-    WindowChrome,
+    AppLifecycle, AppNames, AppWindows, Autostart, Diagnostics, Legacy, OpenApp, Registration,
+    Shop, Unread, Updates, WindowChrome,
 };
 pub use linkunbound_platform::Current;
 

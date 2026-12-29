@@ -8,6 +8,7 @@ export const macos: Platform = {
   findsLeftovers: true,
   blursBehind: true,
   offersUpdates: true,
+  interceptsLinks: false,
   command: { held: "metaKey", said: "⌘" },
   // A capsule: the button is never taller than this.
   corners: { win: 22, card: 13, ctl: 9, key: 6, button: 999 },

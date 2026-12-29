@@ -9,6 +9,7 @@ mod feed;
 mod folders;
 mod fonts;
 mod intercept;
+mod interception;
 #[cfg(test)]
 mod ipc_contract;
 mod news;
@@ -848,6 +849,10 @@ pub fn run() {
             intercept::intercept_edit,
             intercept::intercept_remove,
             intercept::intercept_try,
+            interception::intercept_show,
+            interception::intercept_found,
+            interception::intercept_apps,
+            interception::intercept_pages,
             about::report_text,
             about::report_copy,
             about::report_save,

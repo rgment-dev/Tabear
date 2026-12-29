@@ -62,10 +62,7 @@ describe("a common component that leaves the table", () => {
     const said = partsWith('small ? "px-[9px] py-1 text-sm"', 'small ? ""');
     expect(said.join()).toContain("small button has no size, the standard is text-sm (12px)");
     expect(
-      partsWith(
-        ` className="flex-1 ${title}"`,
-        ` className={aside ? "${title}" : "flex-1"}`,
-      ).join(),
+      partsWith(` className="${title}"`, ` className={hint ? "${title}" : "flex-1"}`).join(),
     ).toContain("section title has no size, the standard is text-sm (12px)");
   });
 
@@ -99,7 +96,7 @@ describe("a common component that leaves the table", () => {
     expect(partsWith("{title}</h2>", '{title}<b className="text-xs">!</b></h2>')[0]).toContain(
       "Section b is text-xs (11px), the standard is no size at all",
     );
-    expect(partsWith(` className="flex-1 ${title}"`, "")).toContain(
+    expect(partsWith(` className="${title}"`, "")).toContain(
       "parts.tsx:1 section title is drawn nowhere, the standard has it at Section h2",
     );
   });

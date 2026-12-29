@@ -39,6 +39,7 @@ Si el sistema le está enviando los enlaces a TaBear, y el botón para lograrlo.
 - **Qué abre cada tipo hoy**: tres grupos, **Enlaces**, **Páginas web guardadas** y **Opcionales**, cada uno con la app que lo abre hoy, o *TaBear te pregunta*. Abre un grupo para verlo tipo por tipo (`http`, `.html`, `.svg`, `.pdf`…). Esta lista solo informa: los tipos opcionales no cuentan para recibir los enlaces y se eligen en el sistema. Si otro programa cambia un tipo después, aquí aparece quién lo tiene.
 - **En el selector, también** (Windows): dentro de un grupo, bajo cada tipo de archivo, las apps que Windows ofrece para él. Las que marques aparecen en el selector de TaBear junto a tus navegadores cuando abres un archivo de ese tipo; la fila de arriba sigue diciendo con qué lo abre el sistema. Ninguna aparece hasta que la marques.
 - El correo (`mailto`) queda fuera: TaBear elige navegador, no cliente de correo.
+- **Apps con navegador propio** (Windows): el interruptor de **Interceptar enlaces de otras apps**, y **Elegir apps…**, que abre su ventana. Consulta [[Interceptar enlaces|Interceptar-enlaces]].
 - **Teams y Outlook** (Windows): algunas apps de Microsoft abren Edge sin pasar por el predeterminado. Se cambia en la propia app: Configuración › Archivos y vínculos. **Cómo** explica el porqué. Consulta [[Solución de problemas|Solución-de-problemas#teams-u-outlook-abren-edge]].
 - **Dejar de ser el navegador predeterminado** (Mac y Linux, cuando TaBear tiene algún tipo): los enlaces vuelven al navegador que los tenía.
 
@@ -96,7 +97,7 @@ El idioma automático es español si tu sistema está en cualquier variante de e
 
 **Empezar de cero** reúne las dos acciones que destruyen algo, cada una con confirmación:
 
-- **Restablecer la configuración**: borra todas las reglas y todos los navegadores, incluidos los que agregaste y las copias de versiones anteriores, y vuelve a buscar navegadores. No se puede deshacer.
+- **Restablecer la configuración**: borra todas las reglas, todos los navegadores y las apps que elegiste, incluidos los que agregaste y las copias de versiones anteriores, y vuelve a buscar navegadores. No se puede deshacer.
 - **Quitar TaBear de Windows**: deja de ofrecerse como navegador; es posible que tengas que elegir otro predeterminado en la Configuración de Windows. En Mac es **Dejar de ser el navegador predeterminado**: los enlaces vuelven al navegador que los tenía antes (Safari si no recuerda ninguno), después de que macOS te pida confirmación. En Linux también es **Dejar de ser el navegador predeterminado**: los enlaces vuelven al navegador que los tenía antes.
 
 ## Acerca de

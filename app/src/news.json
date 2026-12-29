@@ -1,5 +1,40 @@
 [
   {
+    "version": "2.22.0",
+    "headline": {
+      "es": "Los enlaces que otras apps se quedaban, ahora en tu navegador",
+      "en": "The links other apps kept to themselves, now in your browser"
+    },
+    "es": [
+      {
+        "title": "Interceptar enlaces, en Windows",
+        "said": "algunas apps, como Claude, abren los enlaces en un navegador propio. Ahora puedes hacer clic como siempre y que se abra TaBear. Viene apagado: enciéndelo en Predeterminadas y marca tus apps en «Elegir apps…»."
+      },
+      {
+        "title": "¿Falta una app? Agrégala",
+        "said": "ábrela, elígela y decide si quieres todos sus enlaces o solo algunos, como los de tu empresa. Puedes pegar un enlace para probar antes de guardar."
+      },
+      {
+        "title": "Solo donde tú digas",
+        "said": "TaBear mira solo en las apps que marques, y solo al hacer clic, si hay un enlace y cuál es. No guarda nada. La política de privacidad ya lo cuenta con todo detalle."
+      }
+    ],
+    "en": [
+      {
+        "title": "Intercept links, on Windows",
+        "said": "Some apps, like Claude, open links in a browser of their own. Now you can click as usual and have TaBear open. It is off to begin with: turn it on in Defaults and tick your apps in Choose apps…"
+      },
+      {
+        "title": "Is an app missing? Add it",
+        "said": "Open it, choose it and decide whether you want all its links or just some, like the ones of your company. You can paste a link to try it before you save."
+      },
+      {
+        "title": "Only where you say",
+        "said": "TaBear looks only in the apps you tick, and only when you click, at whether there is a link and which one. It stores nothing. The privacy policy now tells it in full."
+      }
+    ]
+  },
+  {
     "version": "2.21.0",
     "headline": {
       "es": "Un selector más claro y Ajustes más simples",

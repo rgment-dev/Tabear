@@ -34,6 +34,7 @@ const KEYS = [
   "corners",
   "findsLeftovers",
   "font",
+  "interceptsLinks",
   "localeVariant",
   "name",
   "offersUpdates",
@@ -54,6 +55,7 @@ describe("every system file", () => {
     expect(typeof value.findsLeftovers).toBe("boolean");
     expect(typeof value.blursBehind).toBe("boolean");
     expect(typeof value.offersUpdates).toBe("boolean");
+    expect(typeof value.interceptsLinks).toBe("boolean");
     const held = value.name === "macos" ? "metaKey" : "ctrlKey";
     expect(value.command).toEqual({ held, said: held === "metaKey" ? "⌘" : "Ctrl" });
   });
@@ -67,13 +69,14 @@ describe("every system file", () => {
   });
 });
 
-it("linux is windows apart from its name, its words, how it is chosen, the blur, the corners and the font", () => {
+it("linux is windows apart from its name, its words, how it is chosen, the blur, the links it takes, the corners and the font", () => {
   expect(linux).toEqual({
     ...windows,
     name: "linux",
     choosing: "by-the-app",
     localeVariant: "linux",
     blursBehind: false,
+    interceptsLinks: false,
     corners: { win: 15, card: 12, ctl: 9, key: 6, button: 9 },
     font: linux.font,
   });
@@ -103,6 +106,11 @@ it("every system takes its releases from TaBear's own feed", () => {
 it("only linux does without the blur behind the page", () => {
   const without = systems.filter((s) => !s.value.blursBehind).map((s) => s.file);
   expect([...new Set(without)]).toEqual(["linux"]);
+});
+
+it("only windows offers to intercept links", () => {
+  const offered = systems.filter((s) => s.value.interceptsLinks).map((s) => s.file);
+  expect(offered).toEqual(["windows"]);
 });
 
 describe("the system the window runs on", () => {

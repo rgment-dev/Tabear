@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Last updated:** December 24, 2026
+**Last updated:** December 28, 2026
 
 ## The short version
 
@@ -35,13 +35,14 @@ accounts out of that folder.
 | `browsers.json` | Your browsers: name, path, icon, arguments, order and keys, and the name, folder and colour of each profile. On Windows, also the applications you chose for each kind of file. A browser that is no longer found stays here, and is offered nowhere, until you look for browsers again or reset the configuration |
 | `preferences.json` | Your settings, and what TaBear already showed or asked you, so it does not repeat it |
 | `apps-seen.json` | The applications links came from (below) |
+| `intercept.json` | On Windows, what you chose in **Intercept links**: the applications, the address each one's interface comes from and your patterns (below) |
 | `picked` | When you last opened a link. Never which one |
 | `tabear.log`, `tabear.log.1` | The log (below) |
 | `runs.json` | The version you run, when it last started, whether it closed well and when it last updated |
 | `icons/` | The icons of your browsers and applications |
 | `shortcut` and other files that start with it | The global shortcut and how it stands |
 | `update.json`, `updating.json`, `feed.json` | The last version check, an update under way and the newest feed accepted. On Windows they stay in `%LOCALAPPDATA%\LinkUnbound\` |
-| `rules.1x.json`, `browsers.1x.json`, `preferences.unread.json` | Copies set aside when upgrading from 1.x, or when the settings could not be read |
+| `rules.1x.json`, `browsers.1x.json`, `preferences.unread.json`, `intercept.unread.json` | Copies set aside when upgrading from 1.x, or when the settings could not be read |
 | `safe-graphics` | On Linux, the version in which the settings window failed to draw |
 | `*.lock`, `shell.sock`, `prefs.sock` | Empty lock files, and the channels TaBear's own processes speak through: `shell.sock` on macOS and Linux, and `prefs.sock` on macOS, for the settings window |
 
@@ -83,14 +84,37 @@ opened the link:
 | Linux | The program that called TaBear. When that is not clear, it stays blank |
 
 It reads the application's name and identifier and, on Windows, the path of its
-program. Never its windows' titles or contents. The last one is held in memory
-for a link that arrives with nothing in front.
+program. Never its windows' titles or contents, except the link under your click
+in the applications you choose in **Intercept links** (below). The last one is
+held in memory for a link that arrives with nothing in front.
 
 `apps-seen.json` notes each application that a link came from: its name and
 identifier, how many links came from it, the date of the last one and, on
 Windows, the path of its program. It holds no link and no address, and only the
 latest 50 applications. It lets you pick one from a list when you write a rule.
 **Reset the configuration** deletes it.
+
+### The links you click in the applications you choose
+
+**Intercept links**, on Windows, is off until you turn it on, and it only looks in
+the applications you tick. When you click in one of them, TaBear asks Windows
+whether there is a link under the pointer, what its address is and which page
+holds it. It reads nothing else in that window, and never what you type: of the
+keyboard, it only checks whether you are holding Ctrl, Shift, Alt or the Windows
+key, to leave that click alone. The address is treated like any other link: held
+in memory while it is routed, and not stored.
+
+While it is on and one of those applications is open, Windows tells TaBear about
+the mouse in every application. In the ones you did not tick, it only checks
+which application it is and lets the click through. To answer in time, it turns
+on the accessibility support of the applications you ticked, which can make them
+a little slower.
+
+When you add an application that is not on the list, or change which one it is,
+TaBear reads once, from its open window, the address its own interface comes
+from, such as `https://claude.ai`. That is how it tells the application from a
+page shown inside it. `intercept.json` keeps that address, the applications you
+chose and your patterns. **Reset the configuration** deletes it.
 
 ### Your browsers' profiles
 
@@ -219,7 +243,7 @@ It leaves out:
   with shows only its scheme, host and port, and one for an ending or a piece
   shows neither.
 - Your user name and folders, written as `<user>` and `~`.
-- The applications seen, the icons and anything inside a browser's profile.
+- The applications seen, the ones in **Intercept links**, the icons and anything inside a browser's profile.
 
 **Read it before you share it.** The rules name the sites and applications you
 wrote them for, and the report names the browsers you have.
@@ -227,8 +251,8 @@ wrote them for, and the report names the browsers you have.
 ## Deleting your data
 
 **Reset the configuration**, in Settings › Maintenance, deletes your rules, your
-browsers, the applications seen, the icons and the copies set aside from earlier
-versions. It keeps your settings and the log.
+browsers, what you chose in **Intercept links**, the applications seen, the icons
+and the copies set aside from earlier versions. It keeps your settings and the log.
 
 **Uninstalling leaves your data in place**, unless you ask for more on Windows.
 There, it always clears the settings window's storage, the last version check

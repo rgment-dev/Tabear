@@ -16,14 +16,23 @@ Esta página es la versión corta. La política completa es [PRIVACY.md](https:/
 | **Íconos** | `icons\` | Extraídos de tus navegadores, para mostrarlos en el selector |
 | La última **revisión de actualizaciones** | `update.json` | Para no preguntarle a GitHub más de una vez al día |
 | Las **aplicaciones de donde vinieron enlaces** | `apps-seen.json` | Solo qué aplicación, cuántos enlaces y cuándo llegó el último, de las últimas 50, para ofrecértelas al escribir una regla. Nunca un enlace |
+| Las apps de **Interceptar enlaces** (Windows) | `intercept.json` | Cuáles elegiste, de dónde sale la interfaz de cada una y tus patrones. Nunca un enlace |
 | Un **registro** | `tabear.log` | Qué falló y cuándo TaBear arrancó o se actualizó, sin datos personales (más abajo) |
 
 ## Qué nunca guarda
 
 - **Ningún historial de enlaces.** Una dirección se mantiene en memoria mientras se reparte y luego se olvida. Solo llega al disco dentro de una regla que pediste recordar para *esa dirección exacta*.
-- **Nada de la aplicación de donde vino un enlace**, salvo cuál es. Para ofrecer «todo lo de Slack», TaBear lee qué aplicación estaba al frente cuando llegó el enlace: su nombre e identificador y, en Windows, la ruta de su programa, nunca sus ventanas, su título ni su contenido. Eso es lo que guarda `apps-seen.json`, y **Ajustes › Mantenimiento › Restablecer la configuración** lo borra.
+- **Nada de la aplicación de donde vino un enlace**, salvo cuál es. Para ofrecer «todo lo de Slack», TaBear lee qué aplicación estaba al frente cuando llegó el enlace: su nombre e identificador y, en Windows, la ruta de su programa, nunca sus ventanas, su título ni su contenido, salvo el enlace en el que haces clic en las apps de [Interceptar enlaces](#interceptar-enlaces). Eso es lo que guarda `apps-seen.json`, y **Ajustes › Mantenimiento › Restablecer la configuración** lo borra.
 
 > Una regla de **Esta URL** guarda la dirección completa, con su consulta, porque es lo que tiene que coincidir. Si un enlace lleva una sesión o un token para restablecer algo, elige el subdominio o el sitio.
+
+## Interceptar enlaces
+
+**[[Interceptar enlaces|Interceptar-enlaces]]**, en Windows, viene apagado y solo mira en las apps que marques. Cuando haces clic en una de ellas, TaBear le pregunta a Windows si hay un enlace bajo el puntero, cuál es su dirección y qué página lo contiene. No lee nada más de esa ventana, y nunca lo que escribes: del teclado solo mira si tienes presionada `Ctrl`, `Shift`, `Alt` o la tecla Windows, para dejar pasar ese clic. La dirección se trata como cualquier otro enlace: queda en memoria mientras se reparte y no se guarda.
+
+Mientras está encendido y una de esas apps está abierta, Windows le avisa a TaBear de lo que hace el ratón en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Para responder a tiempo enciende la accesibilidad de las apps marcadas, y eso puede hacerlas un poco más lentas.
+
+Cuando agregas una app que no está en la lista, o cambias cuál es, TaBear lee una sola vez, en su ventana abierta, la dirección de donde sale su interfaz, como `https://claude.ai`. Así distingue la app de una página que se ve dentro de ella. `intercept.json` guarda esa dirección, las apps que elegiste y tus patrones, y **Restablecer la configuración** lo borra.
 
 ## Dónde están los archivos
 
@@ -72,4 +81,4 @@ Una aplicación que envía un enlace por `tabear://` no recibe nada de vuelta: n
 
 Después de eso, no queda nada de TaBear en tu sistema.
 
-**Ajustes › Mantenimiento › Restablecer la configuración** es la opción intermedia: borra todas las reglas y navegadores, con las copias de versiones anteriores, sin desinstalar.
+**Ajustes › Mantenimiento › Restablecer la configuración** es la opción intermedia: borra todas las reglas, los navegadores y las apps que elegiste, con las copias de versiones anteriores, sin desinstalar.

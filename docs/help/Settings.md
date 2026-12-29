@@ -39,6 +39,7 @@ Whether the system is sending links to TaBear, and the button to make it so.
 - **What opens each type today**: three groups, **Links**, **Saved web pages** and **Optional**, each with the app that opens it today, or *TaBear asks you*. Open a group to see it type by type (`http`, `.html`, `.svg`, `.pdf`…). This list only informs: the optional types don't count for receiving links and are chosen in the system. If another program changes a type later, here you see who has it.
 - **In the picker, also** (Windows): inside a group, under each file type, the apps Windows offers for it. The ones you mark show up in TaBear's picker next to your browsers when you open a file of that type; the row above still says what the system opens it with. None show up until you mark them.
 - Mail (`mailto`) stays out: TaBear chooses a browser, not a mail client.
+- **Apps with their own browser** (Windows): the switch of **Intercept links from other apps**, and **Choose apps…**, which opens its window. See [[Intercept links|Intercept-Links]].
 - **Teams and Outlook** (Windows): some Microsoft apps open Edge without going through the default. It is changed in the app itself: Settings › Files and links. **How** explains why. See [[Troubleshooting|Troubleshooting#teams-or-outlook-open-edge]].
 - **Stop being the default browser** (Mac and Linux, when TaBear holds any type): links go back to the browser that had them.
 
@@ -96,7 +97,7 @@ The automatic language is Spanish if your system is in any Spanish, and English 
 
 **Start from scratch** holds the two actions that destroy something, each with a confirmation:
 
-- **Reset the configuration**: deletes every rule and every browser, including the ones you added and the copies kept from earlier versions, then looks for browsers again. It can't be undone.
+- **Reset the configuration**: deletes every rule, every browser and the apps you chose, including the ones you added and the copies kept from earlier versions, then looks for browsers again. It can't be undone.
 - **Remove TaBear from Windows**: it stops offering itself as a browser; you may have to choose another default in Windows Settings. On a Mac it's **Stop being the default browser**: links go back to the browser that had them before (Safari if none is remembered), after macOS asks you to confirm. On Linux it's **Stop being the default browser** too: links go back to the browser that had them before.
 
 ## About

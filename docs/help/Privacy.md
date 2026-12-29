@@ -16,14 +16,23 @@ This page is the short version. The full policy is [PRIVACY.md](https://github.c
 | **Icons** | `icons\` | Extracted from your browsers, to show them in the picker |
 | The last **update check** | `update.json` | So it doesn't ask GitHub more than once a day |
 | The **apps links came from** | `apps-seen.json` | Only which app, how many links and when the last one came, for the latest 50, to offer them when you write a rule. Never a link |
+| The apps in **Intercept links** (Windows) | `intercept.json` | Which ones you chose, where each one's interface comes from and your patterns. Never a link |
 | A **log** | `tabear.log` | What failed and when TaBear started or updated, redacted (below) |
 
 ## What it never keeps
 
 - **No history of links.** An address is held in memory while it's routed, and then forgotten. It reaches the disk only inside a rule you asked to remember for *that exact address*.
-- **Nothing about the app a link came from**, beyond which one it is. To offer "everything from Slack", TaBear reads which app was in front when the link arrived: its name and identifier and, on Windows, the path of its program, never its windows, title or contents. That is what `apps-seen.json` keeps, and **Settings › Maintenance › Reset the configuration** deletes it.
+- **Nothing about the app a link came from**, beyond which one it is. To offer "everything from Slack", TaBear reads which app was in front when the link arrived: its name and identifier and, on Windows, the path of its program, never its windows, title or contents, except the link you click in the apps of [Intercept links](#intercept-links). That is what `apps-seen.json` keeps, and **Settings › Maintenance › Reset the configuration** deletes it.
 
 > A rule for **This URL** keeps the whole address, query string included, because that's what it has to match. If a link carries a session or a reset token, choose the subdomain or the site instead.
+
+## Intercept links
+
+**[[Intercept links|Intercept-Links]]**, on Windows, is off until you turn it on, and it only looks in the apps you tick. When you click in one of them, TaBear asks Windows whether there is a link under the pointer, what its address is and which page holds it. It reads nothing else in that window, and never what you type: of the keyboard, it only checks whether you're holding `Ctrl`, `Shift`, `Alt` or the Windows key, to leave that click alone. The address is treated like any other link: held in memory while it's routed, and not stored.
+
+While it's on and one of those apps is open, Windows tells TaBear about the mouse in every app. In the ones you didn't tick, it only checks which app it is and lets the click through. To answer in time, it turns on the accessibility support of the apps you ticked, which can make them a little slower.
+
+When you add an app that isn't on the list, or change which one it is, TaBear reads once, from its open window, the address its own interface comes from, such as `https://claude.ai`. That's how it tells the app from a page shown inside it. `intercept.json` keeps that address, the apps you chose and your patterns, and **Reset the configuration** deletes it.
 
 ## Where the files are
 
@@ -72,4 +81,4 @@ An app that sends a link through `tabear://` gets nothing back: not which browse
 
 After that, nothing of TaBear is left on your system.
 
-**Settings › Maintenance › Reset the configuration** is the in-between option: it deletes every rule and browser, with the copies kept from earlier versions, without uninstalling.
+**Settings › Maintenance › Reset the configuration** is the in-between option: it deletes every rule, every browser and the apps you chose, with the copies kept from earlier versions, without uninstalling.

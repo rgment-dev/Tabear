@@ -2,17 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...a) }));
+vi.mock("@tauri-apps/api/event", async () => (await import("./tests/window")).events);
 
 import signatures from "../src-tauri/tests/ipc/signatures.txt?raw";
 import {
   addApp,
+  addableApps,
   type Draft,
   editApp,
+  findApps,
+  hearInterception,
+  type Interception,
   type Links,
   readInterception,
+  readPages,
   removeApp,
   setApp,
   setInterception,
+  showInterception,
+  tellInterception,
   tryLink,
 } from "./intercept";
 
@@ -35,13 +43,19 @@ const calls: [string, () => Promise<unknown>, unknown[]][] = [
   ],
   ["intercept_remove", () => removeApp("custom:1"), ["intercept_remove", { id: "custom:1" }]],
   ["intercept_try", () => tryLink(links, "a.test"), ["intercept_try", { links, link: "a.test" }]],
+  ["intercept_show", () => showInterception(), ["intercept_show"]],
+  ["intercept_found", () => findApps(), ["intercept_found"]],
+  ["intercept_apps", () => addableApps(), ["intercept_apps"]],
+  ["intercept_pages", () => readPages(null, draft), ["intercept_pages", { id: null, draft }]],
 ];
 
 const declared = signatures.split(/\r?\n/).filter((line) => line.startsWith("intercept_"));
 
 const argumentsOf = (command: string) => {
   const line = declared.find((one) => one.startsWith(`${command}(`)) ?? "";
-  const inside = line.slice(line.indexOf("(") + 1, line.indexOf(")"));
+  const inside = line
+    .slice(line.indexOf("(") + 1, line.indexOf(")"))
+    .replace(/\w+: tauri::AppHandle/, "");
   return [...inside.matchAll(/(\w+):/g)].map((m) => m[1]);
 };
 
@@ -65,4 +79,14 @@ describe("intercept links, as the page asks for it", () => {
       expect(Object.keys(invoke.mock.calls[0][1] ?? {})).toEqual(argumentsOf(name));
     },
   );
+
+  it("hands what one window tells to whoever listens, until it stops", async () => {
+    const now: Interception = { on: true, listed: [], customs: [] };
+    const heard = vi.fn();
+    const stop = await hearInterception(heard);
+    await tellInterception(now);
+    stop();
+    await tellInterception({ ...now, on: false });
+    expect(heard.mock.calls).toEqual([[now]]);
+  });
 });

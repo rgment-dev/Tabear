@@ -1,0 +1,67 @@
+# Intercept links
+
+Some apps open links in a browser of their own, inside their window. The link never reaches TaBear or your browser. With **Intercept links**, you click as usual and TaBear opens.
+
+For now it's only on Windows, and it's off to begin with. Turn it on in **Settings › Defaults**, with the switch or with **Choose apps…**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-dark.png"/>
+    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-light.png" alt="The Intercept links window: the switch at the top, and below it the apps on this computer, the custom ones and the ones not installed, each with its box to tick"/>
+  </picture>
+</p>
+
+## Pick your apps
+
+- **On this computer**: the ones you have that TaBear knows how to intercept. Next to each, how many links TaBear has received from it.
+- **Custom**: an app missing from the list. **Add** asks you for it.
+- **Not installed**: you can tick them now for when you install them.
+
+A new app on the list always arrives switched off. If one you already ticked changes and TaBear would have to look in more places of it, it shows as **To confirm** and isn't intercepted until you tick it again.
+
+## Add an app
+
+Open it first: when you save, TaBear looks at its window once to recognise it. Then choose which links you want:
+
+| Option | Which links go to TaBear | Example |
+| :-- | :-- | :-- |
+| **All** | Every link of that app | |
+| **Wildcard** | The ones that match the whole pattern, where `*` is any text | `*.mycompany.com/*` |
+| **Regex** | The ones that contain what the regular expression describes | `^https://(wiki\|docs)\.mycompany\.com` |
+
+Paste a link below the pattern and you see at once whether it goes to TaBear or stays in the app.
+
+If the app can't be added, the form says why:
+
+| Reason | What to do |
+| :-- | :-- |
+| The app is closed | Open it, leave its window in view and save again |
+| It's running as administrator | Close it and open it the usual way |
+| TaBear doesn't recognise its window | That app can't be intercepted |
+| It's a browser, a password manager or a remote desktop | TaBear never looks there |
+
+## What about rules?
+
+They're different things. Here you pick the apps where TaBear gets your clicks. In [[Rules]] you pick which browser opens each link.
+
+## What stays the same
+
+- Dragging a link, selecting text and right-clicking.
+- `Ctrl`, `Shift` or `Alt` + click: they do whatever the app says.
+- Links to your own computer, such as `localhost`, and the ones to the app's own site.
+- Pages already open inside the app, and the ones its agent opens.
+
+## If something bothers you
+
+- **A pause**: right-click the tray icon › **Pause Intercept links**. It lasts until you resume it or restart TaBear.
+- **A slow app**: if it takes too long to answer your clicks, TaBear lets it go and tells you. It opens its own links again.
+
+## What it can't intercept
+
+- Links inside a terminal.
+- Apps running as administrator.
+- Links Windows sends straight to Edge. See [[Troubleshooting|Troubleshooting#teams-or-outlook-open-edge]].
+
+## Your privacy
+
+TaBear only looks in the apps you ticked, and only when you click. It reads whether there's a link and which one. Nothing is stored. The details are in [Privacy](Privacy#intercept-links).

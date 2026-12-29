@@ -924,6 +924,13 @@
     ],
     "on": true
   },
+  "intercept_apps": [
+    {
+      "icon": "data:image/png;base64,AAAA",
+      "name": "App",
+      "program": "app.exe"
+    }
+  ],
   "intercept_edit": {
     "customs": [
       {
@@ -950,6 +957,14 @@
     ],
     "on": true
   },
+  "intercept_found": [
+    {
+      "icon": "data:image/png;base64,AAAA",
+      "id": "app-1",
+      "installed": true,
+      "links": 3
+    }
+  ],
   "intercept_get": {
     "customs": [
       {
@@ -976,6 +991,9 @@
     ],
     "on": true
   },
+  "intercept_pages": [
+    "https://app.example.com/"
+  ],
   "intercept_remove": {
     "customs": [
       {
@@ -1054,6 +1072,7 @@
     ],
     "on": true
   },
+  "intercept_show": null,
   "intercept_try": true,
   "maintenance_rescan": {
     "added": 1,

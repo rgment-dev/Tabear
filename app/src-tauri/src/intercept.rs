@@ -65,7 +65,7 @@ fn shown(listed: &Catalogue, chosen: &Chosen) -> Interception {
     }
 }
 
-fn said(refused: Refused) -> Result<(), String> {
+pub(crate) fn said(refused: Refused) -> Result<(), String> {
     match refused {
         Refused::NoName => Err("interceptNoName".to_owned()),
         Refused::NameTaken => Err("interceptNameTaken".to_owned()),
