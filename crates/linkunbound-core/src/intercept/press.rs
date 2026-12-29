@@ -9,11 +9,18 @@ struct Held {
     program: String,
 }
 
+impl Held {
+    fn is_still_at(&self, to: Point) -> bool {
+        to.0.abs_diff(self.at.0) <= self.slack.0.unsigned_abs()
+            && to.1.abs_diff(self.at.1) <= self.slack.1.unsigned_abs()
+    }
+}
+
 /// A press kept from the app, until it proves to be a click or a drag.
 #[derive(Default)]
 pub struct Press {
     held: Option<Held>,
-    last: Option<(Instant, String)>,
+    last: Option<(Instant, Held)>,
 }
 
 pub enum Released {
@@ -38,10 +45,19 @@ impl Press {
 
     /// Where the press began, once it has moved too far to be a click.
     pub fn dragged_to(&mut self, to: Point) -> Option<Point> {
-        let Held { at, slack, .. } = self.held.as_ref()?;
-        let still = to.0.abs_diff(at.0) <= slack.0.unsigned_abs()
-            && to.1.abs_diff(at.1) <= slack.1.unsigned_abs();
-        if still { None } else { self.let_go() }
+        if self.held.as_ref()?.is_still_at(to) {
+            None
+        } else {
+            self.let_go()
+        }
+    }
+
+    /// The link and the program of the click just taken, when this press is the second of a double.
+    /// What that click opened may be in front by now, so nothing else tells whose press it is.
+    pub fn again(&self, at: Point, now: Instant, double: Duration) -> Option<(String, String)> {
+        let (when, last) = self.last.as_ref()?;
+        (now.duration_since(*when) < double && last.is_still_at(at))
+            .then(|| (last.url.clone(), last.program.clone()))
     }
 
     pub fn let_go(&mut self) -> Option<Point> {
@@ -49,13 +65,14 @@ impl Press {
     }
 
     pub fn released(&mut self, now: Instant, double: Duration) -> Released {
-        let Some(Held { url, program, .. }) = self.held.take() else {
+        let Some(held) = self.held.take() else {
             return Released::NotOurs;
         };
+        let (url, program) = (held.url.clone(), held.program.clone());
         let again = self
             .last
-            .replace((now, url.clone()))
-            .is_some_and(|(when, what)| now.duration_since(when) < double && what == url);
+            .replace((now, held))
+            .is_some_and(|(when, last)| now.duration_since(when) < double && last.url == url);
         if again {
             Released::SecondOfADouble
         } else {
@@ -141,6 +158,19 @@ mod tests {
             press.released(soon + DOUBLE, DOUBLE),
             Released::Opens { .. }
         ));
+    }
+
+    #[test]
+    fn a_press_right_after_and_in_the_same_place_is_the_second_of_a_double() {
+        let start = Instant::now();
+        let soon = start + DOUBLE / 2;
+        let mut press = held("https://a.test/");
+        assert_eq!(press.again((100, 100), soon, DOUBLE), None, "none taken");
+        let _ = press.released(start, DOUBLE);
+        let first = ("https://a.test/".to_owned(), r"C:\Chat.exe".to_owned());
+        assert_eq!(press.again((104, 96), soon, DOUBLE), Some(first));
+        assert_eq!(press.again((105, 100), soon, DOUBLE), None);
+        assert_eq!(press.again((100, 100), start + DOUBLE, DOUBLE), None);
     }
 
     #[test]

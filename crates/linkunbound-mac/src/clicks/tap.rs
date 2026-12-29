@@ -293,6 +293,11 @@ impl Tap {
         if CGEvent::flags(Some(event)).intersects(modifiers) {
             return false;
         }
+        let at = CGEvent::location(Some(event));
+        let again = self.press.borrow().again(whole(at), began, self.double);
+        if let Some((url, bundle_id)) = again {
+            return self.hold(event, url, bundle_id);
+        }
         // An event goes to the active app even when it falls on the window of another, which only
         // comes to the front.
         let front =
@@ -306,7 +311,6 @@ impl Tap {
         let Some(app) = app_for(&self.watched, &bundle_id) else {
             return false;
         };
-        let at = CGEvent::location(Some(event));
         if self.patience.borrow().is_out(&bundle_id) || !falls_on(at, front) {
             return false;
         }
@@ -315,12 +319,15 @@ impl Tap {
             return false;
         };
         self.patience.borrow_mut().answered(&bundle_id);
-        let (Some(url), Some(kept)) = (answer, CGEvent::new_copy(Some(event))) else {
+        answer.is_some_and(|url| self.hold(event, url, bundle_id))
+    }
+
+    fn hold(&self, event: &CGEvent, url: String, bundle_id: String) -> bool {
+        let Some(kept) = CGEvent::new_copy(Some(event)) else {
             return false;
         };
-        self.press
-            .borrow_mut()
-            .hold(whole(at), SLACK, url, bundle_id);
+        let at = whole(CGEvent::location(Some(event)));
+        self.press.borrow_mut().hold(at, SLACK, url, bundle_id);
         self.kept.replace(Some(kept));
         true
     }
