@@ -57,6 +57,12 @@ If the app can't be added, the form says why:
 | TaBear doesn't recognise its window | That app can't be intercepted |
 | It's a browser, a password manager or a remote desktop | TaBear never looks there |
 
+## In a terminal
+
+On Windows it also works in the terminal of an app you ticked, such as Orca's. Click a link and it goes to your default browser: if that's TaBear, TaBear opens.
+
+TaBear doesn't read the terminal, so it can't tell where each link goes. That's why they all go out, `localhost` ones too, and why the terminal stays as it was in apps set to **Wildcard** or **Regex**. In Orca, the link menu no longer shows up, and a file path opens straight away.
+
 ## What about rules?
 
 They're different things. Here you pick the apps where TaBear gets your clicks. In [[Rules]] you pick which browser opens each link.
@@ -76,7 +82,7 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 
 ## What it can't intercept
 
-- Links inside a terminal.
+- On a Mac, links inside a terminal.
 - Links you tap with a finger or a pen.
 - Apps running as administrator, on Windows.
 - On a Mac, sometimes, the first link in an app you just opened. The next one reaches TaBear.
@@ -84,4 +90,4 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 
 ## Your privacy
 
-TaBear only reads links in the apps you ticked, and only when you click. It doesn't store them. The details are in [Privacy](Privacy#intercept-links).
+TaBear only reads links in the apps you ticked, and only when you click. It doesn't store them, and it doesn't read what's in a terminal. The details are in [Privacy](Privacy#intercept-links).
