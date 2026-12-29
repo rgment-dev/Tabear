@@ -15,7 +15,7 @@ network, see [PRIVACY.md](PRIVACY.md).
 1. **A private advisory on GitHub**, the preferred one:
    [open it here](https://github.com/rgment-dev/Tabear/security/advisories/new).
    Only you and the maintainer see it.
-2. **Email** <rgdevment@tisty.app>, subject `[SECURITY] short description`.
+2. **Email** <rgment@tisty.app>, subject `[SECURITY] short description`.
 
 If you are not sure that something is a security problem, report it this way
 too.
@@ -159,6 +159,6 @@ whose package owns it.
 
 ## Questions
 
-- **About security:** <rgdevment@tisty.app>.
+- **About security:** <rgment@tisty.app>.
 - **About anything else:**
   [an issue](https://github.com/rgment-dev/Tabear/issues/new/choose).
