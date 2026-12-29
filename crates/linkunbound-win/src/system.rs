@@ -1,5 +1,5 @@
 use winreg::RegKey;
-use winreg::enums::HKEY_LOCAL_MACHINE;
+use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 
 /// The edition, release and build a report opens with, such as
 /// `Windows 11 Pro 24H2 (build 26100.2605)`. Windows 11 still calls itself 10 in the registry.
@@ -31,4 +31,13 @@ pub fn system_name() -> String {
     } else {
         format!("{name} {release} (build {build}{patch})")
     }
+}
+
+/// The list in Settings, in its order. Windows' own call answers only the language it is shown in.
+#[must_use]
+pub fn preferred_languages() -> Vec<String> {
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Control Panel\International\User Profile")
+        .and_then(|key| key.get_value("Languages"))
+        .unwrap_or_default()
 }

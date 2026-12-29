@@ -1,4 +1,5 @@
 use crate::browser::LaunchRefused;
+use crate::fonts::Reading;
 use crate::launch::LaunchError;
 use crate::prefs::Locale;
 
@@ -105,6 +106,14 @@ impl Language {
     fn of_system() -> Self {
         Self::of_tag(sys_locale::get_locale().as_deref())
     }
+
+    /// How ideographs are drawn: as this language does, else as the first the person listed that
+    /// is written with them, else as the system's own.
+    #[must_use]
+    pub fn reading(self, listed: Vec<String>) -> Reading {
+        let own = std::iter::once(self.0.to_owned());
+        Reading::leading(own.chain(listed).chain(sys_locale::get_locales()))
+    }
 }
 
 fn normalised(code: &str) -> String {
@@ -154,6 +163,7 @@ impl Strings {
 mod tests {
     use super::{Language, Strings, fill};
     use crate::browser::LaunchRefused;
+    use crate::fonts::Reading;
     use crate::launch::LaunchError;
     use crate::prefs::Locale;
 
@@ -180,6 +190,24 @@ mod tests {
             Language::chosen(&code("ES")),
             Language::of_code("es").expect("es is embedded")
         );
+    }
+
+    #[test]
+    fn a_language_written_with_ideographs_reads_them_whatever_the_system_speaks() {
+        let chinese = Language::of_code("zh-CN").expect("zh-CN is embedded");
+        assert_eq!(
+            chinese.reading(vec!["ja-JP".to_owned()]),
+            Reading::Simplified
+        );
+    }
+
+    #[test]
+    fn a_language_without_ideographs_reads_them_as_the_first_listed_one_that_has_them() {
+        let listed = ["es-CL", "ja", "zh-TW"].map(str::to_owned).to_vec();
+        for code in ["es", "en"] {
+            let language = Language::of_code(code).expect("embedded");
+            assert_eq!(language.reading(listed.clone()), Reading::Japanese);
+        }
     }
 
     #[test]

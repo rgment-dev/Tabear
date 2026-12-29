@@ -1,6 +1,6 @@
 //! How the picker is drawn: which look, and the material behind it where the system lends one.
 
-use linkunbound_core::{PickerPosition, PickerStyle, Preferences};
+use linkunbound_core::{Language, PickerPosition, PickerStyle, Preferences};
 use linkunbound_shell::platform::{Appearance, Current, Dressing, Focus, Keyboard, Placing, Shape};
 use linkunbound_shell::{
     HALO, Listed, Look, Measures, Notice, Palette, Picker, drawn_look, font, measure, place,
@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 pub fn obey(picker: &Picker, notice: &Notice, prefs: &Preferences) {
     font::wear(picker, notice, prefs.chosen_font());
+    font::read_ideographs_in(Language::chosen(&prefs.locale));
     // Contrast is set before the style: the sheet it asks for is settled with the style.
     CHOSEN_CONTRAST.set(Some(prefs.high_contrast));
     let contrast = contrast_for(prefs.high_contrast, &Current);

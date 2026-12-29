@@ -1,5 +1,5 @@
 use crate::platform::Fonts;
-use linkunbound_core::fonts::Family;
+use linkunbound_core::fonts::{Family, Reading};
 use linkunbound_platform::System;
 
 impl Fonts for System {
@@ -21,5 +21,15 @@ impl Fonts for System {
             .into_iter()
             .filter(|one| drawn.family_by_name(&one.name).is_some())
             .collect()
+    }
+
+    /// Without PingFang, which Slint never finds.
+    fn ideographs(&self, reading: Reading) -> &'static [&'static str] {
+        match reading {
+            Reading::Simplified => &["Heiti SC", "Hiragino Sans GB"],
+            Reading::Traditional => &["Heiti TC"],
+            Reading::Japanese => &["Hiragino Sans"],
+            Reading::Korean => &["Apple SD Gothic Neo"],
+        }
     }
 }
