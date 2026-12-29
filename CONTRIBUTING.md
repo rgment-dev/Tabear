@@ -287,7 +287,7 @@ into this repository requires the agreement.
 - Do not open a public issue for a vulnerability: see [SECURITY.md](SECURITY.md).
 - Questions, ideas and bugs all go in the
   [issues](https://github.com/rgment-dev/Tabear/issues/new/choose).
-- For sensitive matters, write to <rgdevment@tisty.app>.
+- For sensitive matters, write to <rgment@tisty.app>.
 
 ## Architecture
 
