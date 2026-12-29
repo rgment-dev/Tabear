@@ -21,14 +21,14 @@ Esta página es la versión corta. La política completa es [PRIVACY.md](https:/
 
 ## Qué nunca guarda
 
-- **Ningún historial de enlaces.** Una dirección se mantiene en memoria mientras se reparte y luego se olvida. Solo llega al disco dentro de una regla que pediste recordar para *esa dirección exacta*.
+- **Ningún historial de enlaces.** Una dirección se mantiene en memoria mientras se abre y luego se olvida. Solo llega al disco dentro de una regla que pediste recordar para *esa dirección exacta*.
 - **Nada de la aplicación de donde vino un enlace**, salvo cuál es. Para ofrecer «todo lo de Slack», TaBear lee qué aplicación estaba al frente cuando llegó el enlace: su nombre e identificador y, en Windows, la ruta de su programa, nunca sus ventanas, su título ni su contenido, salvo el enlace en el que haces clic en las apps de [Interceptar enlaces](#interceptar-enlaces). Eso es lo que guarda `apps-seen.json`, y **Ajustes › Mantenimiento › Restablecer la configuración** lo borra.
 
 > Una regla de **Esta URL** guarda la dirección completa, con su consulta, porque es lo que tiene que coincidir. Si un enlace lleva una sesión o un token para restablecer algo, elige el subdominio o el sitio.
 
 ## Interceptar enlaces
 
-**[[Interceptar enlaces|Interceptar-enlaces]]**, en Windows, viene apagado y solo mira en las apps que marques. Cuando haces clic en una de ellas, TaBear le pregunta a Windows si hay un enlace bajo el puntero, cuál es su dirección y qué página lo contiene. No lee nada más de esa ventana, y nunca lo que escribes: del teclado solo mira si tienes presionada `Ctrl`, `Shift`, `Alt` o la tecla Windows, para dejar pasar ese clic. La dirección se trata como cualquier otro enlace: queda en memoria mientras se reparte y no se guarda.
+**[[Interceptar enlaces|Interceptar-enlaces]]**, en Windows, viene apagado y solo mira en las apps que marques. Cuando haces clic en una de ellas, TaBear le pregunta a Windows si hay un enlace bajo el puntero, cuál es su dirección y qué página lo contiene. No lee nada más de esa ventana, y nunca lo que escribes: del teclado solo mira si tienes presionada `Ctrl`, `Shift`, `Alt` o la tecla Windows, para dejar pasar ese clic. La dirección se trata como cualquier otro enlace: queda en memoria mientras se abre y no se guarda.
 
 Mientras está encendido y una de esas apps está abierta, Windows le avisa a TaBear de lo que hace el ratón en todas las apps. En las que no marcaste, solo mira de qué app se trata y deja pasar el clic. Para responder a tiempo enciende la accesibilidad de las apps marcadas, y eso puede hacerlas un poco más lentas.
 
