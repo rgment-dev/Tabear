@@ -22,12 +22,12 @@ use windows::Win32::System::Threading::{
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::{
     CUIAutomation8, HWINEVENTHOOK, IUIAutomation2, IUIAutomationCacheRequest, IUIAutomationElement,
-    IUIAutomationTreeWalker, IUIAutomationValuePattern, SetWinEventHook, TreeScope_Descendants,
+    IUIAutomationTreeWalker, SetWinEventHook, TreeScope_Descendants,
     UIA_BoundingRectanglePropertyId, UIA_CONTROLTYPE_ID, UIA_ControlTypePropertyId,
     UIA_CustomControlTypeId, UIA_DocumentControlTypeId, UIA_EditControlTypeId,
-    UIA_GroupControlTypeId, UIA_HyperlinkControlTypeId, UIA_ListControlTypeId,
-    UIA_ListItemControlTypeId, UIA_PaneControlTypeId, UIA_ProcessIdPropertyId,
-    UIA_TableControlTypeId, UIA_ValueIsReadOnlyPropertyId, UIA_ValuePatternId,
+    UIA_FrameworkIdPropertyId, UIA_GroupControlTypeId, UIA_HyperlinkControlTypeId,
+    UIA_ListControlTypeId, UIA_ListItemControlTypeId, UIA_PaneControlTypeId,
+    UIA_ProcessIdPropertyId, UIA_TableControlTypeId, UIA_ValueIsReadOnlyPropertyId,
     UIA_ValueValuePropertyId, UIA_WindowControlTypeId, UnhookWinEvent,
 };
 use windows::Win32::UI::HiDpi::{
@@ -52,7 +52,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP,
     WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW, WindowFromPoint,
 };
-use windows::core::{BOOL, Interface as _};
+use windows::core::{BOOL, BSTR};
 
 use super::Heard;
 use super::patience::Patience;
@@ -682,6 +682,7 @@ struct Eyes {
     asks: IUIAutomation2,
     looks: IUIAutomationCacheRequest,
     tree: IUIAutomationTreeWalker,
+    /// What an element is and whose, never what it holds: it may be text being written.
     reads: IUIAutomationCacheRequest,
 }
 
@@ -699,9 +700,7 @@ impl Eyes {
             let reads = asks.CreateCacheRequest()?;
             reads.AddProperty(UIA_ControlTypePropertyId)?;
             reads.AddProperty(UIA_ProcessIdPropertyId)?;
-            reads.AddProperty(UIA_ValueValuePropertyId)?;
-            reads.AddProperty(UIA_ValueIsReadOnlyPropertyId)?;
-            reads.AddPattern(UIA_ValuePatternId)?;
+            reads.AddProperty(UIA_FrameworkIdPropertyId)?;
             let tree = asks.RawViewWalker()?;
             Ok(Self {
                 asks,
@@ -766,11 +765,13 @@ impl Eyes {
                 return None;
             }
             if kind == UIA_HyperlinkControlTypeId && url.is_none() {
-                url = Some(address_of_link(&here).filter(|url| !url.is_empty())?);
+                url = Some(address_of_link(&here)?);
             }
-            if kind == UIA_DocumentControlTypeId
-                && let Some(page) = value_of(&here).filter(|page| !page.is_empty())
-            {
+            // Without a link below, whose page it is does not matter.
+            if kind == UIA_DocumentControlTypeId && url.is_none() {
+                return None;
+            }
+            if let Some(page) = address_of_page(&here) {
                 return url.map(|url| Link {
                     is_main: self.is_main(&here, click),
                     page,
@@ -796,9 +797,7 @@ impl Eyes {
             if unsafe { here.CachedProcessId() }.ok()?.cast_unsigned() != of.process {
                 continue;
             }
-            if unsafe { here.CachedControlType() }.ok()? == UIA_DocumentControlTypeId
-                && let Some(page) = value_of(&here).filter(|page| !page.is_empty())
-            {
+            if let Some(page) = address_of_page(&here) {
                 match interface_of(&page).filter(|_| covers(&here, window)) {
                     Some(origin) => return Some(origin),
                     None => continue,
@@ -829,10 +828,7 @@ impl Eyes {
             if process.cast_unsigned() != click.process {
                 return true;
             }
-            let kind = unsafe { up.CachedControlType() }.unwrap_or_default();
-            let is_a_page = kind == UIA_DocumentControlTypeId
-                && value_of(&up).is_some_and(|page| !page.is_empty());
-            if is_a_page || click.asked.elapsed() >= PATIENCE {
+            if address_of_page(&up).is_some() || click.asked.elapsed() >= PATIENCE {
                 return false;
             }
             here = up;
@@ -887,23 +883,25 @@ fn is_a_block(kind: UIA_CONTROLTYPE_ID) -> bool {
     .contains(&kind)
 }
 
-fn value_pattern(element: &IUIAutomationElement) -> Option<IUIAutomationValuePattern> {
-    unsafe { element.GetCachedPattern(UIA_ValuePatternId) }
-        .ok()?
-        .cast()
-        .ok()
+/// Asked only of a link or a page: anything else may hold what the person is writing.
+fn value_of(element: &IUIAutomationElement) -> Option<String> {
+    let value = unsafe { element.GetCurrentPropertyValue(UIA_ValueValuePropertyId) }.ok()?;
+    let value = BSTR::try_from(&value).ok()?.to_string();
+    (!value.is_empty()).then_some(value)
 }
 
-fn value_of(element: &IUIAutomationElement) -> Option<String> {
-    let value = unsafe { value_pattern(element)?.CachedValue() }.ok()?;
-    Some(value.to_string())
+/// The value of a page is its address only in Chromium: in an editor it is the text itself.
+fn address_of_page(element: &IUIAutomationElement) -> Option<String> {
+    let is_a_page = unsafe { element.CachedControlType() }.ok()? == UIA_DocumentControlTypeId
+        && unsafe { element.CachedFrameworkId() }.ok()? == "Chrome";
+    is_a_page.then(|| value_of(element))?
 }
 
 /// Nothing for one inside text being written, where a click puts the caret: that one can be
 /// changed, and any other is only to be read.
 fn address_of_link(link: &IUIAutomationElement) -> Option<String> {
-    let only_read = unsafe { value_pattern(link)?.CachedIsReadOnly() }.ok()?;
-    only_read.as_bool().then(|| value_of(link))?
+    let only_read = unsafe { link.GetCurrentPropertyValue(UIA_ValueIsReadOnlyPropertyId) }.ok()?;
+    bool::try_from(&only_read).ok()?.then(|| value_of(link))?
 }
 
 #[cfg(test)]
