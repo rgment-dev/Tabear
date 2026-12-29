@@ -20,9 +20,10 @@ use objc2_core_foundation::{
     kCFRunLoopDefaultMode,
 };
 use objc2_core_graphics::{
-    CGDisplayBounds, CGEvent, CGEventField, CGEventFlags, CGEventTapLocation, CGEventTapOptions,
-    CGEventTapPlacement, CGEventTapProxy, CGEventType, CGMainDisplayID, CGWindowListCopyWindowInfo,
-    CGWindowListOption, kCGWindowLayer, kCGWindowNumber, kCGWindowOwnerPID,
+    CGDisplayBounds, CGEvent, CGEventField, CGEventFlags, CGEventSource, CGEventSourceStateID,
+    CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement, CGEventTapProxy, CGEventType,
+    CGMainDisplayID, CGMouseButton, CGWindowListCopyWindowInfo, CGWindowListOption, kCGWindowLayer,
+    kCGWindowNumber, kCGWindowOwnerPID,
 };
 use objc2_foundation::{NSInteger, NSPoint};
 
@@ -233,7 +234,9 @@ impl Tap {
         CGEvent::tap_enable(port, false);
         port.invalidate();
         self.press.borrow_mut().let_go();
-        if let Some(kept) = self.kept.take() {
+        // Given back once the release went by, as it does behind a locked screen, it would leave the
+        // button pressed.
+        if let Some(kept) = self.kept.take().filter(|_| the_button_is_down()) {
             CGEvent::post(CGEventTapLocation::SessionEventTap, Some(&kept));
         }
     }
@@ -385,6 +388,10 @@ impl Tap {
             (self.heard)(Heard::LetGo { app: app.clone() });
         }
     }
+}
+
+fn the_button_is_down() -> bool {
+    CGEventSource::button_state(CGEventSourceStateID::HIDSystemState, CGMouseButton::Left)
 }
 
 fn bundle_of(process: i32) -> Option<String> {

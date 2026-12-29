@@ -37,6 +37,7 @@ objc2-core-graphics = { version = "0.3", default-features = false, features = [
   "libc",
   "CGDirectDisplay",
   "CGEvent",
+  "CGEventSource",
   "CGEventTypes",
   "CGRemoteOperation",
   "CGWindow",
