@@ -143,6 +143,8 @@ TaBear speaks English and Spanish today. A language is a folder of text files, n
   </tr>
 </table>
 
+Built by Mario Hidalgo, a senior full-stack developer making software since 2008. It started as a tool for myself; now I share it, free and open source. [rgment.dev](https://rgment.dev/)
+
 ## Project health
 
 <p>
