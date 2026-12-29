@@ -3,13 +3,13 @@
 #![allow(unsafe_code)]
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, SyncSender, channel, sync_channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use linkunbound_core::intercept::{App, Running, Watched};
+use linkunbound_core::intercept::{App, Running, Watched, interface_of};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Com::{
@@ -43,12 +43,14 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND,
     EnumWindows, GA_ROOT, GUI_INMENUMODE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO,
-    GetAncestor, GetClassNameW, GetClientRect, GetGUIThreadInfo, GetMessageW, GetSystemMetrics,
-    GetWindowThreadProcessId, HC_ACTION, HHOOK, IsHungAppWindow, IsIconic, IsWindowVisible,
-    LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SM_CXDRAG,
-    SM_CXVIRTUALSCREEN, SM_CYDRAG, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN,
-    SM_YVIRTUALSCREEN, SetWindowsHookExW, UnhookWindowsHookEx, WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT,
-    WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WindowFromPoint,
+    GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW, GetClientRect, GetGUIThreadInfo,
+    GetMessageW, GetShellWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW,
+    GetWindowTextLengthW, GetWindowThreadProcessId, HC_ACTION, HHOOK, IsHungAppWindow, IsIconic,
+    IsWindowVisible, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, PM_NOREMOVE, PeekMessageW,
+    PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG, SM_CYVIRTUALSCREEN,
+    SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetWindowsHookExW, UnhookWindowsHookEx,
+    WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW, WindowFromPoint,
 };
 use windows::core::{BOOL, Interface as _};
 
@@ -68,6 +70,8 @@ const A_BLOCK_SETTLES_WITHIN: Duration = Duration::from_millis(24);
 /// A frozen app would otherwise keep the thread that asks for many seconds.
 const ASKING_GIVES_UP_MS: u32 = 500;
 const DEEPEST: usize = 80;
+/// The page of an app is a few steps from its window; past this many it has none of its own.
+const NEAREST: usize = 400;
 /// A window comes up before its page does, and the first page it shows may not be the one that
 /// stays: it is asked several times, further and further apart.
 const WAKES: u32 = 7;
@@ -290,7 +294,7 @@ fn class_of(window: HWND) -> String {
 }
 
 extern "system" fn gather(window: HWND, into: LPARAM) -> BOOL {
-    if unsafe { IsWindowVisible(window) }.as_bool() && !unsafe { IsIconic(window) }.as_bool() {
+    if unsafe { IsWindowVisible(window) }.as_bool() {
         // SAFETY: `open_windows` passes its own vector and waits for the last call.
         unsafe { &mut *(into.0 as *mut Vec<HWND>) }.push(window);
     }
@@ -301,6 +305,70 @@ fn open_windows() -> Vec<HWND> {
     let mut found: Vec<HWND> = Vec::new();
     let _ = unsafe { EnumWindows(Some(gather), LPARAM(&raw mut found as isize)) };
     found
+}
+
+/// A window a person would call an app's.
+pub(super) struct AppWindow {
+    window: isize,
+    process: u32,
+    pub program: String,
+    pub is_minimised: bool,
+    /// How much of the screen its inside takes.
+    pub size: i64,
+    /// It runs with more rights than TaBear, or does not say.
+    pub is_above: bool,
+}
+
+/// Minimised ones too. The desktop and the frames Windows draws for its own apps are none.
+pub(super) fn app_windows() -> Vec<AppWindow> {
+    let own_level = integrity_of(unsafe { GetCurrentProcess() });
+    let mut shell = 0u32;
+    unsafe { GetWindowThreadProcessId(GetShellWindow(), Some(&raw mut shell)) };
+    open_windows()
+        .into_iter()
+        .filter(|window| is_an_app(*window))
+        .filter_map(|window| {
+            let mut process = 0u32;
+            unsafe { GetWindowThreadProcessId(window, Some(&raw mut process)) };
+            let handle = known(process).filter(|_| process != shell)?;
+            let level = integrity_of(*handle);
+            Some(AppWindow {
+                window: window.0 as isize,
+                process,
+                program: image_path(*handle)?,
+                is_minimised: unsafe { IsIconic(window) }.as_bool(),
+                size: client_area(window).map_or(0, |area| {
+                    i64::from(area.right - area.left) * i64::from(area.bottom - area.top)
+                }),
+                is_above: level.is_none() || level > own_level,
+            })
+        })
+        .collect()
+}
+
+fn is_an_app(window: HWND) -> bool {
+    let style = unsafe { GetWindowLongPtrW(window, GWL_EXSTYLE) } as u32;
+    let is_owned = unsafe { GetWindow(window, GW_OWNER) }.is_ok_and(|by| !by.is_invalid());
+    style & WS_EX_TOOLWINDOW.0 == 0
+        && !is_owned
+        && unsafe { GetWindowTextLengthW(window) } > 0
+        && !["ApplicationFrameWindow", "Windows.UI.Core.CoreWindow"]
+            .contains(&class_of(window).as_str())
+}
+
+/// Where the main page of a window is served from. A page is only built once somebody asks for
+/// it, so it is looked for again until it is found or the time is over.
+pub(super) fn origin_in(window: &AppWindow, within: Duration) -> Option<String> {
+    let until = Instant::now() + within;
+    with_eyes(|eyes| {
+        loop {
+            let found = eyes.main_origin(window, until);
+            if found.is_some() || Instant::now() + FIRST_WAKE_AGAIN >= until {
+                return found;
+            }
+            std::thread::sleep(FIRST_WAKE_AGAIN);
+        }
+    })?
 }
 
 impl Hook {
@@ -447,6 +515,7 @@ impl Hook {
     fn stand_where_needed(&self) {
         let open: HashSet<isize> = open_windows()
             .into_iter()
+            .filter(|window| !unsafe { IsIconic(*window) }.as_bool())
             .filter(|window| self.app_of(*window).is_some())
             .map(|window| window.0 as isize)
             .collect();
@@ -534,16 +603,18 @@ fn give_back(from: Point, to: Option<Point>) {
 }
 
 fn look_for_links(asked: &Receiver<Ask>, answer: &Sender<(u32, Option<Link>)>) {
+    with_eyes(|eyes| answer_until_done(eyes, asked, answer));
+}
+
+/// On a thread of its own: it joins the process apartment, and measures in real pixels.
+fn with_eyes<T>(look: impl FnOnce(&Eyes) -> T) -> Option<T> {
     unsafe {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        if CoInitializeEx(None, COINIT_MULTITHREADED).is_err() {
-            return;
-        }
+        CoInitializeEx(None, COINIT_MULTITHREADED).ok().ok()?;
     }
-    if let Ok(eyes) = Eyes::open() {
-        answer_until_done(&eyes, asked, answer);
-    }
+    let seen = Eyes::open().ok().map(|eyes| look(&eyes));
     unsafe { CoUninitialize() };
+    seen
 }
 
 /// A window whose page may still be to come, and when it is asked again.
@@ -610,7 +681,7 @@ fn answer_until_done(eyes: &Eyes, asked: &Receiver<Ask>, answer: &Sender<(u32, O
 struct Eyes {
     asks: IUIAutomation2,
     looks: IUIAutomationCacheRequest,
-    up: IUIAutomationTreeWalker,
+    tree: IUIAutomationTreeWalker,
     reads: IUIAutomationCacheRequest,
 }
 
@@ -631,11 +702,11 @@ impl Eyes {
             reads.AddProperty(UIA_ValueValuePropertyId)?;
             reads.AddProperty(UIA_ValueIsReadOnlyPropertyId)?;
             reads.AddPattern(UIA_ValuePatternId)?;
-            let up = asks.RawViewWalker()?;
+            let tree = asks.RawViewWalker()?;
             Ok(Self {
                 asks,
                 looks,
-                up,
+                tree,
                 reads,
             })
         }
@@ -709,7 +780,37 @@ impl Eyes {
             if click.asked.elapsed() >= PATIENCE {
                 return None;
             }
-            here = unsafe { self.up.GetParentElementBuildCache(&here, &self.reads) }.ok()?;
+            here = unsafe { self.tree.GetParentElementBuildCache(&here, &self.reads) }.ok()?;
+        }
+        None
+    }
+
+    /// From the window down to the first pages with an address, and not into them: of the app only
+    /// where it is served from is taken.
+    fn main_origin(&self, of: &AppWindow, until: Instant) -> Option<String> {
+        let window = HWND(of.window as *mut _);
+        let top = unsafe { self.asks.ElementFromHandleBuildCache(window, &self.reads) }.ok()?;
+        let mut near = VecDeque::from([top]);
+        for _ in 0..NEAREST {
+            let here = near.pop_front().filter(|_| Instant::now() < until)?;
+            if unsafe { here.CachedProcessId() }.ok()?.cast_unsigned() != of.process {
+                continue;
+            }
+            if unsafe { here.CachedControlType() }.ok()? == UIA_DocumentControlTypeId
+                && let Some(page) = value_of(&here).filter(|page| !page.is_empty())
+            {
+                match interface_of(&page).filter(|_| covers(&here, window)) {
+                    Some(origin) => return Some(origin),
+                    None => continue,
+                }
+            }
+            let mut child =
+                unsafe { self.tree.GetFirstChildElementBuildCache(&here, &self.reads) }.ok();
+            while let Some(one) = child.filter(|_| near.len() < NEAREST) {
+                child =
+                    unsafe { self.tree.GetNextSiblingElementBuildCache(&one, &self.reads) }.ok();
+                near.push_back(one);
+            }
         }
         None
     }
@@ -717,17 +818,12 @@ impl Eyes {
     /// The one no other page holds and that fills the window, so that nothing the app shows inside
     /// itself passes for the app.
     fn is_main(&self, page: &IUIAutomationElement, click: &Click) -> bool {
-        let window = HWND(click.window as *mut _);
-        let fills = unsafe { page.CurrentBoundingRectangle() }
-            .ok()
-            .zip(client_area(window))
-            .is_some_and(|(page, area)| fills(page, area, unsafe { GetDpiForWindow(window) }));
-        if !fills {
+        if !covers(page, HWND(click.window as *mut _)) {
             return false;
         }
         let mut here = page.clone();
         for _ in 0..DEEPEST {
-            let up = unsafe { self.up.GetParentElementBuildCache(&here, &self.reads) };
+            let up = unsafe { self.tree.GetParentElementBuildCache(&here, &self.reads) };
             let Ok(up) = up else { return true };
             let process = unsafe { up.CachedProcessId() }.unwrap_or(0);
             if process.cast_unsigned() != click.process {
@@ -743,6 +839,13 @@ impl Eyes {
         }
         false
     }
+}
+
+fn covers(page: &IUIAutomationElement, window: HWND) -> bool {
+    unsafe { page.CurrentBoundingRectangle() }
+        .ok()
+        .zip(client_area(window))
+        .is_some_and(|(page, area)| fills(page, area, unsafe { GetDpiForWindow(window) }))
 }
 
 fn client_area(window: HWND) -> Option<RECT> {
