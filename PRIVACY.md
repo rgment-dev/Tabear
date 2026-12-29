@@ -111,17 +111,18 @@ which application it is and lets the click through. To answer in time, it turns
 on the accessibility support of the applications you ticked, which can make them
 a little slower.
 
-**On a Mac**, it needs the **Accessibility** permission. macOS asks you for it when
-you turn Intercept links on, never before. That permission allows much more, such
-as reading what other applications show or controlling them. TaBear only uses it to
-learn of the click, hold it back while it looks and read the link and, when you add
-an application, where its interface comes from. While it is on and some application
-is ticked, macOS tells TaBear each time you press, drag or release the main mouse
-button, in every application. In the ones you did not tick, it only checks which
-application it is and lets the click through. When you click in an application you
-ticked, it turns on its accessibility support until you close it, which can make it
-a little slower. You can take the permission back whenever you like, in System
-Settings › Privacy & Security › Accessibility, and TaBear stops looking.
+**On a Mac**, it needs the **Accessibility** permission. macOS asks you for it
+when you turn Intercept links on, never before. That permission allows much more,
+such as reading what other applications show or controlling them. TaBear only uses
+it to learn of the click, hold it back while it looks and read the link and, when
+you add an application, where its interface comes from. While it is on and one of
+those applications is open, macOS tells TaBear each time you press, drag or
+release the main mouse button, in every application. In the ones you did not tick,
+it only checks which application it is and lets the click through. When you click
+in an application you ticked, it turns on its accessibility support until you
+close it, which can make it a little slower. You can take the permission back
+whenever you like, in System Settings › Privacy & Security › Accessibility, and
+TaBear stops looking.
 
 When you add an application that is not on the list, or change which one it is,
 TaBear reads once, from its open window, the address its own interface comes

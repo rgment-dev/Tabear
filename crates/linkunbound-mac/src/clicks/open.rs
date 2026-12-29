@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
+use linkunbound_core::intercept::{Running, Watched};
 use objc2::rc::autoreleasepool;
 use objc2_app_kit::{NSApplicationActivationPolicy, NSRunningApplication, NSWorkspace};
 
@@ -55,6 +56,21 @@ pub fn open_apps() -> Vec<OpenApp> {
     apps
 }
 
+/// Whether any of these apps is open now, one of the menu bar included.
+pub fn is_open(watched: &Watched) -> bool {
+    autoreleasepool(|_| {
+        NSWorkspace::sharedWorkspace()
+            .runningApplications()
+            .iter()
+            .filter(|app| !app.isTerminated())
+            .filter_map(|app| app.bundleIdentifier())
+            .any(|id| {
+                let bundle_id = &id.to_string();
+                watched.app_for(&Running::Macos { bundle_id }).is_some()
+            })
+    })
+}
+
 fn asked_again<T>(within: Duration, look: impl Fn(Instant) -> Option<T>) -> Option<T> {
     let until = Instant::now() + within;
     loop {
@@ -99,7 +115,35 @@ mod tests {
     use std::cell::Cell;
     use std::time::{Duration, Instant};
 
-    use super::{FINDER, asked_again, open_apps};
+    use linkunbound_core::intercept::{
+        Catalogue, Chosen, Custom, Links, Os, Program, Watched, watched,
+    };
+
+    use super::{FINDER, asked_again, is_open, open_apps};
+
+    fn watching(bundle_id: &str) -> Watched {
+        let chosen = Chosen {
+            on: true,
+            customs: vec![Custom {
+                id: "custom:1".to_owned(),
+                name: "One".to_owned(),
+                on: true,
+                program: Program::named(bundle_id, Os::Macos).unwrap(),
+                ui_origins: vec!["https://one.test".to_owned()],
+                links: Links::All,
+            }],
+            ..Chosen::default()
+        };
+        watched(&Catalogue::default(), &chosen, &[])
+    }
+
+    #[test]
+    fn an_app_is_open_while_it_runs_however_its_id_is_written() {
+        assert!(is_open(&watching(FINDER)));
+        assert!(is_open(&watching("com.apple.Finder")));
+        assert!(!is_open(&watching("invalid.tabear.nobody")));
+        assert!(!is_open(&Watched::default()));
+    }
 
     #[test]
     fn an_open_app_is_listed_once_and_neither_tabear_nor_the_finder_is() {

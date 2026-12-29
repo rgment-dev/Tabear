@@ -1,4 +1,5 @@
-use std::ptr::NonNull;
+use std::ffi::c_void;
+use std::ptr::{NonNull, null_mut};
 use std::sync::Mutex;
 
 use linkunbound_core::Origin;
@@ -6,7 +7,7 @@ use linkunbound_core::Origin;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
-use objc2::{Message, msg_send, sel};
+use objc2::{AnyThread, DefinedClass, Message, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
     NSApplication, NSApplicationActivationPolicy, NSColor, NSEvent, NSEventModifierFlags,
@@ -15,8 +16,9 @@ use objc2_app_kit::{
     NSWorkspaceDidActivateApplicationNotification,
 };
 use objc2_foundation::{
-    MainThreadMarker, NSArgumentDomain, NSMutableDictionary, NSNotification, NSObjectProtocol,
-    NSPoint, NSRect, NSString, NSUserDefaults,
+    MainThreadMarker, NSArgumentDomain, NSKeyValueObservingOptions, NSMutableDictionary,
+    NSNotification, NSObject, NSObjectNSKeyValueObserverRegistration, NSObjectProtocol, NSPoint,
+    NSRect, NSString, NSUserDefaults, ns_string,
 };
 
 /// AppKit measures upwards from the bottom of the primary screen; the picker is
@@ -428,6 +430,57 @@ impl Drop for Watching {
             NSWorkspace::sharedWorkspace()
                 .notificationCenter()
                 .removeObserver(self.0.as_ref());
+        }
+    }
+}
+
+define_class!(
+    #[unsafe(super(NSObject))]
+    #[name = "LinkUnboundRunningApps"]
+    #[ivars = Box<dyn Fn()>]
+    struct RunningApps;
+
+    impl RunningApps {
+        #[unsafe(method(observeValueForKeyPath:ofObject:change:context:))]
+        fn changed(
+            &self,
+            _path: Option<&NSString>,
+            _of: Option<&AnyObject>,
+            _change: Option<&AnyObject>,
+            _context: *mut c_void,
+        ) {
+            (self.ivars())();
+        }
+    }
+
+    unsafe impl NSObjectProtocol for RunningApps {}
+);
+
+pub(crate) struct WatchingApps(Retained<RunningApps>);
+
+/// Told on the main thread each time an app opens or closes. The list is followed, and not the
+/// notifications of the workspace, which say nothing of an app of the menu bar.
+#[allow(unsafe_code)]
+pub(crate) fn watch_apps(told: impl Fn() + 'static) -> WatchingApps {
+    let observer = RunningApps::alloc().set_ivars(Box::new(told) as Box<dyn Fn()>);
+    let observer: Retained<RunningApps> = unsafe { msg_send![super(observer), init] };
+    unsafe {
+        NSWorkspace::sharedWorkspace().addObserver_forKeyPath_options_context(
+            &observer,
+            ns_string!("runningApplications"),
+            NSKeyValueObservingOptions::empty(),
+            null_mut(),
+        );
+    }
+    WatchingApps(observer)
+}
+
+impl Drop for WatchingApps {
+    #[allow(unsafe_code)]
+    fn drop(&mut self) {
+        unsafe {
+            NSWorkspace::sharedWorkspace()
+                .removeObserver_forKeyPath(&self.0, ns_string!("runningApplications"));
         }
     }
 }
