@@ -7,7 +7,7 @@ For now it's only on Windows, and it's off to begin with. Turn it on in **Settin
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-dark.png"/>
-    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-light.png" alt="The Intercept links window: the switch at the top, and below it the apps on this computer, the custom ones and the ones not installed, each with its box to tick"/>
+    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-en-light.png" alt="The Intercept links window: the switch at the top, and below it the apps on this computer and the custom ones, each with its box to tick"/>
   </picture>
 </p>
 

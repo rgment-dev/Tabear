@@ -7,7 +7,7 @@ Por ahora solo está en Windows, y viene apagado. Lo enciendes en **Ajustes › 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-es-dark.png"/>
-    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-es-light.png" alt="La ventana Interceptar enlaces: arriba el interruptor, y debajo las apps de este equipo, las personalizadas y las no instaladas, cada una con su casilla"/>
+    <img src="https://raw.githubusercontent.com/rgment-dev/Tabear/main/resources/assets/screenshots/settings-intercept-es-light.png" alt="La ventana Interceptar enlaces: arriba el interruptor, y debajo las apps de este equipo y las personalizadas, cada una con su casilla"/>
   </picture>
 </p>
 
