@@ -128,7 +128,7 @@ The full manual is at [tabear.app/docs](https://www.tabear.app/docs/), in Englis
 
 Found a bug, miss something, or want TaBear in your language? [Open an issue](https://github.com/rgment-dev/Tabear/issues/new/choose), in English or Spanish. Every pull request starts from one, and [CONTRIBUTING.md](CONTRIBUTING.md) covers the rest. Coding agents follow [AGENTS.md](AGENTS.md).
 
-TaBear speaks English and Spanish today. A language is a folder of text files, no code needed: see [TRANSLATING.md](TRANSLATING.md).
+TaBear speaks English, Spanish and Simplified Chinese today. A language is a folder of text files, no code needed: see [TRANSLATING.md](TRANSLATING.md).
 
 ## Other Tools by the Same Author
 

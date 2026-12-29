@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.23.0",
+    "headline": {
+      "es": "TaBear ahora habla chino",
+      "en": "TaBear now speaks Chinese"
+    },
+    "es": [
+      {
+        "title": "Chino simplificado",
+        "said": "el selector, Ajustes, los avisos y el instalador de Windows ya están en chino. Si tu sistema está en ese idioma, TaBear lo usa solo; si no, elige 简体中文 en Ajustes, Aplicación."
+      }
+    ],
+    "en": [
+      {
+        "title": "Simplified Chinese",
+        "said": "The picker, Settings, the notices and the Windows installer are now in Chinese. If your system is in that language, TaBear uses it on its own; if not, choose 简体中文 in Settings, Application."
+      }
+    ]
+  },
+  {
     "version": "2.22.0",
     "headline": {
       "es": "Los enlaces que otras apps se quedaban, ahora en tu navegador",
