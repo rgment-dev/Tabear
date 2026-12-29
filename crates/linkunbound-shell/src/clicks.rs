@@ -67,7 +67,7 @@ impl<S: Clicks> Taking<S> {
 #[cfg(test)]
 mod tests {
     use super::Taking;
-    use crate::platform::fake::{OtherLike, System, WindowsLike};
+    use crate::platform::fake::{MacLike, OtherLike, System, WindowsLike};
     use linkunbound_core::intercept::{
         Catalogue, Chosen, Custom, Links, Os, Program, Watched, bundled, watched,
     };
@@ -137,6 +137,39 @@ mod tests {
             windows.catching().last().map(Vec::as_slice),
             Some(["com.notes".to_owned()].as_slice())
         );
+    }
+
+    #[test]
+    fn a_permission_taken_away_and_given_back_is_noticed_with_nothing_else_changing() {
+        let mac = System::<MacLike>::new();
+        let mut taking = Taking::default();
+        taking.follow(&mac, apps(&["com.chat"]), |_| {});
+        assert!(!taking.hold_again(&mac, |_| {}), "still not allowed");
+        assert_eq!(taking.paused(), None);
+
+        mac.allow_catching(true);
+        assert!(taking.hold_again(&mac, |_| {}));
+        assert_eq!(taking.paused(), Some(false));
+        let asked = mac.catching().len();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.catching().len(), asked, "a good hold is left alone");
+
+        mac.allow_catching(false);
+        assert!(taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.holds_on_the_clicks(), 0);
+        assert_eq!(taking.paused(), None);
+    }
+
+    #[test]
+    fn a_pause_and_no_app_at_all_ask_for_nothing_again() {
+        let mac = System::<MacLike>::new().catching_clicks();
+        let mut taking = Taking::default();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        taking.follow(&mac, apps(&["com.chat"]), |_| {});
+        taking.pause_or_go_on(&mac, |_| {});
+        let asked = mac.catching().len();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.catching().len(), asked);
     }
 
     #[test]

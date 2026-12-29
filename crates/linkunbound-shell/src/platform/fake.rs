@@ -149,7 +149,7 @@ pub struct System<P = OtherLike> {
     settling: RefCell<VecDeque<Claim>>,
     presses: Cell<usize>,
     put_down: Cell<usize>,
-    catches: bool,
+    catches: Cell<bool>,
     catching: RefCell<Vec<Vec<String>>>,
     hold: Rc<()>,
     system_font: Option<String>,
@@ -210,7 +210,7 @@ impl<P> Default for System<P> {
             settling: RefCell::new(VecDeque::new()),
             presses: Cell::new(0),
             put_down: Cell::new(0),
-            catches: false,
+            catches: Cell::new(false),
             catching: RefCell::new(Vec::new()),
             hold: Rc::new(()),
             system_font: None,
@@ -477,11 +477,16 @@ impl<P> System<P> {
         self.put_down.get()
     }
 
-    /// One where a click can be held back, as only Windows allows today.
+    /// One where a click can be held back, as Windows allows and macOS does with a permission.
     #[must_use]
-    pub fn catching_clicks(mut self) -> Self {
-        self.catches = true;
+    pub fn catching_clicks(self) -> Self {
+        self.catches.set(true);
         self
+    }
+
+    /// The person gives the permission to hold a click back, or takes it away.
+    pub fn allow_catching(&self, allowed: bool) {
+        self.catches.set(allowed);
     }
 
     /// The apps of each hold asked for, in order.
@@ -742,7 +747,11 @@ impl<P> Clicks for System<P> {
     fn catch(&self, apps: &Watched, _heard: impl Fn(Caught) + Send + 'static) -> Option<Rc<()>> {
         let keys = apps.apps().iter().map(|app| app.origin().key).collect();
         self.catching.borrow_mut().push(keys);
-        (self.catches && !apps.is_empty()).then(|| Rc::clone(&self.hold))
+        (self.catches.get() && !apps.is_empty()).then(|| Rc::clone(&self.hold))
+    }
+
+    fn holds(&self, _catching: &Rc<()>) -> bool {
+        self.catches.get()
     }
 
     fn app_at(&self, program: &str) -> Option<Origin> {
