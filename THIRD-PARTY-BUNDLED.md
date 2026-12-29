@@ -19,7 +19,7 @@ also under About → Licence texts.
 | `react-dom` | 19.3.1 | MIT |
 | `scheduler` | 0.28.0 | MIT |
 
-## In the core (376 crates)
+## In the core (377 crates)
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -194,6 +194,7 @@ also under About → Licence texts.
 | `objc-sys` | 0.3.5 | MIT |
 | `objc2-app-kit` | 0.2.2 | MIT |
 | `objc2-app-kit` | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
+| `objc2-application-services` | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | `objc2-core-foundation` | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | `objc2-core-graphics` | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | `objc2-core-services` | 0.3.2 | Zlib OR Apache-2.0 OR MIT |

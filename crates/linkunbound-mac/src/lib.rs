@@ -1,6 +1,7 @@
 #![cfg(target_os = "macos")]
 
 mod access;
+mod clicks;
 mod detect;
 mod events;
 mod files;
@@ -23,6 +24,7 @@ pub(crate) fn is_one_of_ours(bundle_id: &str) -> bool {
 }
 
 pub use access::ask_to_read_profiles;
+pub use clicks::{Catching, Heard, ask_to_be_trusted, catch, is_trusted};
 pub use detect::{app_named, app_path, bundle_id_named, installed_browsers};
 pub use events::{Event, Listening, listen};
 pub use files::{running_from, trash};
