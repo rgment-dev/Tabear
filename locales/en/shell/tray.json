@@ -1,5 +1,6 @@
 {
   "tray_settings": "Settings",
+  "tray_pause_clicks": "Pause Intercept links",
   "tray_quit": "Exit",
   "shortcut_description": "Open TaBear settings"
 }

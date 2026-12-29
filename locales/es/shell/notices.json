@@ -5,6 +5,8 @@
   "notice_rule_failed": "La regla no pudo abrir {{browser}}",
   "notice_rules_unreadable": "No se pudieron leer tus reglas",
   "notice_pick_instead": "Elige un navegador esta vez",
+  "notice_clicks_let_go": "{{app}} vuelve a abrir sus propios enlaces",
+  "notice_clicks_let_go_why": "Tardaba demasiado en responder a tus clics",
   "fail_not_remembered": "No se pudo guardar la regla",
   "fail_unknown_browser": "Ese navegador ya no está configurado",
   "fail_profile_gone": "El perfil {{profile}} ya no existe",

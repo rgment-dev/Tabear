@@ -1,9 +1,10 @@
 use std::fs;
 use std::path::Path;
 
-/// `native.rs` and the DirectWrite calls in `fonts.rs` are the audited exceptions. Anything
+/// `native.rs`, the DirectWrite calls in `fonts.rs` and the mouse hook with the UI Automation it
+/// asks in `clicks/hook.rs` are the audited exceptions. Anything
 /// else reaching for `unsafe` has to be reviewed and added here deliberately, never by accident.
-const AUDITED: [&str; 2] = ["fonts.rs", "native.rs"];
+const AUDITED: [&str; 3] = ["fonts.rs", "hook.rs", "native.rs"];
 
 /// Split so this file does not match its own search.
 const NEEDLE: &str = concat!("allow(unsafe", "_code)");

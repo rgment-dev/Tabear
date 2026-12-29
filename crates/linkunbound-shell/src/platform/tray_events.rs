@@ -10,9 +10,14 @@ pub(super) fn artwork(drawing: &[u8]) -> Option<Icon> {
     Icon::from_rgba(decoded.2, decoded.0, decoded.1).ok()
 }
 
-fn asked_of(chosen: &muda::MenuId, settings: &muda::MenuId, quit: &muda::MenuId) -> Option<Asked> {
+/// The entries of the menu: settings, the pause and the way out.
+type Entries<'a> = (&'a muda::MenuId, &'a muda::MenuId, &'a muda::MenuId);
+
+fn asked_of(chosen: &muda::MenuId, (settings, pause, quit): Entries) -> Option<Asked> {
     if chosen == settings {
         Some(Asked::Settings)
+    } else if chosen == pause {
+        Some(Asked::PauseClicks)
     } else if chosen == quit {
         Some(Asked::Quit)
     } else {
@@ -35,11 +40,11 @@ fn opens_settings(event: &TrayIconEvent) -> bool {
 pub(super) fn forward(
     chosen: impl IntoIterator<Item = muda::MenuId>,
     clicks: impl IntoIterator<Item = TrayIconEvent>,
-    (settings, quit): (&muda::MenuId, &muda::MenuId),
+    entries: Entries,
     asks: &Sender<Asked>,
 ) {
     for id in chosen {
-        if let Some(asked) = asked_of(&id, settings, quit)
+        if let Some(asked) = asked_of(&id, entries)
             && asks.send(asked).is_err()
         {
             return;
@@ -69,8 +74,9 @@ mod tests {
         }
     }
 
-    fn ids() -> (muda::MenuId, muda::MenuId) {
-        (muda::MenuId::new("settings"), muda::MenuId::new("quit"))
+    fn ids() -> (muda::MenuId, muda::MenuId, muda::MenuId) {
+        let id = muda::MenuId::new;
+        (id("settings"), id("pause"), id("quit"))
     }
 
     #[test]
@@ -82,12 +88,13 @@ mod tests {
 
     #[test]
     fn the_menu_and_a_left_click_ask_in_the_order_they_came() {
-        let (settings, quit) = ids();
+        let (settings, pause, quit) = ids();
         let (asks, heard) = channel();
         forward(
             [
                 muda::MenuId::new("stranger"),
                 quit.clone(),
+                pause.clone(),
                 settings.clone(),
             ],
             [
@@ -100,19 +107,24 @@ mod tests {
                     rect: Rect::default(),
                 },
             ],
-            (&settings, &quit),
+            (&settings, &pause, &quit),
             &asks,
         );
         drop(asks);
         assert_eq!(
             heard.iter().collect::<Vec<_>>(),
-            [Asked::Quit, Asked::Settings, Asked::Settings]
+            [
+                Asked::Quit,
+                Asked::PauseClicks,
+                Asked::Settings,
+                Asked::Settings
+            ]
         );
     }
 
     #[test]
     fn nobody_listening_stops_the_draining_at_once() {
-        let (settings, quit) = ids();
+        let (settings, pause, quit) = ids();
         let (asks, heard) = channel();
         drop(heard);
         let mut menu_left = 0;
@@ -126,7 +138,7 @@ mod tests {
                 clicks_left += 1;
                 None
             }),
-            (&settings, &quit),
+            (&settings, &pause, &quit),
             &asks,
         );
         assert_eq!((menu_left, clicks_left), (1, 0));
@@ -138,7 +150,7 @@ mod tests {
                 clicked += 1;
                 (clicked < 3).then(|| click(MouseButton::Left, MouseButtonState::Up))
             }),
-            (&settings, &quit),
+            (&settings, &pause, &quit),
             &asks,
         );
         assert_eq!(clicked, 1);
@@ -146,11 +158,12 @@ mod tests {
 
     #[test]
     fn a_menu_entry_is_told_from_the_other_and_from_a_stranger() {
-        let settings = muda::MenuId::new("settings");
-        let quit = muda::MenuId::new("quit");
+        let (settings, pause, quit) = ids();
+        let entries = (&settings, &pause, &quit);
         let other = muda::MenuId::new("other");
-        assert_eq!(asked_of(&settings, &settings, &quit), Some(Asked::Settings));
-        assert_eq!(asked_of(&quit, &settings, &quit), Some(Asked::Quit));
-        assert_eq!(asked_of(&other, &settings, &quit), None);
+        assert_eq!(asked_of(&settings, entries), Some(Asked::Settings));
+        assert_eq!(asked_of(&pause, entries), Some(Asked::PauseClicks));
+        assert_eq!(asked_of(&quit, entries), Some(Asked::Quit));
+        assert_eq!(asked_of(&other, entries), None);
     }
 }

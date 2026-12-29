@@ -18,6 +18,10 @@ thiserror.workspace = true
 [dev-dependencies]
 rusqlite.workspace = true
 
+[features]
+# Lets the end-to-end tests play a click that stands for a person's. Off in every build but theirs.
+e2e-seam = []
+
 [lib]
 name = "linkunbound_win"
 
@@ -39,6 +43,7 @@ windows = { version = "0.62", features = [
   "Win32_System_Recovery",
   "Win32_System_RemoteDesktop",
   "Win32_System_Threading",
+  "Win32_System_Variant",
   "Win32_UI_Shell",
   "Win32_System_Com",
   "Win32_System_Console",

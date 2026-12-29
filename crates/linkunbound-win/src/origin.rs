@@ -10,8 +10,13 @@ use crate::native::{described, foreground_process_path};
 #[must_use]
 pub fn source_app() -> Option<Origin> {
     let front = foreground_process_path()?;
-    let found = origin_of(&front).map(|key| shown_as(key, described(&front)));
-    remembered(found, is_the_picker(&front), &LAST_SEEN)
+    remembered(app_at(&front), is_the_picker(&front), &LAST_SEEN)
+}
+
+/// A program by its path, as `source_app` names the one in front.
+#[must_use]
+pub fn app_at(program: &str) -> Option<Origin> {
+    origin_of(program).map(|key| shown_as(key, described(program)))
 }
 
 fn shown_as(key: String, described: Option<String>) -> Origin {

@@ -143,7 +143,8 @@ nothing_that_takes_the_picker_down() {
 
 unsafe_stays_where_it_was_audited() {
   # native.rs is the Win32 surface the picker needs; fonts.rs asks DirectWrite and CoreText for
-  # the installed families; platform/windows/shop.rs talks to the Store and reaches unsafe only to hand it a window
+  # the installed families; clicks/hook.rs holds the mouse hook of the apps turned on, the windows it stands for, the
+  # UI Automation that tells a link and the press it gives back; platform/windows/shop.rs talks to the Store and reaches unsafe only to hand it a window
   # handle and to join the process apartment. The Mac crate reaches it for framework statics,
   # blocks, a class of its own, the window behind a raw handle, the OS version and a default it keeps; its own audit test lists the
   # same files. platform/linux/webkit.rs sets WebKit's variables before any thread starts. The Linux
@@ -161,6 +162,7 @@ crates/linkunbound-mac/src/native.rs
 crates/linkunbound-mac/src/registration.rs
 crates/linkunbound-mac/src/startup.rs
 crates/linkunbound-mac/tests/main_thread.rs
+crates/linkunbound-win/src/clicks/hook.rs
 crates/linkunbound-win/src/fonts.rs
 crates/linkunbound-win/src/native.rs"
   found=$(grep -rln 'allow(unsafe_code)' crates app/src-tauri/src --include='*.rs' | sort)

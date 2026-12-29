@@ -4,6 +4,7 @@ slint::include_modules!();
 
 mod address;
 pub mod apps_seen;
+pub mod clicks;
 pub mod font;
 mod groups;
 pub mod handed;

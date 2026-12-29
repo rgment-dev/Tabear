@@ -470,7 +470,7 @@ pub fn current_user_sid() -> Option<String> {
 const MEDIUM: u32 = 0x2000;
 
 /// How much Windows lets a process reach, as a number that grows with it.
-fn integrity_of(process: HANDLE) -> Option<u32> {
+pub(crate) fn integrity_of(process: HANDLE) -> Option<u32> {
     let said = token_says(process, TokenIntegrityLevel)?;
     // SAFETY: Windows filled the buffer with a TOKEN_MANDATORY_LABEL, whose SID ends in the level.
     unsafe {
@@ -487,7 +487,7 @@ fn may_be_told(listener: Option<u32>, own: Option<u32>) -> bool {
 }
 
 /// Opened with the little a sandboxed copy may ask of a process above it.
-fn known(pid: u32) -> Option<Owned<HANDLE>> {
+pub(crate) fn known(pid: u32) -> Option<Owned<HANDLE>> {
     let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }.ok()?;
     // SAFETY: just opened here, and closed by nobody else.
     Some(unsafe { Owned::new(process) })
@@ -889,7 +889,7 @@ pub fn copy_text(text: &str) -> bool {
 /// picker then knew no origin for a click made in it.
 const LONG_PATH: usize = 32_768;
 
-fn image_path(process: HANDLE) -> Option<String> {
+pub(crate) fn image_path(process: HANDLE) -> Option<String> {
     let mut buffer = vec![0u16; LONG_PATH];
     let mut size = buffer.len() as u32;
     let ok = unsafe {

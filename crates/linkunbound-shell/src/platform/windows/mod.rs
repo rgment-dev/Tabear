@@ -4,6 +4,7 @@ mod appearance;
 mod arrival;
 mod browsers;
 pub(super) mod channel;
+mod clicks;
 mod clipboard;
 mod dressing;
 mod focus;
