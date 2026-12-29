@@ -10,7 +10,7 @@ pub struct OpenApp {
 /// Why nothing could be read off the window of an app the person adds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unread {
-    /// Or minimised.
+    /// Or minimised, or behind the windows of others.
     Closed,
     /// It runs with more rights than TaBear, which may not look inside.
     Elevated,

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use linkunbound_core::intercept::{Os, Program};
 
-use super::hook::{app_windows, origin_in};
+use super::hook::{OutOfTheWay, app_windows, is_out_of_sight, origin_in};
 use crate::app_at;
 
 /// A cold app takes a second or two to have its page ready.
@@ -21,7 +21,7 @@ pub struct OpenApp {
 /// Why nothing could be read off the windows of an app.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unread {
-    /// Or minimised, which shows no page either.
+    /// Or minimised, or behind the windows of others, where it shows no page either.
     Closed,
     /// It runs with more rights than TaBear, which may not look inside.
     Elevated,
@@ -69,12 +69,22 @@ pub fn pages_of(program: &str) -> Result<Vec<String>, Unread> {
             Unread::Elevated
         });
     };
-    std::thread::spawn(move || origin_in(&window, FOUND_WITHIN))
-        .join()
-        .ok()
-        .flatten()
-        .map(|origin| vec![origin])
-        .ok_or(Unread::NoPage)
+    let _held = OutOfTheWay::ours();
+    std::thread::scope(|scope| {
+        scope
+            .spawn(|| origin_in(&window, FOUND_WITHIN))
+            .join()
+            .ok()
+            .flatten()
+    })
+    .map(|origin| vec![origin])
+    .ok_or_else(|| {
+        if is_out_of_sight(&window) {
+            Unread::Closed
+        } else {
+            Unread::NoPage
+        }
+    })
 }
 
 #[cfg(test)]

@@ -35,7 +35,7 @@ Si no se puede agregar, el formulario dice por qué:
 
 | Motivo | Qué hacer |
 | :-- | :-- |
-| La app está cerrada | Ábrela, deja su ventana a la vista y guarda de nuevo |
+| La app está cerrada, minimizada o detrás de otra | Ábrela, deja su ventana a la vista y guarda de nuevo |
 | Está abierta como administrador | Ciérrala y ábrela de forma normal |
 | TaBear no reconoce su ventana | Esa app no se puede interceptar |
 | Es un navegador, un gestor de contraseñas o un escritorio remoto | TaBear nunca mira ahí |
