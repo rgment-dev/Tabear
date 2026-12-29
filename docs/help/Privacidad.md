@@ -34,6 +34,8 @@ Mientras está encendido y una de esas apps está abierta, Windows le avisa a Ta
 
 Cuando agregas una app que no está en la lista, o cambias cuál es, TaBear lee una sola vez, en su ventana abierta, la dirección de donde sale su interfaz, como `https://claude.ai`. Así distingue la app de una página que se ve dentro de ella. `intercept.json` guarda esa dirección, las apps que elegiste y tus patrones, y **Restablecer la configuración** lo borra.
 
+Mientras agregas o cambias una app, TaBear te muestra las que tienes abiertas, con su nombre y su ícono, y no guarda esa lista.
+
 ## Dónde están los archivos
 
 | Sistema | Carpeta |

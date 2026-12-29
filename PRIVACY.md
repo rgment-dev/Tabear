@@ -116,6 +116,9 @@ from, such as `https://claude.ai`. That is how it tells the application from a
 page shown inside it. `intercept.json` keeps that address, the applications you
 chose and your patterns. **Reset the configuration** deletes it.
 
+While you add or change an application, TaBear shows you the ones you have
+open, by name and icon, and does not store that list.
+
 ### Your browsers' profiles
 
 TaBear reads the list of profiles that each browser keeps: their names, folders,

@@ -2,14 +2,15 @@
 //! what came from them, and the page of an app being added.
 
 use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
 use linkunbound_core::intercept::{Chosen, Draft, Os, Program, Refused, bundled};
-use linkunbound_core::{Browser, SeenApp};
+use linkunbound_core::{Browser, SeenApp, as_file_name};
 use serde::Serialize;
 
 use crate::intercept::said;
 use crate::platform::{AppNames, AppWindows, Current, OpenApp, Unread};
-use crate::{app_icon_data, catalogue, shell, store};
+use crate::{app_icon_data, catalogue, icon_data_in, icons_dir, picture_data, shell, store};
 
 /// One app of `intercept_get`, by its id, as this computer knows it.
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -35,37 +36,53 @@ fn key_of(program: &str) -> Option<String> {
     Program::named(program, Os::here()?).map(|program| program.key())
 }
 
-fn found_in(chosen: &Chosen, seen: &[SeenApp], system: &impl AppWindows, icon: Icon) -> Vec<Found> {
-    let open = if chosen.customs.is_empty() {
-        Vec::new()
-    } else {
-        system.open_apps()
-    };
-    let open_at = |program: &Program| {
-        open.iter()
-            .find(|app| key_of(&app.program).as_ref() == Some(&program.key()))
-            .map(|app| app.program.clone())
-    };
+/// The picture of an app the person added, taken from its open window when they did: until a link
+/// comes from it, nothing else says where it is.
+fn added_icon_dir(key: &str) -> PathBuf {
+    icons_dir().join("added").join(as_file_name(key))
+}
+
+fn only_picture_in(dir: &Path) -> Option<String> {
+    let picture = std::fs::read_dir(dir).ok()?.flatten().next()?;
+    picture_data(&picture.path())
+}
+
+fn keep_the_icon(app: &str, system: &impl AppWindows) {
+    let Some(key) = key_of(app) else { return };
+    let mut open = system.open_apps().into_iter();
+    if let Some(app) = open.find(|one| key_of(&one.program).as_ref() == Some(&key)) {
+        let dir = added_icon_dir(&key);
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = icon_data_in(&dir, &app.program, &key);
+    }
+}
+
+fn found_in(
+    chosen: &Chosen,
+    seen: &[SeenApp],
+    system: &impl AppWindows,
+    icon: Icon,
+    kept: &dyn Fn(&str) -> Option<String>,
+) -> Vec<Found> {
     let listed = bundled()
         .apps()
         .iter()
-        .map(|app| (&app.id, &app.reach.program, None));
-    let customs = chosen
-        .customs
-        .iter()
-        .map(|app| (&app.id, &app.program, open_at(&app.program)));
+        .map(|app| (&app.id, &app.reach.program));
+    let customs = chosen.customs.iter().map(|app| (&app.id, &app.program));
     listed
         .chain(customs)
-        .map(|(id, program, open_at)| {
+        .map(|(id, program)| {
             let key = program.key();
             let sighting = seen.iter().find(|app| app.key.eq_ignore_ascii_case(&key));
             let path = system
                 .installed(program)
-                .or(open_at)
                 .or_else(|| sighting.and_then(|app| app.program.clone()));
             Found {
                 id: id.clone(),
-                icon: path.as_deref().and_then(|path| icon(path, &key)),
+                icon: path
+                    .as_deref()
+                    .and_then(|path| icon(path, &key))
+                    .or_else(|| kept(&key)),
                 installed: path.is_some(),
                 links: sighting.map_or(0, |app| app.links),
             }
@@ -143,20 +160,39 @@ pub fn intercept_found() -> Vec<Found> {
         &store.apps_seen(),
         &Current,
         &app_icon_data,
+        &|key| only_picture_in(&added_icon_dir(key)),
     )
 }
 
+/// Which apps are open is shown and forgotten, with the pictures of all but the ones already seen.
 #[tauri::command]
 pub fn intercept_apps() -> Vec<Addable> {
     let seen = Current.told_apart(store().apps_seen());
-    addable(Current.open_apps(), seen, &catalogue(), &app_icon_data)
+    let known: BTreeSet<String> = seen
+        .iter()
+        .filter_map(|app| key_of(app.program.as_ref().unwrap_or(&app.key)))
+        .collect();
+    let passing = icons_dir().join("passing");
+    let icon = |program: &str, key: &str| {
+        if known.contains(key) {
+            app_icon_data(program, key)
+        } else {
+            icon_data_in(&passing, program, key)
+        }
+    };
+    let all = addable(Current.open_apps(), seen, &catalogue(), &icon);
+    let _ = std::fs::remove_dir_all(&passing);
+    all
 }
 
 /// The addresses to send back as `Draft::ui_origins`, read off the app's open window.
 #[tauri::command(async)]
 pub fn intercept_pages(id: Option<String>, draft: Draft) -> Result<Vec<String>, String> {
     let tried = store().intercepted();
-    pages_for(tried, id.as_deref(), draft, &catalogue(), &Current)
+    let app = draft.app.clone();
+    let pages = pages_for(tried, id.as_deref(), draft, &catalogue(), &Current)?;
+    keep_the_icon(&app, &Current);
+    Ok(pages)
 }
 
 #[cfg(test)]
@@ -189,7 +225,7 @@ mod tests {
     use linkunbound_core::intercept::{Chosen, Draft, Links, Os, bundled};
     use linkunbound_core::{Browser, SeenApp};
 
-    use super::{Addable, Found, addable, found_in, pages_for};
+    use super::{Addable, Found, addable, found_in, only_picture_in, pages_for};
     use crate::platform::fake::{OtherLike, System};
     use crate::platform::{OpenApp, Unread};
 
@@ -259,7 +295,9 @@ mod tests {
             seen(&key("one").to_uppercase(), "One", 3, Some(app("where"))),
             seen(&key("two"), "Two", 5, None),
         ];
-        let found = found_in(&chosen, &seen, &System::<OtherLike>::new(), &drawn);
+        let found = found_in(&chosen, &seen, &System::<OtherLike>::new(), &drawn, &|_| {
+            None
+        });
         assert_eq!(found.len(), bundled().apps().len() + 3);
         let one = custom_found(&found, 1);
         assert_eq!((one.links, one.installed), (3, true));
@@ -277,21 +315,39 @@ mod tests {
     fn an_app_the_system_finds_is_installed_though_nothing_came_from_it() {
         let chosen = holding(&[("One", "one")]);
         let system = System::<OtherLike>::new().installed_at("found/here");
-        let found = found_in(&chosen, &[], &system, &drawn);
+        let found = found_in(&chosen, &[], &system, &drawn, &|_| None);
         let one = custom_found(&found, 1);
         assert_eq!((one.links, one.installed), (0, true));
         assert_eq!(one.icon, drawn("found/here", &key("one")));
     }
 
     #[test]
-    fn an_app_just_added_is_drawn_from_its_open_window_before_any_link_comes_from_it() {
+    fn an_app_no_link_came_from_yet_is_drawn_as_it_was_when_added() {
         let chosen = holding(&[("One", "one"), ("Two", "two")]);
-        let system = System::<OtherLike>::new().with_open(vec![open("One", "one")]);
-        let found = found_in(&chosen, &[], &system, &drawn);
+        let seen = [seen(&key("two"), "Two", 1, Some(app("two")))];
+        let kept = |key: &str| Some(format!("kept {key}"));
+        let system = System::<OtherLike>::new();
+        let found = found_in(&chosen, &seen, &system, &drawn, &kept);
+        assert!(
+            system.calls().is_empty(),
+            "which apps are open is not asked"
+        );
         let one = custom_found(&found, 1);
-        assert_eq!((one.links, one.installed), (0, true));
-        assert_eq!(one.icon, drawn(&app("one"), &key("one")));
-        assert_eq!(custom_found(&found, 2).icon, None);
+        assert_eq!(one.icon, Some(format!("kept {}", key("one"))));
+        let two = custom_found(&found, 2);
+        assert_eq!(two.icon, drawn(&app("two"), &key("two")));
+    }
+
+    #[test]
+    fn a_picture_is_read_from_its_folder_and_an_empty_or_missing_one_has_none() {
+        let dir = std::env::temp_dir().join(format!("tabear-added-{}", std::process::id()));
+        assert_eq!(only_picture_in(&dir), None);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(only_picture_in(&dir), None);
+        std::fs::write(dir.join("one.png"), [1, 2, 3]).unwrap();
+        let said = only_picture_in(&dir);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(said.as_deref(), Some("data:image/png;base64,AQID"));
     }
 
     fn named(all: &[Addable]) -> Vec<(&str, &str)> {

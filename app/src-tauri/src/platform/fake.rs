@@ -58,7 +58,6 @@ pub struct System<P = OtherLike> {
     named: Vec<Named>,
     bundles: Vec<PathBuf>,
     installed: Option<String>,
-    open: Vec<OpenApp>,
     pages: Result<Vec<String>, Unread>,
     asked: RefCell<Vec<String>>,
     profile: PhantomData<P>,
@@ -89,7 +88,6 @@ impl<P> Default for System<P> {
             named: Vec::new(),
             bundles: Vec::new(),
             installed: None,
-            open: Vec::new(),
             pages: Err(Unread::NoPage),
             asked: RefCell::new(Vec::new()),
             profile: PhantomData,
@@ -167,12 +165,6 @@ impl<P> System<P> {
     #[must_use]
     pub fn installed_at(mut self, program: &str) -> Self {
         self.installed = Some(program.to_owned());
-        self
-    }
-
-    #[must_use]
-    pub fn with_open(mut self, apps: Vec<OpenApp>) -> Self {
-        self.open = apps;
         self
     }
 
@@ -356,7 +348,8 @@ impl<P> AppWindows for System<P> {
     }
 
     fn open_apps(&self) -> Vec<OpenApp> {
-        self.open.clone()
+        self.note("open_apps");
+        Vec::new()
     }
 
     fn pages_of(&self, program: &str) -> Result<Vec<String>, Unread> {

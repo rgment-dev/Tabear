@@ -34,6 +34,8 @@ While it's on and one of those apps is open, Windows tells TaBear about the mous
 
 When you add an app that isn't on the list, or change which one it is, TaBear reads once, from its open window, the address its own interface comes from, such as `https://claude.ai`. That's how it tells the app from a page shown inside it. `intercept.json` keeps that address, the apps you chose and your patterns, and **Reset the configuration** deletes it.
 
+While you add or change an app, TaBear shows you the ones you have open, by name and icon, and doesn't store that list.
+
 ## Where the files are
 
 | System | Folder |
