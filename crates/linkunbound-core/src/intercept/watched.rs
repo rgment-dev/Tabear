@@ -119,12 +119,25 @@ impl App {
     /// inside, the app's own site, this machine, or what cannot be read.
     #[must_use]
     pub fn catches(&self, page: &str, link: &str) -> Option<String> {
+        self.caught(page, false, link)
+    }
+
+    /// The same, when `page` is known to be the main one of its window: no other holds it, and it
+    /// covers the window. An interface served from this machine is only known this way.
+    #[must_use]
+    pub fn catches_in_main(&self, page: &str, link: &str) -> Option<String> {
+        self.caught(page, true, link)
+    }
+
+    fn caught(&self, page: &str, is_main: bool, link: &str) -> Option<String> {
         let link = unwrapped(link)?;
         let host = crate::host_of(&link)?;
         self.ways
             .iter()
             .any(|way| {
-                way.click.is_interface(page) && !way.click.keeps(&host) && way.links.takes(&link)
+                way.click.is_interface(page, is_main)
+                    && !way.click.keeps(&host)
+                    && way.links.takes(&link)
             })
             .then_some(link)
     }

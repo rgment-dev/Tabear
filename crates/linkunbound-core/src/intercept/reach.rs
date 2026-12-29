@@ -36,10 +36,12 @@ pub struct Reach {
 impl Click {
     fn within(&self, accepted: &Self) -> bool {
         self.link == accepted.link
-            && self
-                .ui_origins
-                .iter()
-                .all(|one| accepted.ui_origins.contains(one))
+            && self.ui_origins.iter().all(|one| {
+                accepted
+                    .ui_origins
+                    .iter()
+                    .any(|had| same_interface(one, had))
+            })
             && accepted.kept().all(|host| self.keeps(&host))
     }
 
@@ -69,8 +71,13 @@ impl Click {
         (!hosts).then_some("stays_in_app holds something that is not a host")
     }
 
-    pub(super) fn is_interface(&self, page: &str) -> bool {
-        interface_of(page).is_some_and(|from| self.ui_origins.contains(&from))
+    /// An app that serves its interface from this machine cannot be told by it from a local page
+    /// it shows inside, so there only the main page of the window will do.
+    pub(super) fn is_interface(&self, page: &str, is_main: bool) -> bool {
+        interface_of(page).is_some_and(|from| {
+            (is_main || !is_local(&from))
+                && self.ui_origins.iter().any(|one| same_interface(one, &from))
+        })
     }
 
     pub(super) fn keeps(&self, host: &str) -> bool {
@@ -110,6 +117,23 @@ pub fn interface_of(address: &str) -> Option<String> {
         .map(|port| format!(":{port}"))
         .unwrap_or_default();
     Some(format!("{}://{host}{port}", url.scheme()))
+}
+
+/// Whether two origins are one. A server on this machine may take another port on each start, so
+/// there the port says nothing.
+fn same_interface(one: &str, other: &str) -> bool {
+    one == other || local_server(one).is_some_and(|one| local_server(other) == Some(one))
+}
+
+fn is_local(origin: &str) -> bool {
+    origin.starts_with("file://") || local_server(origin).is_some()
+}
+
+/// The origin without its port, when it is a web server on this machine.
+fn local_server(origin: &str) -> Option<String> {
+    let url = Url::parse(origin).ok()?;
+    let host = url.host_str().filter(|host| this_machine(host))?;
+    matches!(url.scheme(), "http" | "https").then(|| format!("{}://{host}", url.scheme()))
 }
 
 fn this_machine(host: &str) -> bool {
