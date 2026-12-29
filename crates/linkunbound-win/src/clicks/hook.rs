@@ -140,6 +140,8 @@ struct Hook {
     ask: SyncSender<Ask>,
     answers: Receiver<(u32, Option<Link>)>,
     press: RefCell<Press>,
+    /// The window the press held is for.
+    pressed_on: Cell<isize>,
     patience: RefCell<Patience>,
     /// The windows already asked to have their page ready.
     told: RefCell<HashSet<isize>>,
@@ -178,6 +180,7 @@ fn listen(watched: Watched, heard: Box<dyn Fn(Heard)>, up: &Sender<u32>) {
         ask,
         answers,
         press: RefCell::default(),
+        pressed_on: Cell::new(0),
         patience: RefCell::default(),
         told: RefCell::default(),
         mouse: Cell::new(None),
@@ -354,6 +357,7 @@ impl Hook {
                 GetSystemMetricsForDpi(SM_CYDRAG, dpi),
             )
         };
+        self.pressed_on.set(under.window.0 as isize);
         self.press.borrow_mut().hold(at, slack, url, under.program);
         true
     }
@@ -446,9 +450,11 @@ impl Hook {
             .filter(|window| self.app_of(*window).is_some())
             .map(|window| window.0 as isize)
             .collect();
-        if open.is_empty() {
+        if !open.contains(&self.pressed_on.get()) {
             // Its window is gone: given back, the press would fall on whatever was under it.
             self.press.borrow_mut().let_go();
+        }
+        if open.is_empty() {
             self.off_the_mouse();
         } else if !self.press.borrow().is_held() {
             // Anew each time: Windows takes a hook away without a word once it was slow.
