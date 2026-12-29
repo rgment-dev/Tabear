@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type FormEvent, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Button, Choice, Line, PageHead, Section, Switch, Tag } from "./parts";
+import { Button, CheckButton, Choice, Line, PageHead, Section, Switch, Tag, Tip } from "./parts";
 
 describe("settings text", () => {
   it("draws a section title in the muted colour at the smallest size", () => {
@@ -375,5 +375,58 @@ describe("the head of a page", () => {
     expect(onBack).toHaveBeenCalledOnce();
     await user.tab();
     expect(screen.getByRole("button", { name: "Duplicate" })).toHaveFocus();
+  });
+});
+
+describe("a tick of a list", () => {
+  it.each([
+    [true, "true"],
+    [false, "false"],
+    ["mixed", "mixed"],
+  ] as const)("is a checkbox that says %s as %s", (mark, said) => {
+    render(<CheckButton mark={mark}>Slack</CheckButton>);
+    expect(screen.getByRole("checkbox", { name: "Slack" })).toHaveAttribute("aria-checked", said);
+  });
+
+  it("is ticked with the keyboard, without sending the form around it", async () => {
+    const onClick = vi.fn();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <CheckButton row mark={false} onClick={onClick}>
+          Slack
+        </CheckButton>
+      </form>,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("a note on demand", () => {
+  it("names its button even while it is not drawn", () => {
+    render(
+      <>
+        <button type="button" aria-describedby="tip">
+          Help
+        </button>
+        <span className="hidden">
+          <Tip id="tip">What it is for</Tip>
+        </span>
+      </>,
+    );
+    expect(screen.getByRole("button")).toHaveAccessibleDescription("What it is for");
+  });
+
+  it("sits right after the title of its section, apart from what acts on it", () => {
+    render(
+      <Section title="Custom" hint={<button type="button">Help</button>} aside={<i>aside</i>}>
+        body
+      </Section>,
+    );
+    const title = screen.getByRole("heading", { name: "Custom" });
+    expect(title.nextElementSibling).toBe(screen.getByRole("button", { name: "Help" }));
   });
 });

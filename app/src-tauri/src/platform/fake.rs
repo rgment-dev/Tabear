@@ -1,11 +1,12 @@
 //! The double: answers what the test tells it and remembers what it was asked.
 
 use super::{
-    AppLifecycle, AppNames, Autostart, Diagnostics, Legacy, Registration, Shop, Updates,
-    WindowChrome,
+    AppLifecycle, AppNames, AppWindows, Autostart, Diagnostics, Legacy, OpenApp, Registration,
+    Shop, Unread, Updates, WindowChrome,
 };
 use crate::shop::{Shelf, Trouble};
 use crate::system::{self, Health, SystemState};
+use linkunbound_core::intercept::Program;
 use std::cell::RefCell;
 use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
@@ -56,6 +57,8 @@ pub struct System<P = OtherLike> {
     translated: bool,
     named: Vec<Named>,
     bundles: Vec<PathBuf>,
+    installed: Option<String>,
+    pages: Result<Vec<String>, Unread>,
     asked: RefCell<Vec<String>>,
     profile: PhantomData<P>,
 }
@@ -84,6 +87,8 @@ impl<P> Default for System<P> {
             translated: false,
             named: Vec::new(),
             bundles: Vec::new(),
+            installed: None,
+            pages: Err(Unread::NoPage),
             asked: RefCell::new(Vec::new()),
             profile: PhantomData,
         }
@@ -154,6 +159,18 @@ impl<P> System<P> {
     #[must_use]
     pub fn with_bundle(mut self, path: impl Into<PathBuf>) -> Self {
         self.bundles.push(path.into());
+        self
+    }
+
+    #[must_use]
+    pub fn installed_at(mut self, program: &str) -> Self {
+        self.installed = Some(program.to_owned());
+        self
+    }
+
+    #[must_use]
+    pub fn showing(mut self, pages: Result<Vec<String>, Unread>) -> Self {
+        self.pages = pages;
         self
     }
 
@@ -322,6 +339,22 @@ impl<P> AppNames for System<P> {
 
     fn is_bundle(&self, path: &Path) -> bool {
         self.bundles.iter().any(|one| one == path)
+    }
+}
+
+impl<P> AppWindows for System<P> {
+    fn installed(&self, _app: &Program) -> Option<String> {
+        self.installed.clone()
+    }
+
+    fn open_apps(&self) -> Vec<OpenApp> {
+        self.note("open_apps");
+        Vec::new()
+    }
+
+    fn pages_of(&self, program: &str) -> Result<Vec<String>, Unread> {
+        self.note(format!("pages_of {program}"));
+        self.pages.clone()
     }
 }
 

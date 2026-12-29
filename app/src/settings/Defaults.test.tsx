@@ -53,12 +53,26 @@ function on(system: keyof typeof SYSTEMS) {
   Object.defineProperty(navigator, "platform", { value: SYSTEMS[system], configurable: true });
 }
 
+const NOTHING_INTERCEPTED = { on: false, listed: [], customs: [] };
+const INTERCEPTED = {
+  on: true,
+  listed: [
+    { id: "a", name: "A", app: "a", standing: "on" },
+    { id: "b", name: "B", app: "b", standing: "paused" },
+    { id: "c", name: "C", app: "c", standing: "off" },
+  ],
+  customs: [
+    { id: "custom:1", name: "D", on: true, app: "d", ui_origins: [], links: { kind: "all" } },
+  ],
+};
+
 function answers(overrides: Record<string, () => Promise<unknown>> = {}) {
   invoke.mockImplementation((cmd: string) => {
     if (cmd in overrides) return overrides[cmd]();
     if (cmd === "prefs_get" || cmd === "prefs_set") return Promise.resolve(PREFS);
     if (cmd === "system_legacy") return Promise.resolve(null);
     if (cmd === "apps_list") return Promise.resolve([]);
+    if (cmd === "intercept_get") return Promise.resolve(NOTHING_INTERCEPTED);
     return Promise.resolve(BASE);
   });
 }
@@ -1055,5 +1069,54 @@ describe("apps offered in the picker", () => {
     expect(screen.queryByText(ALSO)).toBeNull();
     expect(screen.queryByRole("group", { name: new RegExp(ALSO) })).toBeNull();
     expect(screen.queryByText(/Las apps que marques debajo/)).toBeNull();
+  });
+});
+
+describe("the line to intercept links", () => {
+  const SWITCH = "Interceptar enlaces de otras apps";
+  const lever = () => screen.findByRole("switch", { name: SWITCH });
+
+  it.each(["mac", "linux"] as const)("is not offered on %s, nor asked about", async (system) => {
+    on(system);
+    view();
+    await act(async () => {});
+    expect(screen.queryByRole("switch", { name: SWITCH })).toBeNull();
+    expect(screen.queryByText("Apps con navegador propio")).toBeNull();
+    expect(calls("intercept_get")).toBe(0);
+  });
+
+  it("says on Windows that it is off, and opens the window where the apps are chosen", async () => {
+    view();
+    expect(await lever()).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("Apagado: cada app abre sus enlaces donde quiera.")).toBeVisible();
+    await userEvent.click(button("Elegir apps…"));
+    expect(calls("intercept_show")).toBe(1);
+  });
+
+  it("counts the apps that are on, not the one that waits for another yes", async () => {
+    answers({ intercept_get: () => Promise.resolve(INTERCEPTED) });
+    view();
+    expect(await screen.findByText("Encendido en 2 apps.")).toBeVisible();
+  });
+
+  it("turns it on, and asks for the apps while there are none", async () => {
+    answers({
+      intercept_set_on: () => Promise.resolve({ ...NOTHING_INTERCEPTED, on: true }),
+    });
+    view();
+    await userEvent.click(await lever());
+    expect(invoke).toHaveBeenCalledWith("intercept_set_on", { on: true });
+    expect(await screen.findByText("Encendido. Ahora elige las apps.")).toBeVisible();
+    expect(await lever()).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("says why the switch could not be moved, and stays as it was", async () => {
+    answers({ intercept_set_on: () => Promise.reject("interceptGone") });
+    view();
+    await userEvent.click(await lever());
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Esa app ya no está en la lista");
+    expect(await lever()).toHaveAccessibleDescription("Esa app ya no está en la lista");
+    expect(await lever()).toHaveAttribute("aria-checked", "false");
   });
 });

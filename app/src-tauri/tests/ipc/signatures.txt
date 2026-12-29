@@ -25,11 +25,15 @@ browsers_update(id: String, edit: Edit) -> Result<Vec<BrowserView>, String>
 bundle_reinstall() -> Option<&'static str>
 fonts_list() -> Fonts
 intercept_add(draft: Draft) -> Result<Interception, String>
+intercept_apps() -> Vec<Addable>
 intercept_edit(id: String, draft: Draft) -> Result<Interception, String>
+intercept_found() -> Vec<Found>
 intercept_get() -> Interception
+intercept_pages(id: Option<String>, draft: Draft) -> Result<Vec<String>, String>
 intercept_remove(id: String) -> Result<Interception, String>
 intercept_set_app(id: String, on: bool) -> Result<Interception, String>
 intercept_set_on(on: bool) -> Result<Interception, String>
+intercept_show(app: tauri::AppHandle)
 intercept_try(links: Links, link: String) -> Result<bool, String>
 maintenance_rescan() -> Result<Rescanned, String>
 maintenance_reset() -> Result<(), String>

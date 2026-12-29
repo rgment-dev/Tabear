@@ -44,10 +44,13 @@ export function PageHead({
 
 export function Section({
   title,
+  hint,
   aside,
   children,
 }: {
   title: string;
+  /// What explains the section, right after its title.
+  hint?: ReactNode;
   /// What acts on the whole section, beside its title.
   aside?: ReactNode;
   children: ReactNode;
@@ -55,7 +58,10 @@ export function Section({
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 text-sm font-semibold text-mut">{title}</h2>
+        <div className="flex flex-1 items-center gap-0.5">
+          <h2 className="text-sm font-semibold text-mut">{title}</h2>
+          {hint}
+        </div>
         {aside}
       </div>
       {children}
@@ -317,6 +323,60 @@ export function IconButton({ className = "", type = "button", ...rest }: Compone
     <button
       type={type}
       className={`grid size-6 shrink-0 place-items-center rounded-btn text-sm text-mut transition enabled:hover:bg-fill-h enabled:hover:text-ink disabled:opacity-25 enabled:cursor-pointer ${className}`}
+      {...rest}
+    />
+  );
+}
+
+/// Whether it is ticked; `mixed`, some of the ones it stands for are.
+export type Mark = boolean | "mixed";
+
+/// One tick of a list of many, where a Switch in each row would be too much. In a row it fills it.
+export function CheckButton({
+  mark,
+  row,
+  className = "",
+  type = "button",
+  children,
+  ...rest
+}: ComponentProps<"button"> & { mark: Mark; row?: boolean }) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: the whole row is what ticks, with what it holds
+    <button
+      type={type}
+      role="checkbox"
+      aria-checked={mark}
+      data-ring={row ? "inside" : undefined}
+      className={`flex cursor-pointer items-center text-left transition aria-disabled:pointer-events-none aria-disabled:opacity-40 ${
+        row ? "h-[34px] gap-2.5 px-3 hover:bg-fill-h" : "shrink-0 gap-2 rounded-btn"
+      } ${className}`}
+      {...rest}
+    >
+      <Tick any={mark !== false} mixed={mark === "mixed"} />
+      {children}
+    </button>
+  );
+}
+
+function Tick({ any, mixed }: { any: boolean; mixed: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-4 shrink-0 place-items-center rounded-key border ${
+        any ? "border-brand bg-brand text-brand-ink" : "border-mut"
+      }`}
+    >
+      {any && <Glyph name={mixed ? "minus" : "check"} size={11} />}
+    </span>
+  );
+}
+
+/// A few words on what something is for, next to the button that asks. Hidden, it still names it.
+export function Tip({ className = "", ...rest }: ComponentProps<"span">) {
+  return (
+    <span
+      role="tooltip"
+      className={`block rounded-ctl bg-ink px-3 py-2 text-sm text-panel shadow-lg ${className}`}
       {...rest}
     />
   );

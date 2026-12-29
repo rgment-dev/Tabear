@@ -17,6 +17,7 @@ use crate::apps::KindView;
 use crate::editing::{BrowserView, ColorFrom, ProfileView, ProfilesFrom};
 use crate::fonts::Fonts;
 use crate::intercept::Interception;
+use crate::interception::{Addable, Found};
 use crate::removing::Removal;
 use crate::rules::{AppChoice, Probe, RuleView, SeenAppView};
 use crate::system::{Association, Health, Legacy, Owner, SystemState};
@@ -273,6 +274,10 @@ fn answers() -> BTreeMap<&'static str, Value> {
         ("intercept_edit", interception()),
         ("intercept_remove", interception()),
         ("intercept_try", json!(true)),
+        ("intercept_show", nothing.clone()),
+        ("intercept_found", to(vec![Found::sample()])),
+        ("intercept_apps", to(vec![Addable::sample()])),
+        ("intercept_pages", json!(["https://app.example.com/"])),
         ("report_text", json!("TaBear report, format 1")),
         ("report_copy", nothing.clone()),
         (

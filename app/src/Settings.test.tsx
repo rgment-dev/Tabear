@@ -11,7 +11,11 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: (...a: unknown[]) => invoke(...
 const heard = new Map<string, () => void>();
 vi.mock("@tauri-apps/api/event", () => ({
   listen: (name: string, told: () => void) => {
-    heard.set(name, told);
+    const before = heard.get(name);
+    heard.set(name, () => {
+      before?.();
+      told();
+    });
     return Promise.resolve(() => {});
   },
 }));

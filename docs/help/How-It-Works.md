@@ -50,6 +50,10 @@ TaBear is two small programs installed together:
 
 Closing the settings window frees its memory; the resident keeps working. Only **Exit** in the tray menu stops it.
 
+## Apps with their own browser
+
+Some apps open links inside their own window, and then they never reach TaBear. On Windows you can get them back: see [[Intercept links|Intercept-Links]].
+
 ## What it can't intercept
 
 Some Microsoft apps (parts of Teams, Outlook, Windows widgets and search) can send a link **straight to Edge** through a channel of their own, skipping the default browser. Windows 11 doesn't allow another app to stand in the middle of that channel, so no browser picker can catch those clicks. Most of the time you can avoid it with a setting in the app itself: see [[Troubleshooting|Troubleshooting#teams-or-outlook-open-edge]].

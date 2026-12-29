@@ -11,6 +11,7 @@ export const linux: Platform = {
   choosing: "by-the-app",
   localeVariant: "linux",
   blursBehind: false,
+  interceptsLinks: false,
   corners: { win: 15, card: 12, ctl: 9, key: 6, button: 9 },
   font: '"Adwaita Sans", Cantarell, "Noto Sans", system-ui, sans-serif',
 };

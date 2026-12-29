@@ -9,6 +9,7 @@ mod feed;
 mod folders;
 mod fonts;
 mod intercept;
+mod interception;
 #[cfg(test)]
 mod ipc_contract;
 mod news;
@@ -53,10 +54,13 @@ fn app_icon_data(program: &str, key: &str) -> Option<String> {
 
 /// The resident's own picture of the program, at the scale the settings window draws it.
 fn icon_data_in(dir: &std::path::Path, source: &str, id: &str) -> Option<String> {
-    use base64::Engine;
     use linkunbound_shell::platform::Icons;
     let side = linkunbound_shell::ICON_SIDE * <Current as Icons>::SETTINGS_SCALE;
-    let path = Current.icon(source, id, dir, side)?;
+    picture_data(&Current.icon(source, id, dir, side)?)
+}
+
+fn picture_data(path: &std::path::Path) -> Option<String> {
+    use base64::Engine;
     let bytes = std::fs::read(path).ok()?;
     Some(format!(
         "data:image/png;base64,{}",
@@ -848,6 +852,10 @@ pub fn run() {
             intercept::intercept_edit,
             intercept::intercept_remove,
             intercept::intercept_try,
+            interception::intercept_show,
+            interception::intercept_found,
+            interception::intercept_apps,
+            interception::intercept_pages,
             about::report_text,
             about::report_copy,
             about::report_save,
