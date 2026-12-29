@@ -76,21 +76,6 @@ pub fn is_a_block(role: &str) -> bool {
     .contains(&role)
 }
 
-/// Whether what was found is on a page already, whichever it is.
-pub fn is_on_a_page<E: Element>(found: E) -> bool {
-    let mut here = Some(found);
-    for _ in 0..DEEPEST {
-        let Some(read) = here.as_ref().and_then(Element::read) else {
-            return false;
-        };
-        if read.role == "AXWebArea" {
-            return true;
-        }
-        here = read.holder;
-    }
-    false
-}
-
 /// Whether a page is the main one of its window: no other holds it, and it covers the window.
 pub fn is_main<E: Element>(document: &E) -> bool {
     let Some(size) = document.size() else {
@@ -406,38 +391,6 @@ mod tests {
         ] {
             assert!(!is_a_block(role), "{role}");
         }
-    }
-
-    #[test]
-    fn what_is_on_a_page_is_known_whichever_the_page() {
-        let cases: [(&str, Vec<Node>, bool); 6] = [
-            ("the page itself", vec![page()], true),
-            (
-                "a page with no address",
-                vec![text(), node("AXWebArea")],
-                true,
-            ),
-            (
-                "something deep in a page",
-                under(DEEPEST - 1, &[page()]),
-                true,
-            ),
-            ("something too deep", under(DEEPEST, &[page()]), false),
-            (
-                "a window with no page",
-                vec![group(), node("AXWindow")],
-                false,
-            ),
-            (
-                "a read that fails",
-                vec![text(), group().unreadable(), page()],
-                false,
-            ),
-        ];
-        for (case, nodes, expected) in cases {
-            assert_eq!(is_on_a_page(innermost_first(&nodes)), expected, "{case}");
-        }
-        assert!(!is_on_a_page(going_round()));
     }
 
     fn window() -> Node {

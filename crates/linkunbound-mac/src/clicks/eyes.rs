@@ -79,10 +79,10 @@ fn link_at(at: CGPoint, process: i32, app: &App, asked: Instant) -> Option<Strin
 }
 
 #[derive(PartialEq)]
-pub struct Seen(CFRetained<AXUIElement>);
+struct Seen(CFRetained<AXUIElement>);
 
 impl Seen {
-    pub fn app(process: i32) -> Self {
+    fn app(process: i32) -> Self {
         Self(unsafe { AXUIElement::new_application(process) })
     }
 
@@ -113,20 +113,6 @@ impl Seen {
                 return Some(now);
             }
         }
-    }
-
-    pub fn middle_of_its_window(&self) -> Option<Self> {
-        let window = self
-            .get("AXFocusedWindow")?
-            .downcast::<AXUIElement>()
-            .ok()?;
-        let window = Self(window);
-        let from: CGPoint = window.measure("AXPosition", AXValueType::CGPoint)?;
-        let size = window.size()?;
-        self.at(CGPoint::new(
-            from.x + size.width / 2.0,
-            from.y + size.height / 2.0,
-        ))
     }
 
     fn get(&self, name: &'static str) -> Option<CFRetained<CFType>> {

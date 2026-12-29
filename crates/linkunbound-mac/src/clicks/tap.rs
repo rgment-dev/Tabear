@@ -29,16 +29,14 @@ use objc2_foundation::{NSInteger, NSPoint};
 
 use super::Heard;
 use super::eyes::{Ask, PATIENCE, answer_until_done, is_trusted};
-use super::waking::{Waking, wake_what_comes_forward};
 
 /// How far a hand may shake and still click.
 const SLACK: Point = (4, 4);
 /// How often the permission is checked between clicks; after each one it is checked at once.
 const CHECKS_EVERY_SECONDS: f64 = 2.0;
 
-/// Everything is let go of when this is dropped: the tap, the watch on apps and both threads.
+/// Everything is let go of when this is dropped: the tap and both threads.
 pub struct Catching {
-    _waking: Option<Waking>,
     stop: Arc<AtomicBool>,
     turning: Turning,
     running: Option<JoinHandle<()>>,
@@ -74,7 +72,6 @@ struct Turning(CFRetained<CFRunLoop>);
 unsafe impl Send for Turning {}
 
 /// Nothing starts with no app to watch, nor without the permission; it is never asked for here.
-/// Call it on the main thread, whose run loop says which app comes to the front.
 #[must_use]
 pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option<Catching> {
     if watched.is_empty() || !is_trusted() {
@@ -93,7 +90,7 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
     let stop = Arc::new(AtomicBool::new(false));
     let (up, came_up) = channel();
     let running = {
-        let (watched, stop) = (watched.clone(), Arc::clone(&stop));
+        let stop = Arc::clone(&stop);
         std::thread::Builder::new()
             .name("clicks".to_owned())
             .spawn(move || {
@@ -115,7 +112,6 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
     };
     let turning = came_up.recv().ok()?;
     Some(Catching {
-        _waking: wake_what_comes_forward(watched),
         stop,
         turning,
         running: Some(running),
