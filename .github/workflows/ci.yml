@@ -102,8 +102,9 @@ jobs:
       - if: runner.os != 'Linux'
         run: cargo nextest run --workspace --no-tests=pass
       # A display of its own, so the resident's start up to the tray (GTK) runs here and not only on a desktop.
+      # -noreset: without it the server restarts when its last client leaves, and cuts off the test connecting then.
       - if: runner.os == 'Linux'
-        run: xvfb-run -a cargo nextest run --workspace --no-tests=pass
+        run: xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" cargo nextest run --workspace --no-tests=pass
       # Compiling the doc tests is most of what they cost, and macOS is the job with time to spare; a pull request has none.
       - if: runner.os == (github.event_name == 'pull_request' && 'Linux' || 'macOS')
         run: cargo test --doc --workspace

@@ -118,7 +118,7 @@ jobs:
         run: |
           set +e
           # A display, so the start up to the tray (GTK) runs; the portal and the GTK pump need a desktop.
-          xvfb-run -a cargo mutants -p linkunbound-shell --shard $(( ${{ matrix.shard }} - 1 ))/8 -j 2 \
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" cargo mutants -p linkunbound-shell --shard $(( ${{ matrix.shard }} - 1 ))/8 -j 2 \
             --exclude-re "$NOT_ON_LINUX"
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
