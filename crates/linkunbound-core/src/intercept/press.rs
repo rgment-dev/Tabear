@@ -10,16 +10,27 @@ pub struct Down {
 struct Held {
     down: Down,
     slack: Point,
-    url: String,
-    /// None for the second press of a double click, which opens nothing.
-    program: Option<String>,
+    what: What,
 }
 
-/// The click before, which opened a link.
+enum What {
+    Link {
+        url: String,
+        program: String,
+    },
+    /// Somewhere in a terminal the pointer says there is a link.
+    Terminal,
+    /// The second press of a double click, which opens nothing.
+    Second {
+        url: Option<String>,
+    },
+}
+
+/// The click before, which opened a link. A terminal does not tell which.
 struct Last {
     down: Down,
     slack: Point,
-    url: String,
+    url: Option<String>,
 }
 
 fn is_near(one: Point, other: Point, slack: Point) -> bool {
@@ -37,7 +48,14 @@ pub struct Press {
 pub enum Released {
     NotOurs,
     SecondOfADouble,
-    Opens { url: String, program: String },
+    Opens {
+        url: String,
+        program: String,
+    },
+    /// To be given to the app where the press began, as a click with Ctrl, or ⌘ on a Mac.
+    HandsOver {
+        at: Point,
+    },
 }
 
 impl Press {
@@ -58,8 +76,9 @@ impl Press {
             .map(|last| Held {
                 down,
                 slack: last.slack,
-                url: last.url.clone(),
-                program: None,
+                what: What::Second {
+                    url: last.url.clone(),
+                },
             });
         self.is_held()
     }
@@ -68,15 +87,22 @@ impl Press {
         self.held = Some(Held {
             down,
             slack,
-            url,
-            program: Some(program),
+            what: What::Link { url, program },
+        });
+    }
+
+    pub fn hold_in_terminal(&mut self, down: Down, slack: Point) {
+        self.held = Some(Held {
+            down,
+            slack,
+            what: What::Terminal,
         });
     }
 
     /// Where the press began, once it has moved too far to be a click. A second one never drags.
     pub fn dragged_to(&mut self, to: Point) -> Option<Point> {
         let held = self.held.as_ref()?;
-        let drags = held.program.is_some() && !is_near(to, held.down.at, held.slack);
+        let drags = !held.is_second() && !is_near(to, held.down.at, held.slack);
         if drags { self.let_go() } else { None }
     }
 
@@ -84,28 +110,40 @@ impl Press {
     /// opened.
     pub fn let_go(&mut self) -> Option<Point> {
         let held = self.held.take()?;
-        held.program.map(|_| held.down.at)
+        (!held.is_second()).then_some(held.down.at)
     }
 
     pub fn released(&mut self, double: u32) -> Released {
-        let Some(held) = self.held.take() else {
+        let Some(Held { down, slack, what }) = self.held.take() else {
             return Released::NotOurs;
         };
-        let now = Last {
-            down: held.down,
-            slack: held.slack,
-            url: held.url.clone(),
+        let url = match &what {
+            What::Link { url, .. } => Some(url.clone()),
+            What::Second { url } => url.clone(),
+            What::Terminal => None,
         };
-        let again = self.last.replace(now).is_some_and(|last| {
-            held.down.when.wrapping_sub(last.down.when) < double && last.url == held.url
-        });
-        match held.program {
-            Some(program) if !again => Released::Opens {
-                url: held.url,
-                program,
-            },
-            _ => Released::SecondOfADouble,
+        let last = self.last.replace(Last { down, slack, url });
+        match what {
+            What::Second { .. } => Released::SecondOfADouble,
+            What::Terminal => Released::HandsOver { at: down.at },
+            What::Link { url, program } => {
+                let again = last.is_some_and(|last| {
+                    down.when.wrapping_sub(last.down.when) < double
+                        && last.url.as_ref() == Some(&url)
+                });
+                if again {
+                    Released::SecondOfADouble
+                } else {
+                    Released::Opens { url, program }
+                }
+            }
         }
+    }
+}
+
+impl Held {
+    fn is_second(&self) -> bool {
+        matches!(self.what, What::Second { .. })
     }
 }
 
@@ -241,5 +279,45 @@ mod tests {
         assert!(press.holds_a_second(Down { at: AT, when: 200 }, DOUBLE));
         assert_eq!(press.let_go(), None);
         assert!(!press.is_held());
+    }
+
+    fn held_in_terminal(at: Point, when: u32) -> Press {
+        let mut press = Press::default();
+        press.hold_in_terminal(Down { at, when }, (4, 4));
+        press
+    }
+
+    #[test]
+    fn a_click_in_a_terminal_is_handed_over_once_where_it_began() {
+        let mut press = held_in_terminal(AT, 1000);
+        assert_eq!(press.dragged_to((103, 98)), None);
+        let released = press.released(DOUBLE);
+        assert!(matches!(released, Released::HandsOver { at: AT }));
+        assert!(!press.is_held());
+
+        let second = Down { at: AT, when: 1200 };
+        assert!(press.holds_a_second(second, DOUBLE));
+        assert!(matches!(press.released(DOUBLE), Released::SecondOfADouble));
+    }
+
+    #[test]
+    fn a_drag_in_a_terminal_is_given_back_where_it_began() {
+        let mut press = held_in_terminal(AT, 0);
+        assert_eq!(press.dragged_to((105, 100)), Some(AT));
+        assert!(matches!(press.released(DOUBLE), Released::NotOurs));
+    }
+
+    #[test]
+    fn two_links_of_a_terminal_clicked_one_right_after_the_other_are_both_handed_over() {
+        let mut press = held_in_terminal(AT, 1000);
+        press.released(DOUBLE);
+        let other = Down {
+            at: (100, 160),
+            when: 1200,
+        };
+        assert!(!press.holds_a_second(other, DOUBLE));
+        press.hold_in_terminal(other, (4, 4));
+        let released = press.released(DOUBLE);
+        assert!(matches!(released, Released::HandsOver { at: (100, 160) }));
     }
 }
