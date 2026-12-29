@@ -151,7 +151,7 @@ impl Seen {
 
 impl Element for Seen {
     fn read(&self) -> Option<Read<Self>> {
-        let names = ["AXRole", "AXURL", "AXParent"].map(CFString::from_static_str);
+        let names = ["AXRole", "AXParent"].map(CFString::from_static_str);
         let names = CFArray::from_retained_objects(&names);
         let mut values: *const CFArray = std::ptr::null();
         let said = unsafe {
@@ -168,12 +168,20 @@ impl Element for Seen {
         let role = values.get(0)?.downcast::<CFString>().ok()?.to_string();
         Some(Read {
             role,
-            address: values.get(1).as_deref().and_then(address),
             holder: values
-                .get(2)
+                .get(1)
                 .and_then(|holder| holder.downcast::<AXUIElement>().ok())
                 .map(Self),
         })
+    }
+
+    fn address(&self) -> Option<String> {
+        let said = self.get("AXURL")?;
+        let said = said
+            .downcast_ref::<CFURL>()
+            .map(|url| url.string().to_string())
+            .or_else(|| said.downcast_ref::<CFString>().map(ToString::to_string));
+        said.filter(|said| !said.is_empty())
     }
 
     fn size(&self) -> Option<Size> {
@@ -183,12 +191,4 @@ impl Element for Seen {
             height: size.height,
         })
     }
-}
-
-fn address(said: &CFType) -> Option<String> {
-    let said = said
-        .downcast_ref::<CFURL>()
-        .map(|url| url.string().to_string())
-        .or_else(|| said.downcast_ref::<CFString>().map(ToString::to_string));
-    said.filter(|said| !said.is_empty())
 }

@@ -3,10 +3,9 @@ const DEEPEST: usize = 80;
 const OVER_THE_PAGE: f64 = 60.0;
 const ROUNDING: f64 = 2.0;
 
-/// What macOS says of one thing on the screen.
+/// What one thing on the screen is, and what holds it: nothing of what it says.
 pub struct Read<E> {
     pub role: String,
-    pub address: Option<String>,
     pub holder: Option<E>,
 }
 
@@ -18,6 +17,8 @@ pub struct Size {
 
 pub trait Element: Sized {
     fn read(&self) -> Option<Read<Self>>;
+    /// Only for a link and for the page that holds it.
+    fn address(&self) -> Option<String>;
     fn size(&self) -> Option<Size>;
 }
 
@@ -39,10 +40,12 @@ pub fn link_around<E: Element>(found: E, too_late: impl Fn() -> bool) -> Option<
         }
         let read = here.read()?;
         match read.role.as_str() {
-            "AXLink" if url.is_none() => url = Some(read.address?),
+            "AXLink" if url.is_none() => url = Some(here.address()?),
             "AXTextArea" | "AXTextField" | "AXComboBox" => return None,
             "AXWebArea" => {
-                if let Some(page) = read.address {
+                // Without a link below, whose page it is does not matter.
+                url.as_ref()?;
+                if let Some(page) = here.address() {
                     return url.map(|url| Link {
                         page,
                         url,
@@ -100,7 +103,7 @@ pub fn is_main<E: Element>(document: &E) -> bool {
             return false;
         };
         match read.role.as_str() {
-            "AXWebArea" if read.address.is_some() => return false,
+            "AXWebArea" if here.address().is_some() => return false,
             "AXWindow" => return here.size().is_some_and(|window| covers(size, window)),
             _ => holder = read.holder,
         }
@@ -114,7 +117,7 @@ fn covers(page: Size, window: Size) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::Cell;
+    use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 
     use super::*;
@@ -184,6 +187,7 @@ mod tests {
         nodes: Rc<[Node]>,
         here: usize,
         last_holds_itself: bool,
+        addresses_asked: Rc<RefCell<Vec<usize>>>,
     }
 
     impl Element for Fake {
@@ -196,12 +200,16 @@ mod tests {
             };
             node.readable.then(|| Read {
                 role: node.role.to_owned(),
-                address: node.address.map(str::to_owned),
                 holder: above.map(|here| Self {
                     here,
                     ..self.clone()
                 }),
             })
+        }
+
+        fn address(&self) -> Option<String> {
+            self.addresses_asked.borrow_mut().push(self.here);
+            self.nodes[self.here].address.map(str::to_owned)
         }
 
         fn size(&self) -> Option<Size> {
@@ -214,6 +222,7 @@ mod tests {
             nodes: nodes.into(),
             here: 0,
             last_holds_itself: false,
+            addresses_asked: Rc::default(),
         }
     }
 
@@ -299,6 +308,28 @@ mod tests {
         for role in ["AXTextArea", "AXTextField", "AXComboBox"] {
             let nodes = [link(), page(), node(role)];
             assert_eq!(found(&nodes), leads(PAGE, URL, 1), "{role}");
+        }
+    }
+
+    #[test]
+    fn an_address_is_asked_of_the_link_and_of_its_page_and_of_nothing_else() {
+        let written = node("AXTextArea").at(OUTER);
+        let cases: [(&str, &[Node], &[usize]); 5] = [
+            (
+                "a link",
+                &[text().at(OUTER), group().at(OUTER), link(), group(), page()],
+                &[2, 4],
+            ),
+            ("a link in another", &[link(), link(), page()], &[0, 2]),
+            ("no link", &[text(), group(), page()], &[]),
+            ("a text being written", &[text(), written, page()], &[]),
+            ("a text inside a link", &[written, link(), page()], &[]),
+        ];
+        for (case, nodes, expected) in cases {
+            let found = innermost_first(nodes);
+            let asked = Rc::clone(&found.addresses_asked);
+            let _ = link_around(found, || false);
+            assert_eq!(*asked.borrow(), expected, "{case}");
         }
     }
 
