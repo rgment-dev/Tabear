@@ -40,7 +40,7 @@ When several rules match one link:
 
 ## When a rule decides
 
-The link opens straight away, and a small notice appears in a corner of the screen: *Opened in Firefox · A rule decided for google.com*, with an **Undo** button for six seconds. The notice never takes the keyboard, so you can keep typing.
+The link opens straight away, and a small notice appears in a corner of the screen: *Opened in Firefox · A rule decided for google.com*, with an **Undo** button for six seconds. When the rule takes every link from an application, it names the application instead of the site. The notice never takes the keyboard, so you can keep typing.
 
 **Undo** deletes the rule that just decided. That link is already open, but from the next one on, the links it covered ask you again. It's the quick way out of a rule you made by mistake.
 

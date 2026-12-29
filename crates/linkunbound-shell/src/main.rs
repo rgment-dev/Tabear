@@ -450,7 +450,7 @@ fn announce(ui: &Rc<Ui>, fired: &Fired) {
 
     let words = ui.words.get();
     let headline = words.notice_opened(&fired.browser);
-    let reason = words.notice_by_rule(&fired.host);
+    let reason = words.notice_by_rule(&fired.decided_for);
     let undo = Some(words.notice_undo);
 
     notice::flash(&ui.notice, &words, (headline, reason), undo);
