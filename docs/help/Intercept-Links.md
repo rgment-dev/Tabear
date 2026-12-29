@@ -35,7 +35,7 @@ If the app can't be added, the form says why:
 
 | Reason | What to do |
 | :-- | :-- |
-| The app is closed | Open it, leave its window in view and save again |
+| The app is closed, minimised or behind another | Open it, leave its window in view and save again |
 | It's running as administrator | Close it and open it the usual way |
 | TaBear doesn't recognise its window | That app can't be intercepted |
 | It's a browser, a password manager or a remote desktop | TaBear never looks there |

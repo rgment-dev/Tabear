@@ -18,13 +18,13 @@ use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
 use windows::Win32::System::Threading::{
-    GetCurrentProcess, GetCurrentThread, GetCurrentThreadId, SetThreadPriority,
-    THREAD_PRIORITY_HIGHEST,
+    GetCurrentProcess, GetCurrentProcessId, GetCurrentThread, GetCurrentThreadId,
+    SetThreadPriority, THREAD_PRIORITY_HIGHEST,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::{
     CUIAutomation8, HWINEVENTHOOK, IUIAutomation2, IUIAutomationCacheRequest, IUIAutomationElement,
-    IUIAutomationTreeWalker, SetWinEventHook, TreeScope_Descendants,
+    IUIAutomationTreeWalker, NotifyWinEvent, SetWinEventHook, TreeScope_Descendants,
     UIA_BoundingRectanglePropertyId, UIA_CONTROLTYPE_ID, UIA_ControlTypePropertyId,
     UIA_CustomControlTypeId, UIA_DocumentControlTypeId, UIA_EditControlTypeId,
     UIA_FrameworkIdPropertyId, UIA_GroupControlTypeId, UIA_HyperlinkControlTypeId,
@@ -43,16 +43,17 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND,
-    EnumWindows, GA_ROOT, GUI_INMENUMODE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO,
-    GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW, GetClientRect, GetGUIThreadInfo,
-    GetMessageW, GetShellWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW,
-    GetWindowTextLengthW, GetWindowThreadProcessId, HC_ACTION, HHOOK, IsHungAppWindow, IsIconic,
-    IsWindowVisible, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, PM_NOREMOVE, PeekMessageW,
-    PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG, SM_CYVIRTUALSCREEN,
-    SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetWindowsHookExW, UnhookWindowsHookEx,
-    WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW, WindowFromPoint,
+    CallNextHookEx, DispatchMessageW, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_DESKTOPSWITCH,
+    EVENT_SYSTEM_FOREGROUND, EnumChildWindows, EnumWindows, GA_ROOT, GUI_INMENUMODE,
+    GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO, GW_OWNER, GWL_EXSTYLE, GetAncestor,
+    GetClassNameW, GetClientRect, GetGUIThreadInfo, GetMessageW, GetShellWindow, GetSystemMetrics,
+    GetWindow, GetWindowLongPtrW, GetWindowTextLengthW, GetWindowThreadProcessId, HC_ACTION, HHOOK,
+    IsHungAppWindow, IsIconic, IsWindowVisible, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, OBJID_WINDOW,
+    PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG,
+    SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetWindowLongPtrW,
+    SetWindowsHookExW, UnhookWindowsHookEx, WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT,
+    WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW,
+    WS_EX_TRANSPARENT, WindowFromPoint,
 };
 use windows::core::{BOOL, BSTR};
 
@@ -300,17 +301,31 @@ fn class_of(window: HWND) -> String {
 }
 
 extern "system" fn gather(window: HWND, into: LPARAM) -> BOOL {
-    if unsafe { IsWindowVisible(window) }.as_bool() {
-        // SAFETY: `open_windows` passes its own vector and waits for the last call.
-        unsafe { &mut *(into.0 as *mut Vec<HWND>) }.push(window);
-    }
+    // SAFETY: whoever asks passes its own vector and waits for the last call.
+    unsafe { &mut *(into.0 as *mut Vec<HWND>) }.push(window);
     true.into()
 }
 
-fn open_windows() -> Vec<HWND> {
+fn is_shown(window: HWND) -> bool {
+    unsafe { IsWindowVisible(window) }.as_bool()
+}
+
+fn every_window() -> Vec<HWND> {
     let mut found: Vec<HWND> = Vec::new();
     let _ = unsafe { EnumWindows(Some(gather), LPARAM(&raw mut found as isize)) };
     found
+}
+
+fn open_windows() -> Vec<HWND> {
+    let mut found = every_window();
+    found.retain(|window| is_shown(*window));
+    found
+}
+
+fn process_of(window: HWND) -> u32 {
+    let mut process = 0u32;
+    unsafe { GetWindowThreadProcessId(window, Some(&raw mut process)) };
+    process
 }
 
 /// A window a person would call an app's.
@@ -353,9 +368,8 @@ pub(super) fn app_windows() -> Vec<AppWindow> {
 }
 
 fn is_an_app(window: HWND) -> bool {
-    let style = unsafe { GetWindowLongPtrW(window, GWL_EXSTYLE) } as u32;
     let is_owned = unsafe { GetWindow(window, GW_OWNER) }.is_ok_and(|by| !by.is_invalid());
-    style & WS_EX_TOOLWINDOW.0 == 0
+    style_of(window) & WS_EX_TOOLWINDOW.0 == 0
         && !is_owned
         && unsafe { GetWindowTextLengthW(window) } > 0
         && !["ApplicationFrameWindow", "Windows.UI.Core.CoreWindow"]
@@ -375,6 +389,72 @@ pub(super) fn origin_in(window: &AppWindow, within: Duration) -> Option<String> 
             std::thread::sleep(FIRST_WAKE_AGAIN);
         }
     })?
+}
+
+/// Chromium puts a page to sleep, with no tree to read, once other windows cover it whole. One
+/// that lets the mouse through does not count, so while this is held those of TaBear are marked
+/// so: nothing moves, they look the same, and without layers they still take every click.
+pub(super) struct OutOfTheWay(Vec<HWND>);
+
+impl OutOfTheWay {
+    pub(super) fn ours() -> Self {
+        let us = unsafe { GetCurrentProcessId() };
+        Self::of(
+            open_windows()
+                .into_iter()
+                .filter(|window| process_of(*window) == us),
+        )
+    }
+
+    fn of(windows: impl Iterator<Item = HWND>) -> Self {
+        let marked = windows
+            .filter(|window| style_of(*window) & WS_EX_TRANSPARENT.0 == 0)
+            .collect();
+        let held = Self(marked);
+        held.mark(|style| style | WS_EX_TRANSPARENT.0);
+        held
+    }
+
+    /// Chromium looks again only when it hears of a window, and stops listening to one that no
+    /// longer covers anything: told after every mark, not after each.
+    fn mark(&self, with: impl Fn(u32) -> u32) {
+        for window in &self.0 {
+            let style = with(style_of(*window));
+            unsafe { SetWindowLongPtrW(*window, GWL_EXSTYLE, style as isize) };
+        }
+        for window in &self.0 {
+            unsafe { NotifyWinEvent(EVENT_OBJECT_LOCATIONCHANGE, *window, OBJID_WINDOW.0, 0) };
+        }
+    }
+}
+
+impl Drop for OutOfTheWay {
+    fn drop(&mut self) {
+        self.mark(|style| style & !WS_EX_TRANSPARENT.0);
+    }
+}
+
+fn style_of(window: HWND) -> u32 {
+    unsafe { GetWindowLongPtrW(window, GWL_EXSTYLE) as u32 }
+}
+
+/// Whether its page is asleep: Chromium takes it out of the window nobody can see and leaves it in
+/// one it never shows.
+pub(super) fn is_out_of_sight(window: &AppWindow) -> bool {
+    !has_a_page(HWND(window.window as *mut _))
+        && every_window()
+            .into_iter()
+            .filter(|one| process_of(*one) == window.process && !is_shown(*one))
+            .any(has_a_page)
+}
+
+fn has_a_page(window: HWND) -> bool {
+    let mut within: Vec<HWND> = Vec::new();
+    let into = LPARAM(&raw mut within as isize);
+    let _ = unsafe { EnumChildWindows(Some(window), Some(gather), into) };
+    within
+        .into_iter()
+        .any(|one| class_of(one) == "Chrome_RenderWidgetHostHWND")
 }
 
 impl Hook {
@@ -924,6 +1004,12 @@ fn address_of_link(link: &IUIAutomationElement) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, DefWindowProcW, DestroyWindow, RegisterClassW, WNDCLASSW, WS_CHILD,
+        WS_POPUP,
+    };
+    use windows::core::{PCWSTR, w};
+
     use super::*;
 
     #[test]
@@ -979,6 +1065,84 @@ mod tests {
         ] {
             assert!(!fills(panel, area, 96));
         }
+    }
+
+    /// Never shown, so nobody sees it go by.
+    fn a_window(class: PCWSTR, inside: Option<HWND>) -> HWND {
+        let style = if inside.is_some() { WS_CHILD } else { WS_POPUP };
+        unsafe {
+            CreateWindowExW(
+                WS_EX_TOOLWINDOW,
+                class,
+                w!("tabear-test"),
+                style,
+                0,
+                0,
+                10,
+                10,
+                inside,
+                None,
+                None,
+                None,
+            )
+        }
+        .expect("a window")
+    }
+
+    #[test]
+    fn a_window_is_out_of_the_way_only_while_that_is_held_and_one_that_already_was_is_left_so() {
+        let (plain, already) = (a_window(w!("STATIC"), None), a_window(w!("STATIC"), None));
+        let lets_through = |window| style_of(window) & WS_EX_TRANSPARENT.0 != 0;
+        let before = style_of(plain);
+        let with = style_of(already) | WS_EX_TRANSPARENT.0;
+        unsafe { SetWindowLongPtrW(already, GWL_EXSTYLE, with as isize) };
+
+        let held = OutOfTheWay::of([plain, already].into_iter());
+        assert!(lets_through(plain) && lets_through(already));
+        drop(held);
+
+        assert_eq!(style_of(plain), before);
+        assert!(lets_through(already));
+        for window in [plain, already] {
+            unsafe { DestroyWindow(window) }.expect("closed");
+        }
+    }
+
+    #[test]
+    fn a_window_is_out_of_sight_when_its_page_waits_in_one_never_shown() {
+        let page = w!("Chrome_RenderWidgetHostHWND");
+        let class = WNDCLASSW {
+            lpfnWndProc: Some(does_nothing),
+            lpszClassName: page,
+            ..Default::default()
+        };
+        assert_ne!(unsafe { RegisterClassW(&raw const class) }, 0);
+        let (top, never_shown) = (a_window(w!("STATIC"), None), a_window(w!("STATIC"), None));
+        let app = AppWindow {
+            window: top.0 as isize,
+            process: process_of(top),
+            program: String::new(),
+            is_minimised: false,
+            size: 0,
+            is_above: false,
+        };
+        assert!(!is_out_of_sight(&app), "it has no page at all");
+        a_window(page, Some(never_shown));
+        assert!(is_out_of_sight(&app));
+        a_window(page, Some(top));
+        assert!(!is_out_of_sight(&app), "its page is where it belongs");
+        for window in [top, never_shown] {
+            unsafe { DestroyWindow(window) }.expect("closed");
+        }
+    }
+
+    extern "system" fn does_nothing(
+        window: HWND,
+        what: u32,
+        first: WPARAM,
+        second: LPARAM,
+    ) -> LRESULT {
+        unsafe { DefWindowProcW(window, what, first, second) }
     }
 
     #[test]
