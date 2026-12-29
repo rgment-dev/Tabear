@@ -49,7 +49,7 @@ No viene incluido, a propósito: no hay nube. Las reglas son un archivo de texto
 Sí, en beta: con GNOME o KDE Plasma, en Wayland o X11, desde un paquete `.deb` o `.rpm`. Por ahora solo se ha probado en máquinas virtuales (Ubuntu 24.04 y 26.04, Debian 13 y Fedora con KDE Plasma), así que en hardware real algo todavía puede sorprenderte; si pasa, [cuéntanos](https://github.com/rgment-dev/Tabear/issues/new?template=bug_report.yml). En Wayland tu escritorio decide dónde se abre el selector, porque Wayland no les deja a las apps ubicar sus ventanas. Consulta [[Instalación|Instalación#linux-beta]].
 
 **¿En qué idiomas está?**
-Inglés y español, elegido automáticamente según tu sistema o en **Ajustes › Aplicación**. ¿Quieres agregar el tuyo? Consulta [[Cómo ayudar|Cómo-ayudar]].
+Inglés, español y chino simplificado, elegido automáticamente según tu sistema o en **Ajustes › Aplicación**. ¿Quieres agregar el tuyo? Consulta [[Cómo ayudar|Cómo-ayudar]].
 
 **¿Dónde se guardan mis datos?**
 En `%USERPROFILE%\.tabear\` en Windows, en `~/Library/Application Support/LinkUnbound/` en Mac y en `~/.local/share/LinkUnbound/` en Linux. Consulta [[Privacidad]].
