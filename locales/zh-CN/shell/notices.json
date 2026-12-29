@@ -1,0 +1,15 @@
+{
+  "notice_opened": "已在 {{browser}} 中打开",
+  "notice_by_rule": "已按 {{target}} 的规则决定",
+  "notice_undo": "撤销",
+  "notice_rule_failed": "规则无法打开 {{browser}}",
+  "notice_rules_unreadable": "无法读取你的规则",
+  "notice_pick_instead": "这次改为手动选择浏览器",
+  "fail_not_remembered": "无法保存规则",
+  "fail_unknown_browser": "该浏览器已不再配置",
+  "fail_profile_gone": "配置文件 {{profile}} 已不存在",
+  "fail_private_impossible": "此浏览器无法打开隐私窗口",
+  "fail_spawn": "浏览器无法启动",
+  "notice_settings_open": "TaBear 设置已经打开",
+  "notice_settings_bring": "点击此处将其置于前台"
+}

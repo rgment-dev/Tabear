@@ -31,9 +31,9 @@ test("the repository's languages are clean, so the bundle can be built from them
   assert.equal(checkDir(locales).errors, 0);
 });
 
-test("English and Spanish each get every installer string, in their own language table", () => {
+test("English, Spanish and Chinese each get every installer string, in their own language table", () => {
   const { nsis } = render(locales);
-  assert.deepEqual([...nsis.keys()], ["English", "Spanish"]);
+  assert.deepEqual([...nsis.keys()], ["English", "Spanish", "SimpChinese"]);
   const keys = Object.keys(english("installer.json"));
   for (const [name, nsh] of nsis) {
     const strings = nsh.split("\n").filter((l) => l.startsWith("LangString "));
@@ -43,6 +43,7 @@ test("English and Spanish each get every installer string, in their own language
   }
   assert.equal(line(nsis.get("English"), "createDesktop"), 'LangString createDesktop ${LANG_ENGLISH} "Create desktop shortcut"');
   assert.match(line(nsis.get("Spanish"), "createDesktop"), /"Crear un acceso directo en el escritorio"$/);
+  assert.match(line(nsis.get("SimpChinese"), "createDesktop"), /"创建桌面快捷方式"$/);
 });
 
 test("Tauri's strings keep Tauri's names, and the hooks' strings keep their keys", () => {
@@ -173,13 +174,18 @@ test("a string Tauri's template needs and English lacks stops the build", () => 
 
 test("macOS gets an InfoPlist.strings per language, with the document type keyed by its English name", () => {
   const { macos } = render(locales);
-  assert.deepEqual([...macos.keys()], ["en", "es"]);
+  assert.deepEqual([...macos.keys()], ["en", "es", "zh-CN"]);
   const es = macos.get("es");
   assert.match(es, /^"NSDesktopFolderUsageDescription" = "TaBear abre .*Escritorio\.";$/m);
   assert.match(es, /^"NSDocumentsFolderUsageDescription" = ".*";$/m);
   assert.match(es, /^"NSDownloadsFolderUsageDescription" = ".*";$/m);
   assert.match(es, /^"Web document" = "Documento web";$/m);
   assert.match(macos.get("en"), /^"Web document" = "Web document";$/m);
+  const zh = macos.get("zh-CN");
+  assert.match(zh, /^"NSDesktopFolderUsageDescription" = ".*";$/m);
+  assert.match(zh, /^"NSDocumentsFolderUsageDescription" = ".*";$/m);
+  assert.match(zh, /^"NSDownloadsFolderUsageDescription" = ".*";$/m);
+  assert.match(zh, /^"Web document" = "网页文档";$/m);
   assert.equal(plistString('say "hi"\\\nbye'), 'say \\"hi\\"\\\\\\nbye');
 });
 

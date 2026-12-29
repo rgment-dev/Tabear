@@ -136,9 +136,17 @@ describe("application settings", () => {
       "English",
       "Español",
       "Português (Brasil)",
+      "简体中文",
     ]);
-    expect(options.map((o) => o.getAttribute("value"))).toEqual(["system", "en", "es", "pt-BR"]);
+    expect(options.map((o) => o.getAttribute("value"))).toEqual([
+      "system",
+      "en",
+      "es",
+      "pt-BR",
+      "zh-CN",
+    ]);
     expect(options[3]).toHaveAttribute("lang", "pt-BR");
+    expect(options[4]).toHaveAttribute("lang", "zh-CN");
   });
 
   it.each([

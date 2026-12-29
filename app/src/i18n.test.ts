@@ -159,6 +159,7 @@ describe("a language added as a file", () => {
       { code: "es", name: "Español" },
       { code: "es-CL", name: "Español (Chile)" },
       { code: "pt-BR", name: "Português (Brasil)" },
+      { code: "zh-CN", name: "简体中文" },
     ]);
   });
 });
