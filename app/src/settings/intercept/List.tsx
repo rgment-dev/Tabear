@@ -23,7 +23,7 @@ export const markOf = (all: Entry[]): Mark => {
   return on === all.length || "mixed";
 };
 
-/// Ticks or unticks the ones it counts, but one that asks for more is accepted only in its own row.
+/// Ticks or unticks the ones it counts. One that asks for more is left out: only its own row accepts it.
 export function Tally({
   all,
   label,
@@ -37,17 +37,17 @@ export function Tally({
   onMark: (all: Entry[], on: boolean) => void;
 }>) {
   const t = useWords();
-  const mark = markOf(all);
   const settled = all.filter((one) => !one.asks);
-  const on = all.filter((one) => one.on).length;
-  const total = all.length;
+  const mark = markOf(settled);
+  const on = settled.filter((one) => one.on).length;
+  const total = settled.length || all.length;
   const said = whole ? t("interceptMarkedAll", { on, total }) : t("interceptMarked", { on, total });
   return (
     <CheckButton
       mark={mark}
       aria-label={`${label}: ${said}`}
-      aria-disabled={all.length > 0 && settled.length === 0}
-      onClick={() => onMark(settled, markOf(settled) !== true)}
+      aria-disabled={settled.length === 0}
+      onClick={() => onMark(settled, mark !== true)}
     >
       <Text as="span" kind="text" className="tabular-nums">
         {said}

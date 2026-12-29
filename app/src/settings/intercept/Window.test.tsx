@@ -187,7 +187,7 @@ describe("the window to intercept links", () => {
     const group = () => box(/^Marcar las de este equipo/);
     await userEvent.click(group());
     await waitFor(() => expect(box("Alfa")).toHaveAttribute("aria-checked", "true"));
-    expect(group()).toHaveAttribute("aria-checked", "mixed");
+    expect(group()).toHaveAttribute("aria-checked", "true");
     await userEvent.click(group());
     await waitFor(() => expect(box("Alfa")).toHaveAttribute("aria-checked", "false"));
     expect(calls("intercept_set_app")).toEqual([

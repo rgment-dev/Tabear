@@ -308,6 +308,21 @@ mod tests {
     }
 
     #[test]
+    fn an_app_picked_from_what_can_be_added_is_saved_under_the_name_it_was_offered_by() {
+        for stem in ["one", "One.Two"] {
+            let offered = addable(vec![open("One", stem)], Vec::new(), &[], &drawn);
+            let mine = Draft {
+                app: offered[0].program.clone(),
+                ui_origins: vec!["app://main".to_owned()],
+                ..draft("One", stem)
+            };
+            let mut chosen = Chosen::default();
+            chosen.add(&mine, &[]).unwrap();
+            assert_eq!(chosen.customs[0].program.key(), offered[0].program);
+        }
+    }
+
+    #[test]
     fn an_app_that_would_be_refused_is_never_looked_at() {
         let browsers = [Browser {
             exe: app("mybrowser"),

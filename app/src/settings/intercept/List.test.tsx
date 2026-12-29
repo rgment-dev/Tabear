@@ -52,6 +52,21 @@ describe("the box that ticks several apps", () => {
     await userEvent.click(box(/^Mark: . de 2 marcadas$/));
     expect(onMark).toHaveBeenCalledWith(all, wanted);
   });
+
+  it("counts, shows and changes the same ones: those that wait for no other yes", async () => {
+    const on = entry("on", { on: true });
+    const onMark = vi.fn();
+    render(<Tally all={[on, entry("asks", { asks: true })]} label="Mark" onMark={onMark} />);
+    const whole = box("Mark: 1 de 1");
+    expect(whole).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(whole);
+    expect(onMark).toHaveBeenCalledWith([on], false);
+  });
+
+  it("is off while all of them wait for another yes", () => {
+    render(<Tally all={[entry("asks", { asks: true })]} label="Mark" onMark={vi.fn()} />);
+    expect(box("Mark: 0 de 1")).toHaveAttribute("aria-disabled", "true");
+  });
 });
 
 describe("the apps in columns", () => {
