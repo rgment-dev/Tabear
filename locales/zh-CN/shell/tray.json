@@ -1,5 +1,6 @@
 {
   "tray_settings": "设置",
+  "tray_pause_clicks": "暂停拦截链接",
   "tray_quit": "退出",
   "shortcut_description": "打开 TaBear 设置"
 }

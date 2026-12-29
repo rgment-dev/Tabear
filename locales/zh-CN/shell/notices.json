@@ -5,6 +5,8 @@
   "notice_rule_failed": "规则无法打开 {{browser}}",
   "notice_rules_unreadable": "无法读取你的规则",
   "notice_pick_instead": "这次改为手动选择浏览器",
+  "notice_clicks_let_go": "{{app}} 已恢复自行打开链接",
+  "notice_clicks_let_go_why": "它响应点击的时间过长",
   "fail_not_remembered": "无法保存规则",
   "fail_unknown_browser": "该浏览器已不再配置",
   "fail_profile_gone": "配置文件 {{profile}} 已不存在",
