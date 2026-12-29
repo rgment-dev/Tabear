@@ -1,6 +1,7 @@
 #![cfg(windows)]
 
 mod app_key;
+pub mod clicks;
 mod detect;
 pub mod fonts;
 mod home;
@@ -27,7 +28,7 @@ pub use native::{
     started_over_on_the_desktop, strip_title_icon, take_off_acrylic, take_the_keyboard, tuck_under,
     wear_acrylic, wear_solid, work_area_at, write_line_to_pipe,
 };
-pub use origin::source_app;
+pub use origin::{app_at, source_app};
 pub use owners::{Association, Owner, association_report};
 pub use packaged::package_of;
 pub use registration::{

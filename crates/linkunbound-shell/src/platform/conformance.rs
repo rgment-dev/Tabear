@@ -1,11 +1,12 @@
 //! What every system folder and the double answer alike, so neither drifts from the contract.
 
 use super::{
-    Appearance, Arrival, Browsers, Channel, Clipboard, Dressing, Focus, Fonts, Icons, Keyboard,
-    LinkSource, NO_WINDOW, OpenWith, Placing, Shortcut, Tray,
+    Appearance, Arrival, Browsers, Channel, Clicks, Clipboard, Dressing, Focus, Fonts, Icons,
+    Keyboard, LinkSource, NO_WINDOW, OpenWith, Placing, Shortcut, Tray,
 };
 use interprocess::local_socket::ListenerOptions;
 use linkunbound_core::Origin;
+use linkunbound_core::intercept::Watched;
 use std::path::Path;
 
 pub fn browsers(system: &impl Browsers) {
@@ -82,6 +83,12 @@ pub fn shortcut(system: &impl Shortcut) {
         assert_eq!(system.claim(None, asked), super::Claim::Off);
         assert!(!system.pressed());
     }
+}
+
+/// With everything off, as it comes, nothing is installed anywhere.
+pub fn clicks(system: &impl Clicks) {
+    assert!(system.catch(&Watched::default(), |_| {}).is_none());
+    assert!(system.app_at("").is_none());
 }
 
 pub fn clipboard_refuses(system: &impl Clipboard) {

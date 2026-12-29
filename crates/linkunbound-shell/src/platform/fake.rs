@@ -1,18 +1,21 @@
 //! The double: answers what the test tells it and remembers what it was asked.
 
 use super::{
-    Appearance, Arrival, Browsers, Channel, Claim, Clipboard, Dressing, Event, Focus, Fonts, Icons,
-    Keyboard, LinkSource, NoTray, OpenWith, Placing, Shape, Shortcut, Tray, WindowEvents,
+    Appearance, Arrival, Browsers, Caught, Channel, Claim, Clicks, Clipboard, Dressing, Event,
+    Focus, Fonts, Icons, Keyboard, LinkSource, NoTray, OpenWith, Placing, Shape, Shortcut, Tray,
+    WindowEvents,
 };
 use crate::opener::Offered;
 use interprocess::local_socket::{ListenerOptions, Name, Stream};
 use linkunbound_core::fonts::Family;
+use linkunbound_core::intercept::Watched;
 use linkunbound_core::{Browser, Origin};
 use slint::winit_030::winit::event::WindowEvent;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::time::Instant;
 
 pub use linkunbound_platform::fake::{MacLike, OtherLike, WindowsLike};
@@ -146,6 +149,9 @@ pub struct System<P = OtherLike> {
     settling: RefCell<VecDeque<Claim>>,
     presses: Cell<usize>,
     put_down: Cell<usize>,
+    catches: bool,
+    catching: RefCell<Vec<Vec<String>>>,
+    hold: Rc<()>,
     system_font: Option<String>,
     families: Vec<Family>,
     offered: Vec<(String, Offered)>,
@@ -204,6 +210,9 @@ impl<P> Default for System<P> {
             settling: RefCell::new(VecDeque::new()),
             presses: Cell::new(0),
             put_down: Cell::new(0),
+            catches: false,
+            catching: RefCell::new(Vec::new()),
+            hold: Rc::new(()),
             system_font: None,
             families: Vec::new(),
             offered: Vec::new(),
@@ -468,6 +477,24 @@ impl<P> System<P> {
         self.put_down.get()
     }
 
+    /// One where a click can be held back, as only Windows allows today.
+    #[must_use]
+    pub fn catching_clicks(mut self) -> Self {
+        self.catches = true;
+        self
+    }
+
+    /// The apps of each hold asked for, in order.
+    #[must_use]
+    pub fn catching(&self) -> Vec<Vec<String>> {
+        self.catching.borrow().clone()
+    }
+
+    #[must_use]
+    pub fn holds_on_the_clicks(&self) -> usize {
+        Rc::strong_count(&self.hold) - 1
+    }
+
     #[must_use]
     pub fn copied(&self) -> Vec<String> {
         self.copied.borrow().clone()
@@ -706,6 +733,21 @@ impl<P: Profile> Clipboard for System<P> {
 impl<P> WindowEvents for System<P> {
     fn heard(&self, _window: &slint::Window, _event: &WindowEvent) {
         self.events_heard.set(self.events_heard.get() + 1);
+    }
+}
+
+impl<P> Clicks for System<P> {
+    type Catching = Rc<()>;
+
+    fn catch(&self, apps: &Watched, _heard: impl Fn(Caught) + Send + 'static) -> Option<Rc<()>> {
+        let keys = apps.apps().iter().map(|app| app.origin().key).collect();
+        self.catching.borrow_mut().push(keys);
+        (self.catches && !apps.is_empty()).then(|| Rc::clone(&self.hold))
+    }
+
+    fn app_at(&self, program: &str) -> Option<Origin> {
+        let known = self.programs.iter().find(|(_, at)| at == program);
+        known.map(|(key, _)| Origin::named(key))
     }
 }
 

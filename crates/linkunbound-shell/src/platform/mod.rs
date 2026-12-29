@@ -3,9 +3,9 @@
 mod contracts;
 
 pub use contracts::{
-    Appearance, Arrival, Asked, Browsers, COLOUR, Channel, Claim, Clipboard, Dressing, Event,
-    Focus, Fonts, Icons, Keyboard, LinkSource, MENU_BAR_TEMPLATE, NO_WINDOW, NoTray, OpenWith,
-    Placing, Shape, Shortcut, Tray, TrayHost, WindowEvents,
+    Appearance, Arrival, Asked, Browsers, COLOUR, Caught, Channel, Claim, Clicks, Clipboard,
+    Dressing, Event, Focus, Fonts, Icons, Keyboard, LinkSource, MENU_BAR_TEMPLATE, NO_WINDOW,
+    NoTray, OpenWith, Placing, Shape, Shortcut, Tray, TrayHost, WindowEvents,
 };
 pub use linkunbound_platform::Current;
 
@@ -59,6 +59,13 @@ mod conformance_tests {
         conformance::shortcut(
             &fake::System::<fake::OtherLike>::new().answering_claims([super::Claim::Refused]),
         );
+    }
+
+    #[test]
+    fn the_system_and_the_double_keep_the_clicks_contract() {
+        conformance::clicks(&Current);
+        conformance::clicks(&fake::System::<fake::WindowsLike>::new().catching_clicks());
+        conformance::clicks(&fake::System::<fake::OtherLike>::new());
     }
 
     #[test]

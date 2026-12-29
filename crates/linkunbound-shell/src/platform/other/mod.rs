@@ -3,6 +3,7 @@
 mod appearance;
 mod arrival;
 mod browsers;
+mod clicks;
 mod clipboard;
 mod dressing;
 mod focus;

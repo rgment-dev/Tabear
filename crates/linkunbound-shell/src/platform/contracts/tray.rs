@@ -12,6 +12,7 @@ pub const MENU_BAR_TEMPLATE: &[u8] =
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asked {
     Settings,
+    PauseClicks,
     Quit,
 }
 
@@ -34,6 +35,9 @@ pub trait TrayHost {
     fn relabel(&self, words: &Strings);
 
     fn drain(&self, asks: &Sender<Asked>);
+
+    /// Whether the clicks are paused, or nothing while none is being caught and the entry goes.
+    fn offer_the_pause(&self, _paused: Option<bool>) {}
 }
 
 pub enum NoTray {}

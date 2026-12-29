@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use linkunbound_core::{Language, Origin, Strings, normalise};
 use linkunbound_platform::Launching as _;
+use linkunbound_shell::clicks::Taking;
 use linkunbound_shell::handed::Handed;
 use linkunbound_shell::platform::{
     Appearance, Arrival as _, Current, Event, Focus, Keyboard, LinkSource,
@@ -17,6 +18,7 @@ use linkunbound_shell::waking::{Reaction, reaction_to, wants_no_window};
 use linkunbound_shell::{Listed, Notice, Picker, Reaches, dress, opener, paint};
 use slint::{ComponentHandle, Model};
 
+mod arriving;
 mod away;
 mod by_rule;
 mod detected;
@@ -34,6 +36,8 @@ mod offer;
 mod preview;
 mod redrawn;
 mod seat;
+mod taken;
+use arriving::{arrived, pick, route};
 use by_rule::{ByRule, Fired, answered_by_rule, fire};
 use detected::catalogue;
 use folders::store;
@@ -91,6 +95,8 @@ struct Shown {
     /// would lose a click they already made. Each keeps the app it came from: read when
     /// it is finally shown, the front is whatever the previous answer just opened.
     waiting: std::collections::VecDeque<Arrival>,
+    /// The link on its way was clicked somewhere else than on the picker, which was left behind.
+    walked_away: bool,
     icon_side: Option<u32>,
 }
 
@@ -109,7 +115,7 @@ struct Arrival {
 ///
 /// Kept apart from the window so the decision can be checked without one.
 fn claims_the_window(shown: &mut Shown, arrival: Arrival, attended: bool) -> Option<Arrival> {
-    if attended {
+    if attended && !std::mem::take(&mut shown.walked_away) {
         // A program that retries the same link every second fills the queue with one click; a
         // link already waiting, or the one on screen, is that click.
         let already = shown.url.as_deref() == Some(arrival.url.as_str())
@@ -256,6 +262,8 @@ struct Ui {
     /// The window the picker was shown over when it could not take the front.
     shown_over: Cell<Option<isize>>,
     shortcut: Option<Holding>,
+    clicks: RefCell<Taking<Current>>,
+    clicks_seen: Cell<taken::Touched>,
     put_up: Cell<Option<std::time::Instant>>,
     /// When the picker last came up: input in the moment after is aimed at whatever was under the
     /// pointer before it, not at the row that just appeared there.
@@ -455,51 +463,6 @@ fn announce(ui: &Rc<Ui>, fired: &Fired) {
     }
 }
 
-/// One link, start to finish, on the UI thread. Called the instant the socket
-/// reads it: waiting for a poll turned four milliseconds of work into sixty.
-fn arrived(raw: String) {
-    let Some(ui) = ui() else {
-        held::hold_for_the_loop(raw);
-        return;
-    };
-    ui.catch_up();
-    lent::go();
-    let handed = Handed::read(&raw);
-    if let Some(token) = handed.token.clone() {
-        Current.keep_for_the_next_window(token);
-    }
-    if preview::shown_for(&ui, &handed.url) {
-        return;
-    }
-    // The socket takes a line from any process of this user; the command line is
-    // normalised and this has to be too, or the scheme guard is walked around.
-    let Some(url) = normalise(&handed.url) else {
-        return;
-    };
-
-    let source = linkunbound_shell::apps_seen::noted(&Current, &store(), handed.source(&Current));
-    if let Some(by_rule) = answered_by_rule(&url, source.as_ref()) {
-        if lent::waits_for_the_notice(&ui) {
-            lent::after_the_notice(&ui, by_rule);
-            return;
-        }
-        if fire(&by_rule) {
-            announce(&ui, &by_rule.fired);
-            return;
-        }
-    }
-    pick(&ui, url, source);
-}
-
-fn pick(ui: &Rc<Ui>, url: String, source: Option<Origin>) {
-    // A link that only queued leaves the picker's settle alone: restarting it would have the
-    // picker take the front back from wherever the person had just gone.
-    let arrival = Arrival { url, source };
-    if life::picker(|| present(&ui.picker, &ui.words.get(), &ui.shown, arrival)) {
-        ui.watch_focus();
-    }
-}
-
 fn sent_by_launch_services(event: Event, quiet: bool) {
     if let Some(ui) = ui() {
         ui.launch_decided.set(true);
@@ -525,6 +488,11 @@ fn wants_light(theme: linkunbound_core::Theme) -> bool {
 fn asked_for(what: Asked) {
     match what {
         Asked::Settings => open_settings(),
+        Asked::PauseClicks => {
+            if let Some(ui) = ui() {
+                taken::pause_or_go_on(&ui);
+            }
+        }
         Asked::Quit => {
             let_go(&Current, &store());
             slint::quit_event_loop().unwrap_or(());
@@ -746,6 +714,8 @@ fn main() -> Result<(), slint::PlatformError> {
         put_up: Cell::new(None),
         appeared: Cell::new(None),
         shortcut: stays.then(|| Holding::here(&store())),
+        clicks: RefCell::default(),
+        clicks_seen: Cell::default(),
         launch_decided: Cell::new(false),
     });
     // Applied here rather than only on a later change: the tray was built
@@ -754,6 +724,7 @@ fn main() -> Result<(), slint::PlatformError> {
     notice::after_the_bear(&state);
     if stays {
         state.keep_looking();
+        taken::follow(&state);
     }
     UI.with_borrow_mut(|slot| *slot = Some(Rc::clone(&state)));
 
@@ -796,6 +767,9 @@ fn main() -> Result<(), slint::PlatformError> {
             } else if ticks.is_multiple_of(TICKS_BETWEEN_LOOKS) && store().shortcut_asked() {
                 state.hold(store().prefs().shortcut.as_deref());
             }
+            if stays && ticks.is_multiple_of(TICKS_BETWEEN_LOOKS) {
+                taken::follow(&state);
+            }
             let heard = |holding: &Holding| holding.heard(&store());
             if state.shortcut.as_ref().is_some_and(heard) && asks.send(Asked::Settings).is_err() {
                 return;
@@ -810,6 +784,9 @@ fn main() -> Result<(), slint::PlatformError> {
     );
 
     let ran = slint::run_event_loop_until_quit();
+    if let Some(ui) = ui() {
+        ui.clicks.borrow_mut().let_go();
+    }
     if stays {
         let_go(&Current, &store());
         linkunbound_shell::shortcut::put_down(&Current);
@@ -859,6 +836,8 @@ mod tests {
             put_up: Cell::new(None),
             appeared: Cell::new(None),
             shortcut: None,
+            clicks: RefCell::default(),
+            clicks_seen: Cell::default(),
             launch_decided: Cell::new(false),
         });
         UI.with_borrow_mut(|slot| *slot = Some(Rc::clone(&ui)));
