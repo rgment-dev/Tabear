@@ -19,7 +19,7 @@ also under About → Licence texts.
 | `react-dom` | 19.3.1 | MIT |
 | `scheduler` | 0.28.0 | MIT |
 
-## In the core (375 crates)
+## In the core (376 crates)
 
 | Crate | Version | Licence |
 | --- | --- | --- |
@@ -242,6 +242,7 @@ also under About → Licence texts.
 | `read-fonts` | 0.41.0 | MIT OR Apache-2.0 |
 | `recvmsg` | 1.0.0 | 0BSD |
 | `regex-automata` | 0.4.19 | MIT OR Apache-2.0 |
+| `regex-lite` | 0.1.9 | MIT OR Apache-2.0 |
 | `regex-syntax` | 0.8.12 | MIT OR Apache-2.0 |
 | `regex` | 1.13.2 | MIT OR Apache-2.0 |
 | `reqwest` | 0.13.5 | MIT OR Apache-2.0 |

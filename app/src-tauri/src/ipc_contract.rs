@@ -16,6 +16,7 @@ use crate::appearance::{Appearance, Desktop};
 use crate::apps::KindView;
 use crate::editing::{BrowserView, ColorFrom, ProfileView, ProfilesFrom};
 use crate::fonts::Fonts;
+use crate::intercept::Interception;
 use crate::removing::Removal;
 use crate::rules::{AppChoice, Probe, RuleView, SeenAppView};
 use crate::system::{Association, Health, Legacy, Owner, SystemState};
@@ -219,6 +220,7 @@ fn answers() -> BTreeMap<&'static str, Value> {
     let browsers = || to(vec![browser()]);
     let kinds = || to(vec![KindView::sample()]);
     let state = || to(state(Health::Fine));
+    let interception = || to(Interception::sample());
     let look = || to(Appearance::of(&Preferences::default()));
     let ready = Ready {
         version: "9.9.9".to_owned(),
@@ -264,6 +266,13 @@ fn answers() -> BTreeMap<&'static str, Value> {
             }),
         ),
         ("maintenance_reset", nothing.clone()),
+        ("intercept_get", interception()),
+        ("intercept_set_on", interception()),
+        ("intercept_set_app", interception()),
+        ("intercept_add", interception()),
+        ("intercept_edit", interception()),
+        ("intercept_remove", interception()),
+        ("intercept_try", json!(true)),
         ("report_text", json!("TaBear report, format 1")),
         ("report_copy", nothing.clone()),
         (

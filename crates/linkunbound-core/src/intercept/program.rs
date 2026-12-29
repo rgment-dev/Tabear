@@ -76,6 +76,26 @@ impl Os {
 }
 
 impl Program {
+    /// The app someone picked, by a program's path or name, a bundle id or a desktop entry.
+    #[must_use]
+    pub fn named(said: &str, os: Os) -> Option<Self> {
+        let said = said.trim();
+        let program = match os {
+            Os::Windows => Self::Windows(WindowsApp {
+                exe: format!("{}.exe", key_of(said)),
+                package_family: None,
+                window_class: None,
+            }),
+            Os::Macos => Self::Macos(MacApp {
+                bundle_id: said.to_owned(),
+            }),
+            Os::Linux => Self::Linux(LinuxApp {
+                desktop_entry: said.to_owned(),
+            }),
+        };
+        program.flaw().is_none().then_some(program)
+    }
+
     #[must_use]
     pub fn os(&self) -> Os {
         match self {

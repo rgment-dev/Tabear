@@ -4,7 +4,7 @@
 
 Every crate in [THIRD-PARTY-BUNDLED.md](https://github.com/rgment-dev/Tabear/blob/main/THIRD-PARTY-BUNDLED.md)
 comes with the licence text it ships, or, when it ships none, the text of the licence it declares.
-Each text appears once, under the crates that carry it: 238 texts for 375 crates.
+Each text appears once, under the crates that carry it: 238 texts for 376 crates.
 
 ## Text 1
 
@@ -88,7 +88,7 @@ limitations under the License.
 
 ## Text 2
 
-`addr2line` 0.27.1, `arrayvec` 0.7.9, `atomic-waker` 1.1.2, `backtrace` 0.3.77, `base64` 0.22.1, `base64` 0.23.1, `bitflags` 1.3.2, `bitflags` 2.13.2, `cfg-if` 1.0.5, `core_detect` 1.0.0, `core-foundation-sys` 0.8.7, `core-foundation` 0.10.1, `core-foundation` 0.9.4, `core-graphics-types` 0.1.3, `core-graphics-types` 0.2.0, `core-graphics` 0.23.2, `core-graphics` 0.25.0, `critical-section` 1.2.0, `crossbeam-channel` 0.5.17, `crossbeam-utils` 0.8.23, `data-url` 0.3.2, `equivalent` 1.0.3, `errno` 0.3.15, `euclid` 0.22.14, `fastrand` 2.5.0, `filetime` 0.2.30, `flate2` 1.1.11, `fnv` 1.0.7, `fontique` 0.11.1, `form_urlencoded` 1.2.3, `gif` 0.14.2, `gimli` 0.34.1, `glob` 0.3.4, `global-hotkey` 0.11.0, `hashbrown` 0.16.1, `hashbrown` 0.17.2, `htmlparser` 0.2.1, `httparse` 1.10.1, `hyper-rustls` 0.27.11, `idna_adapter` 1.2.2, `idna` 1.1.0, `indexmap` 2.15.0, `keyboard-types` 0.8.3, `lock_api` 0.4.14, `log` 0.4.35, `mime` 0.3.18, `muda` 0.22.2, `num-traits` 0.2.19, `object` 0.40.0, `once_cell` 1.21.4, `parking_lot_core` 0.9.12, `parking_lot` 0.12.5, `parlance` 0.1.2, `parley_data` 0.11.1, `parley` 0.11.1, `percent-encoding` 2.3.2, `png` 0.18.1, `psl-types` 2.0.11, `regex-automata` 0.4.19, `regex-syntax` 0.8.12, `regex` 1.13.2, `roxmltree` 0.21.3, `rustc-demangle` 0.1.28, `rustix` 1.1.6, `rustls` 0.23.49, `scoped-tls-hkt` 0.1.5, `scopeguard` 1.2.0, `security-framework-sys` 2.17.0, `security-framework` 3.7.0, `serde_with` 3.25.0, `simplecss` 0.2.2, `smallvec` 1.16.6, `smol_str` 0.2.2, `socket2` 0.6.7, `stable_deref_trait` 1.2.1, `svgtypes` 0.16.2, `swash` 0.2.11, `system-configuration-sys` 0.6.0, `system-configuration` 0.8.0, `tar` 0.4.47, `tempfile` 3.27.0, `tray-icon` 0.28.0, `unicase` 2.10.0, `unicode-bidi` 0.3.18, `unicode-segmentation` 1.14.0, `unicode-vo` 0.1.0, `url` 2.5.9, `uuid` 1.29.3, `weezl` 0.1.12, `window-vibrancy` 0.8.1, `wry` 0.58.2, `xattr` 1.7.0, `yazi` 0.2.2, `zeno` 0.3.3
+`addr2line` 0.27.1, `arrayvec` 0.7.9, `atomic-waker` 1.1.2, `backtrace` 0.3.77, `base64` 0.22.1, `base64` 0.23.1, `bitflags` 1.3.2, `bitflags` 2.13.2, `cfg-if` 1.0.5, `core_detect` 1.0.0, `core-foundation-sys` 0.8.7, `core-foundation` 0.10.1, `core-foundation` 0.9.4, `core-graphics-types` 0.1.3, `core-graphics-types` 0.2.0, `core-graphics` 0.23.2, `core-graphics` 0.25.0, `critical-section` 1.2.0, `crossbeam-channel` 0.5.17, `crossbeam-utils` 0.8.23, `data-url` 0.3.2, `equivalent` 1.0.3, `errno` 0.3.15, `euclid` 0.22.14, `fastrand` 2.5.0, `filetime` 0.2.30, `flate2` 1.1.11, `fnv` 1.0.7, `fontique` 0.11.1, `form_urlencoded` 1.2.3, `gif` 0.14.2, `gimli` 0.34.1, `glob` 0.3.4, `global-hotkey` 0.11.0, `hashbrown` 0.16.1, `hashbrown` 0.17.2, `htmlparser` 0.2.1, `httparse` 1.10.1, `hyper-rustls` 0.27.11, `idna_adapter` 1.2.2, `idna` 1.1.0, `indexmap` 2.15.0, `keyboard-types` 0.8.3, `lock_api` 0.4.14, `log` 0.4.35, `mime` 0.3.18, `muda` 0.22.2, `num-traits` 0.2.19, `object` 0.40.0, `once_cell` 1.21.4, `parking_lot_core` 0.9.12, `parking_lot` 0.12.5, `parlance` 0.1.2, `parley_data` 0.11.1, `parley` 0.11.1, `percent-encoding` 2.3.2, `png` 0.18.1, `psl-types` 2.0.11, `regex-automata` 0.4.19, `regex-lite` 0.1.9, `regex-syntax` 0.8.12, `regex` 1.13.2, `roxmltree` 0.21.3, `rustc-demangle` 0.1.28, `rustix` 1.1.6, `rustls` 0.23.49, `scoped-tls-hkt` 0.1.5, `scopeguard` 1.2.0, `security-framework-sys` 2.17.0, `security-framework` 3.7.0, `serde_with` 3.25.0, `simplecss` 0.2.2, `smallvec` 1.16.6, `smol_str` 0.2.2, `socket2` 0.6.7, `stable_deref_trait` 1.2.1, `svgtypes` 0.16.2, `swash` 0.2.11, `system-configuration-sys` 0.6.0, `system-configuration` 0.8.0, `tar` 0.4.47, `tempfile` 3.27.0, `tray-icon` 0.28.0, `unicase` 2.10.0, `unicode-bidi` 0.3.18, `unicode-segmentation` 1.14.0, `unicode-vo` 0.1.0, `url` 2.5.9, `uuid` 1.29.3, `weezl` 0.1.12, `window-vibrancy` 0.8.1, `wry` 0.58.2, `xattr` 1.7.0, `yazi` 0.2.2, `zeno` 0.3.3
 
 ```text
 Apache License
@@ -1276,7 +1276,7 @@ THE SOFTWARE.
 
 ## Text 20
 
-`bitflags` 1.3.2, `bitflags` 2.13.2, `glob` 0.3.4, `log` 0.4.35, `num-traits` 0.2.19, `regex-automata` 0.4.19, `regex-syntax` 0.8.12, `regex` 1.13.2
+`bitflags` 1.3.2, `bitflags` 2.13.2, `glob` 0.3.4, `log` 0.4.35, `num-traits` 0.2.19, `regex-automata` 0.4.19, `regex-lite` 0.1.9, `regex-syntax` 0.8.12, `regex` 1.13.2
 
 ```text
 Copyright (c) 2014 The Rust Project Developers

@@ -8,6 +8,7 @@ mod editing;
 mod feed;
 mod folders;
 mod fonts;
+mod intercept;
 #[cfg(test)]
 mod ipc_contract;
 mod news;
@@ -281,6 +282,7 @@ fn maintenance_reset() -> Result<(), String> {
         .save_browsers(&Default::default())
         .map_err(|e| e.to_string())?;
     store.forget_apps_seen();
+    store.forget_intercepted().map_err(|e| e.to_string())?;
     linkunbound_core::home::forget_what_was_set_aside(&folders::data_dir(), &folders::former_dirs())
         .map_err(|e| e.to_string())
 }
@@ -839,6 +841,13 @@ pub fn run() {
             browsers_reorder,
             maintenance_rescan,
             maintenance_reset,
+            intercept::intercept_get,
+            intercept::intercept_set_on,
+            intercept::intercept_set_app,
+            intercept::intercept_add,
+            intercept::intercept_edit,
+            intercept::intercept_remove,
+            intercept::intercept_try,
             about::report_text,
             about::report_copy,
             about::report_save,

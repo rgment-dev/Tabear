@@ -85,6 +85,7 @@ fn custom(name: &str, program: Program, origins: &[&str]) -> Custom {
         on: true,
         program,
         ui_origins: origins.iter().map(|one| (*one).to_owned()).collect(),
+        links: Links::All,
     }
 }
 

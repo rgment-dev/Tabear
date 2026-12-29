@@ -542,5 +542,14 @@
   "defaultsTeamsNote": "Se cambia en la propia app: Configuración › Archivos y vínculos.",
   "defaultsTeamsHow": "Cómo",
   "defaultsOkTitle": "Todo en orden",
-  "defaultsOkNote": "TaBear sigue recibiendo todos los tipos."
+  "defaultsOkNote": "TaBear sigue recibiendo todos los tipos.",
+  "interceptNoName": "Ponle un nombre",
+  "interceptNameTaken": "Ya hay una con ese nombre; prueba con otro",
+  "interceptNoApp": "Elige una app",
+  "interceptBarred": "TaBear no entra en navegadores, gestores de contraseñas ni escritorios remotos; elige otra app",
+  "interceptNoWindow": "Abre esa app, deja su ventana a la vista e inténtalo de nuevo",
+  "interceptNoPattern": "Escribe qué enlaces quieres, o elige todos",
+  "interceptBadPattern": "Ese patrón no funciona; revísalo o hazlo más corto",
+  "interceptTooMany": "Ya tienes muchas; elimina una para agregar otra",
+  "interceptGone": "Esa app ya no está en la lista"
 }

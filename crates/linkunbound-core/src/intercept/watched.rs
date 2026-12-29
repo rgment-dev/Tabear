@@ -1,8 +1,9 @@
 use super::barred::barred;
 use super::catalogue::Catalogue;
 use super::chosen::{Chosen, Standing};
+use super::links::{Links, Matcher, unwrapped};
 use super::program::{Os, Program, Running};
-use super::reach::{Click, Reach};
+use super::reach::Click;
 use crate::{Browser, Origin};
 
 /// The apps whose clicks are looked at now; nothing to do while it is empty.
@@ -16,7 +17,13 @@ pub struct App {
     name: String,
     program: Program,
     /// More than one when the person added the same app twice.
-    clicks: Vec<Click>,
+    ways: Vec<Way>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Way {
+    click: Click,
+    links: Matcher,
 }
 
 /// Empty while the main switch is off. An app the person added themselves wins over the same one
@@ -39,12 +46,20 @@ pub(super) fn watched_on(
     }
     let mut apps: Vec<App> = Vec::new();
     for custom in chosen.customs.iter().filter(|custom| custom.on) {
-        let Some(reach) = custom.reach() else {
+        let (Some(reach), Some(links)) = (custom.reach(), custom.links.matcher()) else {
             continue;
         };
+        let way = Way {
+            click: reach.click,
+            links,
+        };
         match apps.iter_mut().find(|app| app.program == reach.program) {
-            Some(app) => app.clicks.push(reach.click),
-            None => apps.push(App::new(&custom.name, reach)),
+            Some(app) => app.ways.push(way),
+            None => apps.push(App {
+                name: custom.name.clone(),
+                program: reach.program,
+                ways: vec![way],
+            }),
         }
     }
     let listed: Vec<App> = catalogue
@@ -56,7 +71,16 @@ pub(super) fn watched_on(
                 .iter()
                 .any(|mine| app.reach.program.within(&mine.program))
         })
-        .map(|app| App::new(&app.name, app.reach.clone()))
+        .filter_map(|app| {
+            Some(App {
+                name: app.name.clone(),
+                program: app.reach.program.clone(),
+                ways: vec![Way {
+                    click: app.reach.click.clone(),
+                    links: Links::All.matcher()?,
+                }],
+            })
+        })
         .collect();
     apps.extend(listed);
     apps.retain(|app| app.program.os() == os && !barred(&app.program, browsers));
@@ -81,14 +105,6 @@ impl Watched {
 }
 
 impl App {
-    fn new(name: &str, reach: Reach) -> Self {
-        Self {
-            name: name.to_owned(),
-            program: reach.program,
-            clicks: vec![reach.click],
-        }
-    }
-
     /// As the rules know the app a link came from.
     #[must_use]
     pub fn origin(&self) -> Origin {
@@ -103,19 +119,13 @@ impl App {
     /// inside, the app's own site, this machine, or what cannot be read.
     #[must_use]
     pub fn catches(&self, page: &str, link: &str) -> Option<String> {
-        if !is_web(link) {
-            return None;
-        }
-        let link = crate::normalise(link).filter(|link| is_web(link))?;
+        let link = unwrapped(link)?;
         let host = crate::host_of(&link)?;
-        self.clicks
+        self.ways
             .iter()
-            .any(|click| click.is_interface(page) && !click.keeps(&host))
+            .any(|way| {
+                way.click.is_interface(page) && !way.click.keeps(&host) && way.links.takes(&link)
+            })
             .then_some(link)
     }
-}
-
-/// Asked before `normalise`, which looks at the disk for anything that names a file.
-fn is_web(link: &str) -> bool {
-    url::Url::parse(link).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
 }

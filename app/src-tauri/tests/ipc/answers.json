@@ -898,6 +898,163 @@
     ],
     "system": "Segoe UI"
   },
+  "intercept_add": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_edit": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_get": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_remove": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_set_app": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_set_on": {
+    "customs": [
+      {
+        "app": "mine",
+        "id": "custom:1",
+        "links": {
+          "kind": "wildcard",
+          "pattern": "*.example.com/*"
+        },
+        "name": "Mine",
+        "on": true,
+        "ui_origins": [
+          "app://main"
+        ]
+      }
+    ],
+    "listed": [
+      {
+        "app": "app",
+        "id": "app-1",
+        "name": "App",
+        "standing": "paused"
+      }
+    ],
+    "on": true
+  },
+  "intercept_try": true,
   "maintenance_rescan": {
     "added": 1,
     "browsers": [

@@ -24,6 +24,8 @@ rusqlite.workspace = true
 tempfile.workspace = true
 url.workspace = true
 percent-encoding.workspace = true
+# Not `regex`, which the resident does not carry today: it would add far more to what is always in memory.
+regex-lite = "0.1.9"
 png.workspace = true
 linkunbound-platform.workspace = true
 
