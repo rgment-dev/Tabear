@@ -54,11 +54,12 @@ Son cosas distintas. Aquí eliges en qué apps TaBear recibe tus clics. En [[Reg
 ## Si algo te molesta
 
 - **Una pausa**: clic derecho en el ícono de la bandeja › **Pausar Interceptar enlaces**. Dura hasta que la quites o reinicies TaBear.
-- **Una app lenta**: si tarda demasiado en responder a tus clics, TaBear la suelta y te avisa. Vuelve a abrir sus propios enlaces.
+- **Una app lenta**: si no responde a tiempo a varios clics seguidos, TaBear la suelta y te avisa. Vuelve a abrir sus propios enlaces. Para probar otra vez, pon la pausa y quítala.
 
 ## Lo que no puede interceptar
 
 - Los enlaces dentro de una terminal.
+- Los enlaces que tocas con el dedo o con un lápiz.
 - Las aplicaciones abiertas como administrador.
 - Los enlaces que Windows manda directo a Edge. Consulta [[Solución de problemas|Solución-de-problemas#teams-u-outlook-abren-edge]].
 

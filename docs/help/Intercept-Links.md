@@ -54,11 +54,12 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 ## If something bothers you
 
 - **A pause**: right-click the tray icon › **Pause Intercept links**. It lasts until you resume it or restart TaBear.
-- **A slow app**: if it takes too long to answer your clicks, TaBear lets it go and tells you. It opens its own links again.
+- **A slow app**: if it doesn't answer several clicks in a row in time, TaBear lets it go and tells you. It opens its own links again. To try again, pause and resume.
 
 ## What it can't intercept
 
 - Links inside a terminal.
+- Links you tap with a finger or a pen.
 - Apps running as administrator.
 - Links Windows sends straight to Edge. See [[Troubleshooting|Troubleshooting#teams-or-outlook-open-edge]].
 
