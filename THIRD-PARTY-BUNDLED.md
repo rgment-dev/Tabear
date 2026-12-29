@@ -19,26 +19,47 @@ also under About → Licence texts.
 | `react-dom` | 19.3.1 | MIT |
 | `scheduler` | 0.28.0 | MIT |
 
-## In the core (377 crates)
+## In the core (517 crates)
 
 | Crate | Version | Licence |
 | --- | --- | --- |
+| `ab_glyph_rasterizer` | 0.1.10 | Apache-2.0 |
+| `ab_glyph` | 0.2.33 | Apache-2.0 |
+| `accesskit_atspi_common` | 0.19.1 | MIT OR Apache-2.0 |
 | `accesskit_consumer` | 0.38.0 | MIT OR Apache-2.0 |
 | `accesskit_macos` | 0.26.3 | MIT OR Apache-2.0 |
+| `accesskit_unix` | 0.22.1 | MIT OR Apache-2.0 |
 | `accesskit_windows` | 0.34.0 | MIT OR Apache-2.0 |
 | `accesskit_winit` | 0.33.2 | Apache-2.0 |
 | `accesskit` | 0.24.1 | MIT OR Apache-2.0 |
 | `addr2line` | 0.27.1 | Apache-2.0 OR MIT |
 | `adler2` | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
+| `ahash` | 0.8.17 | MIT OR Apache-2.0 |
 | `aho-corasick` | 1.1.5 | Unlicense OR MIT |
 | `alloc-no-stdlib` | 3.0.0 | BSD-3-Clause |
 | `alloc-stdlib` | 0.3.0 | BSD-3-Clause |
 | `allocator-api2` | 0.2.22 | MIT OR Apache-2.0 |
 | `anyhow` | 1.0.105 | MIT OR Apache-2.0 |
 | `arboard` | 3.7.0 | MIT OR Apache-2.0 |
+| `arc-swap` | 1.9.5 | MIT OR Apache-2.0 |
 | `arrayref` | 0.3.9 | BSD-2-Clause |
 | `arrayvec` | 0.7.9 | MIT OR Apache-2.0 |
+| `as-raw-xcb-connection` | 1.0.1 | MIT OR Apache-2.0 |
+| `ashpd` | 0.14.3 | MIT |
+| `async-broadcast` | 0.7.2 | MIT OR Apache-2.0 |
+| `async-channel` | 2.5.0 | Apache-2.0 OR MIT |
+| `async-executor` | 1.14.1 | Apache-2.0 OR MIT |
+| `async-io` | 2.6.0 | Apache-2.0 OR MIT |
+| `async-lock` | 3.5.0 | Apache-2.0 OR MIT |
+| `async-process` | 2.6.0 | Apache-2.0 OR MIT |
+| `async-signal` | 0.2.15 | Apache-2.0 OR MIT |
+| `async-task` | 4.8.0 | Apache-2.0 OR MIT |
+| `atk-sys` | 0.19.0 | MIT |
+| `atk` | 0.19.0 | MIT |
 | `atomic-waker` | 1.1.2 | Apache-2.0 OR MIT |
+| `atspi-common` | 0.13.0 | Apache-2.0 OR MIT |
+| `atspi-proxies` | 0.13.0 | Apache-2.0 OR MIT |
+| `atspi` | 0.29.0 | Apache-2.0 OR MIT |
 | `backtrace` | 0.3.77 | MIT OR Apache-2.0 |
 | `base64` | 0.22.1 | MIT OR Apache-2.0 |
 | `base64` | 0.23.1 | MIT OR Apache-2.0 |
@@ -46,12 +67,18 @@ also under About → Licence texts.
 | `bitflags` | 2.13.2 | MIT OR Apache-2.0 |
 | `block2` | 0.5.1 | MIT |
 | `block2` | 0.6.2 | MIT |
+| `blocking` | 1.7.0 | Apache-2.0 OR MIT |
 | `brotli-decompressor` | 6.4.2 | BSD-3-Clause/MIT |
 | `brotli` | 9.1.6 | BSD-3-Clause AND MIT |
+| `bstr` | 1.14.0 | MIT OR Apache-2.0 |
 | `bytemuck` | 1.25.2 | Zlib OR Apache-2.0 OR MIT |
 | `byteorder-lite` | 0.1.0 | Unlicense OR MIT |
 | `byteorder` | 1.5.1 | Unlicense OR MIT |
 | `bytes` | 1.12.2 | MIT |
+| `cairo-rs` | 0.22.11 | MIT |
+| `cairo-sys-rs` | 0.22.9 | MIT |
+| `calloop-wayland-source` | 0.3.0 | MIT |
+| `calloop` | 0.13.0 | MIT |
 | `cfb` | 0.14.0 | MIT |
 | `cfb` | 0.7.3 | MIT |
 | `cfg-if` | 1.0.5 | MIT OR Apache-2.0 |
@@ -59,6 +86,7 @@ also under About → Licence texts.
 | `clipboard-win` | 5.5.0 | BSL-1.0 |
 | `clru` | 0.6.3 | MIT |
 | `color_quant` | 1.1.0 | MIT |
+| `concurrent-queue` | 2.5.0 | Apache-2.0 OR MIT |
 | `const-field-offset` | 0.2.1 | MIT OR Apache-2.0 |
 | `cookie` | 0.18.4 | MIT OR Apache-2.0 |
 | `core_detect` | 1.0.0 | MIT/Apache-2.0 |
@@ -72,25 +100,37 @@ also under About → Licence texts.
 | `crc32fast` | 1.5.6 | MIT OR Apache-2.0 |
 | `critical-section` | 1.2.0 | MIT OR Apache-2.0 |
 | `crossbeam-channel` | 0.5.17 | MIT OR Apache-2.0 |
+| `crossbeam-queue` | 0.3.14 | MIT OR Apache-2.0 |
 | `crossbeam-utils` | 0.8.23 | MIT OR Apache-2.0 |
+| `ctor` | 0.10.1 | Apache-2.0 OR MIT |
 | `ctor` | 1.0.15 | Apache-2.0 OR MIT |
 | `cursor-icon` | 1.2.0 | MIT OR Apache-2.0 OR Zlib |
 | `data-url` | 0.3.2 | MIT OR Apache-2.0 |
 | `deranged` | 0.5.9 | MIT OR Apache-2.0 |
 | `derive_more` | 2.1.1 | MIT |
+| `dirs-sys` | 0.4.1 | MIT OR Apache-2.0 |
 | `dirs-sys` | 0.5.0 | MIT OR Apache-2.0 |
+| `dirs` | 5.0.1 | MIT OR Apache-2.0 |
+| `dirs` | 6.0.0 | MIT OR Apache-2.0 |
 | `dirs` | 7.0.0 | MIT OR Apache-2.0 |
 | `dispatch` | 0.2.0 | MIT |
 | `dispatch2` | 0.3.1 | Zlib OR Apache-2.0 OR MIT |
+| `dlib` | 0.5.3 | MIT |
+| `dlopen2` | 0.8.2 | MIT |
+| `downcast-rs` | 1.2.1 | MIT/Apache-2.0 |
 | `dpi` | 0.1.2 | Apache-2.0 AND MIT |
 | `dunce` | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | `embed_plist` | 1.2.2 | MIT OR Apache-2.0 |
 | `encoding_rs` | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| `endi` | 1.1.1 | MIT |
+| `enumflags2` | 0.7.12 | MIT OR Apache-2.0 |
 | `equivalent` | 1.0.3 | Apache-2.0 OR MIT |
 | `erased-serde` | 0.4.12 | MIT OR Apache-2.0 |
 | `errno` | 0.3.15 | MIT OR Apache-2.0 |
 | `error-code` | 3.4.0 | BSL-1.0 |
 | `euclid` | 0.22.14 | MIT OR Apache-2.0 |
+| `event-listener-strategy` | 0.5.4 | Apache-2.0 OR MIT |
+| `event-listener` | 5.4.2 | Apache-2.0 OR MIT |
 | `fallible-iterator` | 0.3.0 | MIT/Apache-2.0 |
 | `fallible-streaming-iterator` | 0.1.9 | MIT/Apache-2.0 |
 | `fastrand` | 2.5.0 | Apache-2.0 OR MIT |
@@ -98,32 +138,58 @@ also under About → Licence texts.
 | `field-offset` | 0.3.8 | MIT OR Apache-2.0 |
 | `filetime` | 0.2.30 | MIT/Apache-2.0 |
 | `fixed_decimal` | 0.7.3 | Unicode-3.0 |
+| `fixedbitset` | 0.5.9 | MIT OR Apache-2.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
 | `float-cmp` | 0.9.0 | MIT |
 | `fnv` | 1.0.7 | Apache-2.0 / MIT |
+| `foldhash` | 0.1.5 | Zlib |
 | `foldhash` | 0.2.0 | Zlib |
 | `font-types` | 0.12.7 | MIT OR Apache-2.0 |
+| `fontconfig-parser` | 0.5.9 | MIT |
 | `fontdb` | 0.24.0 | MIT |
 | `fontique` | 0.11.1 | Apache-2.0 OR MIT |
 | `foreign-types-shared` | 0.3.1 | MIT/Apache-2.0 |
 | `foreign-types` | 0.5.0 | MIT/Apache-2.0 |
 | `form_urlencoded` | 1.2.3 | MIT OR Apache-2.0 |
+| `freedesktop-desktop-entry` | 0.8.4 | MPL-2.0 |
+| `freedesktop-icons` | 0.4.0 | MIT |
 | `futures-channel` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-core` | 0.3.34 | MIT OR Apache-2.0 |
+| `futures-executor` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-io` | 0.3.34 | MIT OR Apache-2.0 |
+| `futures-lite` | 2.7.0 | Apache-2.0 OR MIT |
 | `futures-sink` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-task` | 0.3.34 | MIT OR Apache-2.0 |
 | `futures-util` | 0.3.34 | MIT OR Apache-2.0 |
+| `futures` | 0.3.34 | MIT OR Apache-2.0 |
+| `gdk-pixbuf-sys` | 0.22.9 | MIT |
+| `gdk-pixbuf` | 0.22.11 | MIT |
+| `gdk-sys` | 0.19.0 | MIT |
+| `gdk` | 0.19.0 | MIT |
+| `gdkwayland-sys` | 0.19.0 | MIT |
+| `gethostname` | 1.1.0 | Apache-2.0 |
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 |
 | `getrandom` | 0.3.4 | MIT OR Apache-2.0 |
+| `getrandom` | 0.4.4 | MIT OR Apache-2.0 |
+| `gettext-rs` | 0.8.0 | MIT |
+| `gettext-sys` | 0.27.1 | MIT |
 | `gif` | 0.14.2 | MIT OR Apache-2.0 |
 | `gimli` | 0.34.1 | MIT OR Apache-2.0 |
+| `gio-sys` | 0.22.11 | MIT |
+| `gio` | 0.22.11 | MIT |
+| `glib-sys` | 0.22.11 | MIT |
+| `glib` | 0.22.11 | MIT |
 | `glob` | 0.3.4 | MIT OR Apache-2.0 |
 | `global-hotkey` | 0.11.0 | Apache-2.0 OR MIT |
+| `gobject-sys` | 0.22.9 | MIT |
+| `gtk-sys` | 0.19.0 | MIT |
+| `gtk` | 0.19.0 | MIT |
 | `h2` | 0.4.21 | MIT |
 | `harfrust` | 0.12.0 | MIT |
+| `hashbrown` | 0.15.5 | MIT OR Apache-2.0 |
 | `hashbrown` | 0.16.1 | MIT OR Apache-2.0 |
 | `hashbrown` | 0.17.2 | MIT OR Apache-2.0 |
+| `hex` | 0.4.3 | MIT OR Apache-2.0 |
 | `htmlparser` | 0.2.1 | MIT OR Apache-2.0 |
 | `http-body-util` | 0.1.5 | MIT |
 | `http-body` | 1.1.0 | MIT |
@@ -160,18 +226,29 @@ also under About → Licence texts.
 | `indexmap` | 2.15.0 | Apache-2.0 OR MIT |
 | `infer` | 0.19.0 | MIT |
 | `infer` | 0.22.0 | MIT |
+| `ini_core` | 0.2.0 | MIT |
 | `interprocess` | 2.4.11 | 0BSD OR Apache-2.0 |
 | `ipnet` | 2.12.3 | MIT OR Apache-2.0 |
+| `is-docker` | 0.2.0 | MIT |
+| `is-wsl` | 0.4.0 | MIT |
 | `itoa` | 1.0.19 | MIT OR Apache-2.0 |
+| `javascriptcore-rs-sys` | 2.1.0 | MIT |
+| `javascriptcore-rs` | 2.1.0 | MIT |
 | `json-patch` | 5.0.0 | MIT/Apache-2.0 |
 | `jsonptr` | 0.8.2 | MIT OR Apache-2.0 |
 | `keyboard-types` | 0.8.3 | MIT OR Apache-2.0 |
+| `ksni` | 0.3.9 | Unlicense |
 | `kurbo` | 0.13.1 | Apache-2.0 OR MIT |
+| `lazy_static` | 1.5.1 | MIT OR Apache-2.0 |
 | `libc` | 0.2.191 | MIT OR Apache-2.0 |
+| `libloading` | 0.8.9 | ISC |
 | `libm` | 0.2.16 | MIT |
 | `libsqlite3-sys` | 0.41.0 | MIT |
 | `linebender_resource_handle` | 0.1.1 | Apache-2.0 OR MIT |
+| `linux-raw-sys` | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `linux-raw-sys` | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `litemap` | 0.8.3 | Unicode-3.0 |
+| `locale_config` | 0.3.0 | MIT |
 | `lock_api` | 0.4.14 | MIT OR Apache-2.0 |
 | `log` | 0.4.35 | MIT OR Apache-2.0 |
 | `lyon_algorithms` | 1.0.22 | MIT OR Apache-2.0 |
@@ -189,6 +266,7 @@ also under About → Licence texts.
 | `mio` | 1.2.6 | MIT |
 | `moxcms` | 0.8.2 | BSD-3-Clause OR Apache-2.0 |
 | `muda` | 0.22.2 | Apache-2.0 OR MIT |
+| `nom` | 8.0.0 | MIT |
 | `num-conv` | 0.2.2 | MIT OR Apache-2.0 |
 | `num-traits` | 0.2.19 | MIT OR Apache-2.0 |
 | `objc-sys` | 0.3.5 | MIT |
@@ -213,32 +291,46 @@ also under About → Licence texts.
 | `object` | 0.40.0 | Apache-2.0 OR MIT |
 | `once_cell` | 1.21.4 | MIT OR Apache-2.0 |
 | `open` | 5.4.5 | MIT |
+| `openssl-probe` | 0.2.2 | MIT OR Apache-2.0 |
 | `option-ext` | 0.2.0 | MPL-2.0 |
+| `ordered-stream` | 0.2.0 | MIT OR Apache-2.0 |
+| `os_pipe` | 1.2.4 | MIT |
 | `osakit` | 0.3.1 | MIT OR Apache-2.0 |
+| `owned_ttf_parser` | 0.25.3 | Apache-2.0 |
+| `pango-sys` | 0.22.11 | MIT |
+| `pango` | 0.22.9 | MIT |
 | `parking_lot_core` | 0.9.12 | MIT OR Apache-2.0 |
 | `parking_lot` | 0.12.5 | MIT OR Apache-2.0 |
+| `parking` | 2.2.1 | Apache-2.0 OR MIT |
 | `parlance` | 0.1.2 | Apache-2.0 OR MIT |
 | `parley_data` | 0.11.1 | Apache-2.0 OR MIT |
 | `parley` | 0.11.1 | Apache-2.0 OR MIT |
 | `percent-encoding` | 2.3.2 | MIT OR Apache-2.0 |
+| `petgraph` | 0.8.3 | MIT OR Apache-2.0 |
+| `phf_shared` | 0.13.1 | MIT |
 | `phf_shared` | 0.14.0 | MIT |
+| `phf` | 0.13.1 | MIT |
 | `phf` | 0.14.0 | MIT |
 | `pico-args` | 0.5.0 | MIT |
 | `pin-project-lite` | 0.2.19 | Apache-2.0 OR MIT |
 | `pin-project` | 1.2.0 | Apache-2.0 OR MIT |
 | `pin-weak` | 1.1.0 | MIT |
+| `piper` | 0.2.5 | MIT OR Apache-2.0 |
 | `plist` | 1.10.5 | MIT |
 | `png` | 0.18.1 | MIT OR Apache-2.0 |
+| `polling` | 3.12.0 | Apache-2.0 OR MIT |
 | `polycool` | 0.4.0 | MIT OR Apache-2.0 |
 | `portable-atomic` | 1.15.0 | Apache-2.0 OR MIT |
 | `potential_utf` | 0.1.6 | Unicode-3.0 |
 | `powerfmt` | 0.2.1 | MIT OR Apache-2.0 |
+| `proc-macro2` | 1.0.107 | MIT OR Apache-2.0 |
 | `psl-types` | 2.0.11 | MIT/Apache-2.0 |
 | `psl` | 2.1.280 | MIT/Apache-2.0 |
 | `pulldown-cmark` | 0.13.6 | MIT |
 | `pxfm` | 0.2.2 | BSD-3-Clause OR Apache-2.0 |
 | `quick-error` | 2.0.1 | MIT/Apache-2.0 |
 | `quick-xml` | 0.42.0 | MIT |
+| `quote` | 1.0.47 | MIT OR Apache-2.0 |
 | `raw-window-handle` | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
 | `read-fonts` | 0.41.0 | MIT OR Apache-2.0 |
 | `recvmsg` | 1.0.0 | 0BSD |
@@ -253,14 +345,18 @@ also under About → Licence texts.
 | `roxmltree` | 0.21.3 | MIT OR Apache-2.0 |
 | `rusqlite` | 0.44.0 | MIT |
 | `rustc-demangle` | 0.1.28 | MIT/Apache-2.0 |
+| `rustix` | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | `rustix` | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| `rustls-native-certs` | 0.8.5 | Apache-2.0 OR ISC OR MIT |
 | `rustls-pki-types` | 1.16.0 | MIT OR Apache-2.0 |
 | `rustls-platform-verifier` | 0.7.1 | MIT OR Apache-2.0 |
 | `rustls-webpki` | 0.103.17 | ISC |
 | `rustls` | 0.23.49 | Apache-2.0 OR ISC OR MIT |
 | `same-file` | 1.0.6 | Unlicense/MIT |
 | `scoped-tls-hkt` | 0.1.5 | MIT/Apache-2.0 |
+| `scoped-tls` | 1.0.1 | MIT/Apache-2.0 |
 | `scopeguard` | 1.2.0 | MIT OR Apache-2.0 |
+| `sctk-adwaita` | 0.10.1 | MIT |
 | `security-framework-sys` | 2.17.0 | MIT OR Apache-2.0 |
 | `security-framework` | 3.7.0 | MIT OR Apache-2.0 |
 | `semver` | 1.0.28 | MIT OR Apache-2.0 |
@@ -271,6 +367,7 @@ also under About → Licence texts.
 | `serde-untagged` | 0.1.9 | MIT OR Apache-2.0 |
 | `serde` | 1.0.230 | MIT OR Apache-2.0 |
 | `serialize-to-javascript` | 0.1.2 | MIT OR Apache-2.0 |
+| `signal-hook-registry` | 1.4.9 | MIT OR Apache-2.0 |
 | `simd-adler32` | 0.3.10 | MIT |
 | `simdutf8` | 0.1.5 | MIT OR Apache-2.0 |
 | `simplecss` | 0.2.2 | Apache-2.0 OR MIT |
@@ -280,9 +377,12 @@ also under About → Licence texts.
 | `slint` | 1.18.1 | GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0 |
 | `slotmap` | 1.1.1 | Zlib |
 | `smallvec` | 1.16.6 | MIT OR Apache-2.0 |
+| `smithay-client-toolkit` | 0.19.2 | MIT |
 | `smol_str` | 0.2.2 | MIT OR Apache-2.0 |
 | `socket2` | 0.6.7 | MIT OR Apache-2.0 |
 | `softbuffer` | 0.4.8 | MIT OR Apache-2.0 |
+| `soup3-sys` | 0.9.0 | MIT |
+| `soup3` | 0.9.0 | MIT |
 | `stable_deref_trait` | 1.2.1 | MIT OR Apache-2.0 |
 | `static_assertions` | 1.1.0 | MIT OR Apache-2.0 |
 | `strict-num` | 0.1.1 | MIT |
@@ -290,6 +390,7 @@ also under About → Licence texts.
 | `subtle` | 2.6.1 | BSD-3-Clause |
 | `svgtypes` | 0.16.2 | Apache-2.0 OR MIT |
 | `swash` | 0.2.11 | Apache-2.0 OR MIT |
+| `syn` | 3.0.10 | MIT OR Apache-2.0 |
 | `sync_wrapper` | 1.0.3 | Apache-2.0 |
 | `sys-locale` | 0.3.2 | MIT OR Apache-2.0 |
 | `system-configuration-sys` | 0.6.0 | MIT OR Apache-2.0 |
@@ -305,11 +406,15 @@ also under About → Licence texts.
 | `tauri-utils` | 2.11.1 | Apache-2.0 OR MIT |
 | `tauri` | 2.13.1 | Apache-2.0 OR MIT |
 | `tempfile` | 3.27.0 | MIT OR Apache-2.0 |
+| `thiserror` | 1.0.69 | MIT OR Apache-2.0 |
 | `thiserror` | 2.0.21 | MIT OR Apache-2.0 |
 | `time-core` | 0.1.9 | MIT OR Apache-2.0 |
 | `time` | 0.3.55 | MIT OR Apache-2.0 |
+| `tiny-skia-path` | 0.11.4 | BSD-3-Clause |
 | `tiny-skia-path` | 0.12.0 | BSD-3-Clause |
+| `tiny-skia` | 0.11.4 | BSD-3-Clause |
 | `tiny-skia` | 0.12.0 | BSD-3-Clause |
+| `tiny-xlib` | 0.2.5 | MIT OR Apache-2.0 OR Zlib |
 | `tinystr` | 0.8.5 | Unicode-3.0 |
 | `tinyvec` | 1.13.3 | Zlib OR Apache-2.0 OR MIT |
 | `tokio-rustls` | 0.26.6 | MIT OR Apache-2.0 |
@@ -326,10 +431,13 @@ also under About → Licence texts.
 | `tracing-core` | 0.1.37 | MIT |
 | `tracing` | 0.1.45 | MIT |
 | `tray-icon` | 0.28.0 | MIT OR Apache-2.0 |
+| `tree_magic_mini` | 3.2.2 | MIT |
 | `try-lock` | 0.2.5 | MIT |
+| `ttf-parser` | 0.25.1 | MIT OR Apache-2.0 |
 | `typeid` | 1.0.3 | MIT OR Apache-2.0 |
 | `unicase` | 2.10.0 | MIT OR Apache-2.0 |
 | `unicode-bidi` | 0.3.18 | MIT OR Apache-2.0 |
+| `unicode-ident` | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | `unicode-linebreak` | 0.1.5 | Apache-2.0 |
 | `unicode-script` | 0.5.9 | MIT OR Apache-2.0 |
 | `unicode-segmentation` | 1.14.0 | MIT OR Apache-2.0 |
@@ -344,8 +452,18 @@ also under About → Licence texts.
 | `vtable` | 0.5.1 | MIT OR Apache-2.0 |
 | `walkdir` | 2.5.1 | Unlicense/MIT |
 | `want` | 0.3.2 | MIT |
+| `wayland-backend` | 0.3.17 | MIT |
+| `wayland-client` | 0.31.15 | MIT |
+| `wayland-csd-frame` | 0.3.0 | MIT |
+| `wayland-cursor` | 0.31.14 | MIT |
+| `wayland-protocols-plasma` | 0.3.12 | MIT |
+| `wayland-protocols-wlr` | 0.3.12 | MIT |
+| `wayland-protocols` | 0.32.13 | MIT |
+| `wayland-sys` | 0.31.11 | MIT |
 | `web-time` | 1.1.0 | MIT OR Apache-2.0 |
 | `webbrowser` | 1.2.8 | MIT OR Apache-2.0 |
+| `webkit2gtk-sys` | 3.1.0 | MIT |
+| `webkit2gtk` | 3.1.0 | MIT |
 | `webview2-com-sys` | 0.39.1 | MIT |
 | `webview2-com` | 0.39.1 | MIT |
 | `weezl` | 0.1.12 | MIT OR Apache-2.0 |
@@ -386,20 +504,42 @@ also under About → Licence texts.
 | `winit` | 0.30.13 | Apache-2.0 |
 | `winnow` | 1.0.5 | MIT |
 | `winreg` | 0.56.0 | MIT |
+| `wl-clipboard-rs` | 0.9.5 | MIT OR Apache-2.0 |
 | `writeable` | 0.6.4 | Unicode-3.0 |
 | `wry` | 0.58.2 | Apache-2.0 OR MIT |
+| `x11-dl` | 2.21.0 | MIT |
+| `x11rb-protocol` | 0.13.2 | MIT OR Apache-2.0 |
+| `x11rb` | 0.13.2 | MIT OR Apache-2.0 |
 | `xattr` | 1.7.0 | MIT OR Apache-2.0 |
+| `xcursor` | 0.3.12 | MIT |
+| `xdg` | 2.5.2 | Apache-2.0 OR MIT |
+| `xdg` | 3.0.0 | Apache-2.0 OR MIT |
+| `xkbcommon-dl` | 0.4.2 | MIT |
+| `xkeysym` | 0.2.1 | MIT OR Apache-2.0 OR Zlib |
 | `xmlwriter` | 0.1.0 | MIT |
 | `yazi` | 0.2.2 | Apache-2.0 OR MIT |
+| `yeslogic-fontconfig-sys` | 6.0.2 | MIT |
 | `yoke` | 0.8.4 | Unicode-3.0 |
+| `zbus_names` | 4.3.5 | MIT |
+| `zbus_utils` | 6.2.0 | MIT |
+| `zbus_xml` | 5.2.1 | MIT |
+| `zbus-lockstep` | 0.5.2 | MIT |
+| `zbus` | 5.19.1 | MIT |
+| `zbus` | 6.9.0 | MIT |
+| `zcheapstr` | 1.4.0 | MIT |
 | `zeno` | 0.3.3 | Apache-2.0 OR MIT |
+| `zerocopy` | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT |
 | `zerofrom` | 0.1.8 | Unicode-3.0 |
 | `zeroize` | 1.9.2 | Apache-2.0 OR MIT |
 | `zerotrie` | 0.2.5 | Unicode-3.0 |
 | `zerovec` | 0.11.9 | Unicode-3.0 |
 | `zmij` | 1.0.23 | MIT |
+| `zocket` | 0.2.3 | MIT |
+| `zruntime` | 0.2.5 | MIT |
 | `zune-core` | 0.5.5 | MIT OR Apache-2.0 OR Zlib |
 | `zune-jpeg` | 0.5.17 | MIT OR Apache-2.0 OR Zlib |
+| `zvariant_utils` | 4.2.0 | MIT |
+| `zvariant` | 5.15.1 | MIT |
 
 ## Drawn into the window
 
