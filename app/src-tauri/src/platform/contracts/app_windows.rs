@@ -10,6 +10,7 @@ pub struct OpenApp {
 /// Why nothing could be read off the window of an app the person adds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unread {
+    /// Or minimised.
     Closed,
     /// It runs with more rights than TaBear, which may not look inside.
     Elevated,
@@ -30,7 +31,7 @@ pub trait AppWindows {
         Vec::new()
     }
 
-    /// The addresses of the main page of its open windows. Slow, so never on the main thread.
+    /// Where the main page of its open windows is served from. Slow, so never on the main thread.
     fn pages_of(&self, _program: &str) -> Result<Vec<String>, Unread> {
         Err(Unread::NoPage)
     }

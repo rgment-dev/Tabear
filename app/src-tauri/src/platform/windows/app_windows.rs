@@ -1,10 +1,11 @@
 use std::path::Path;
 
 use linkunbound_core::intercept::Program;
+use linkunbound_win::clicks;
 use windows::Management::Deployment::PackageManager;
 use windows::core::HSTRING;
 
-use crate::platform::{AppWindows, Current};
+use crate::platform::{AppWindows, Current, OpenApp, Unread};
 
 impl AppWindows for Current {
     /// Only a packaged app says where it is without being looked for all over the disk.
@@ -14,6 +15,24 @@ impl AppWindows for Current {
         };
         let folder = folder_of(app.package_family.as_deref()?)?;
         Some(Path::new(&folder).join(&app.exe).display().to_string())
+    }
+
+    fn open_apps(&self) -> Vec<OpenApp> {
+        clicks::open_apps()
+            .into_iter()
+            .map(|app| OpenApp {
+                name: app.name,
+                program: app.program,
+            })
+            .collect()
+    }
+
+    fn pages_of(&self, program: &str) -> Result<Vec<String>, Unread> {
+        clicks::pages_of(program).map_err(|why| match why {
+            clicks::Unread::Closed => Unread::Closed,
+            clicks::Unread::Elevated => Unread::Elevated,
+            clicks::Unread::NoPage => Unread::NoPage,
+        })
     }
 }
 
@@ -32,7 +51,14 @@ fn folder_of(family: &str) -> Option<String> {
 mod tests {
     use linkunbound_core::intercept::{Os, Program};
 
-    use crate::platform::{AppWindows, Current};
+    use crate::platform::{AppWindows, Current, Unread};
+
+    #[test]
+    fn an_app_nobody_has_open_is_closed_by_its_key_and_by_its_path() {
+        for nobody in ["tabear-nobody", r"C:\nobody\tabear-nobody.exe"] {
+            assert_eq!(Current.pages_of(nobody), Err(Unread::Closed), "{nobody}");
+        }
+    }
 
     #[test]
     fn a_program_with_no_package_and_a_package_nobody_has_are_not_installed() {

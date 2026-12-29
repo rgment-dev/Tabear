@@ -36,18 +36,32 @@ fn key_of(program: &str) -> Option<String> {
 }
 
 fn found_in(chosen: &Chosen, seen: &[SeenApp], system: &impl AppWindows, icon: Icon) -> Vec<Found> {
+    let open = if chosen.customs.is_empty() {
+        Vec::new()
+    } else {
+        system.open_apps()
+    };
+    let open_at = |program: &Program| {
+        open.iter()
+            .find(|app| key_of(&app.program).as_ref() == Some(&program.key()))
+            .map(|app| app.program.clone())
+    };
     let listed = bundled()
         .apps()
         .iter()
-        .map(|app| (&app.id, &app.reach.program));
-    let customs = chosen.customs.iter().map(|app| (&app.id, &app.program));
+        .map(|app| (&app.id, &app.reach.program, None));
+    let customs = chosen
+        .customs
+        .iter()
+        .map(|app| (&app.id, &app.program, open_at(&app.program)));
     listed
         .chain(customs)
-        .map(|(id, program)| {
+        .map(|(id, program, open_at)| {
             let key = program.key();
             let sighting = seen.iter().find(|app| app.key.eq_ignore_ascii_case(&key));
             let path = system
                 .installed(program)
+                .or(open_at)
                 .or_else(|| sighting.and_then(|app| app.program.clone()));
             Found {
                 id: id.clone(),
@@ -267,6 +281,17 @@ mod tests {
         let one = custom_found(&found, 1);
         assert_eq!((one.links, one.installed), (0, true));
         assert_eq!(one.icon, drawn("found/here", &key("one")));
+    }
+
+    #[test]
+    fn an_app_just_added_is_drawn_from_its_open_window_before_any_link_comes_from_it() {
+        let chosen = holding(&[("One", "one"), ("Two", "two")]);
+        let system = System::<OtherLike>::new().with_open(vec![open("One", "one")]);
+        let found = found_in(&chosen, &[], &system, &drawn);
+        let one = custom_found(&found, 1);
+        assert_eq!((one.links, one.installed), (0, true));
+        assert_eq!(one.icon, drawn(&app("one"), &key("one")));
+        assert_eq!(custom_found(&found, 2).icon, None);
     }
 
     fn named(all: &[Addable]) -> Vec<(&str, &str)> {
