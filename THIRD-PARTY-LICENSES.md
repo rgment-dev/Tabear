@@ -860,7 +860,7 @@ END OF TERMS AND CONDITIONS
 
 ## Text 12
 
-`arboard` 3.7.0, `fdeflate` 0.3.7, `field-offset` 0.3.6, `image-webp` 0.2.5, `image` 0.25.10, `linebender_resource_handle` 0.1.1, `miniz_oxide` 0.8.9, `miniz_oxide` 0.9.1, `num-conv` 0.2.2, `pin-project-lite` 0.2.19, `pin-project` 1.2.0, `portable-atomic` 1.15.0, `raw-window-handle` 0.6.2, `resvg` 0.48.1, `simdutf8` 0.1.5, `sync_wrapper` 1.0.3, `tauri-plugin-opener` 2.5.5, `tauri-plugin-single-instance` 2.4.5, `tauri-plugin-updater` 2.12.0, `tauri-runtime-wry` 2.14.0, `tauri-runtime` 2.13.1, `tauri-utils` 2.11.1, `tauri` 2.13.1, `time-core` 0.1.9, `time` 0.3.55, `usvg` 0.48.1, `widestring` 1.2.1
+`arboard` 3.7.0, `fdeflate` 0.3.7, `field-offset` 0.3.8, `image-webp` 0.2.5, `image` 0.25.10, `linebender_resource_handle` 0.1.1, `miniz_oxide` 0.8.9, `miniz_oxide` 0.9.1, `num-conv` 0.2.2, `pin-project-lite` 0.2.19, `pin-project` 1.2.0, `portable-atomic` 1.15.0, `raw-window-handle` 0.6.2, `resvg` 0.48.1, `simdutf8` 0.1.5, `sync_wrapper` 1.0.3, `tauri-plugin-opener` 2.5.5, `tauri-plugin-single-instance` 2.4.5, `tauri-plugin-updater` 2.12.0, `tauri-runtime-wry` 2.14.0, `tauri-runtime` 2.13.1, `tauri-utils` 2.11.1, `tauri` 2.13.1, `time-core` 0.1.9, `time` 0.3.55, `usvg` 0.48.1, `widestring` 1.2.1
 
 ```text
 Apache License
@@ -4548,7 +4548,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## Text 66
 
-`field-offset` 0.3.6
+`field-offset` 0.3.8
 
 ```text
 MIT License
