@@ -90,9 +90,58 @@ pub fn shown(family: &str) -> &str {
     }
 }
 
+/// One ideograph is drawn differently in each of these, and no font holds every one of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reading {
+    Simplified,
+    Traditional,
+    Japanese,
+    Korean,
+}
+
+impl Reading {
+    pub const ALL: [Self; 4] = [
+        Self::Simplified,
+        Self::Traditional,
+        Self::Japanese,
+        Self::Korean,
+    ];
+
+    /// What a language tag reads ideographs as, or nothing when it is not written with them.
+    #[must_use]
+    pub fn of_tag(tag: &str) -> Option<Self> {
+        let tag = tag.trim().to_ascii_lowercase();
+        let mut parts = tag.split(['-', '_', '.', '@']);
+        let language = parts.next()?;
+        let rest: Vec<&str> = parts.collect();
+        let says = |wanted: &[&str]| rest.iter().any(|part| wanted.contains(part));
+        match language {
+            "ja" => Some(Self::Japanese),
+            "ko" => Some(Self::Korean),
+            "zh" | "yue" if says(&["hans"]) => Some(Self::Simplified),
+            "yue" => Some(Self::Traditional),
+            "zh" if says(&["hant", "tw", "hk", "mo"]) => Some(Self::Traditional),
+            "zh" => Some(Self::Simplified),
+            _ => None,
+        }
+    }
+
+    /// The first tag written with ideographs leads; with none, simplified Chinese does.
+    pub fn leading<T: AsRef<str>>(tags: impl IntoIterator<Item = T>) -> Self {
+        tags.into_iter()
+            .find_map(|tag| Self::of_tag(tag.as_ref()))
+            .unwrap_or(Self::Simplified)
+    }
+
+    /// Every reading, this one first: what its fonts lack is looked for in the rest.
+    pub fn and_the_rest(self) -> impl Iterator<Item = Self> {
+        std::iter::once(self).chain(Self::ALL.into_iter().filter(move |other| *other != self))
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Family, offerable, offered, shown, substituted, worn};
+    use super::{Family, Reading, offerable, offered, shown, substituted, worn};
 
     fn family(name: &str, local: &str) -> Family {
         Family {
@@ -180,5 +229,55 @@ mod tests {
     fn the_hidden_mac_family_is_shown_by_its_public_name() {
         assert_eq!(shown(".SF NS"), "SF Pro");
         assert_eq!(shown("Segoe UI"), "Segoe UI");
+    }
+
+    #[test]
+    fn a_tag_names_the_reading_of_its_ideographs() {
+        for (tag, wanted) in [
+            ("ja-JP", Some(Reading::Japanese)),
+            ("ja", Some(Reading::Japanese)),
+            ("ko-KR", Some(Reading::Korean)),
+            ("zh-CN", Some(Reading::Simplified)),
+            ("zh", Some(Reading::Simplified)),
+            ("zh-Hans-HK", Some(Reading::Simplified)),
+            ("zh-TW", Some(Reading::Traditional)),
+            ("zh_HK.UTF-8", Some(Reading::Traditional)),
+            ("ZH-mo", Some(Reading::Traditional)),
+            ("zh-Hant-CN", Some(Reading::Traditional)),
+            ("yue", Some(Reading::Traditional)),
+            ("yue-Hans-CN", Some(Reading::Simplified)),
+            ("es-CL", None),
+            ("en", None),
+            ("jam", None),
+            ("", None),
+        ] {
+            assert_eq!(Reading::of_tag(tag), wanted, "{tag}");
+        }
+    }
+
+    #[test]
+    fn the_first_tag_with_ideographs_leads_and_simplified_does_when_there_is_none() {
+        assert_eq!(
+            Reading::leading(["zh-CN", "ja-JP", "zh-TW"]),
+            Reading::Simplified
+        );
+        assert_eq!(
+            Reading::leading(["es", "en-US", "ja-JP", "zh-CN"]),
+            Reading::Japanese
+        );
+        assert_eq!(Reading::leading(["es", "zh-TW"]), Reading::Traditional);
+        assert_eq!(Reading::leading(["en", "ko-KR"]), Reading::Korean);
+        assert_eq!(Reading::leading(["es", "en-US"]), Reading::Simplified);
+        assert_eq!(Reading::leading([""; 0]), Reading::Simplified);
+    }
+
+    #[test]
+    fn every_reading_comes_once_after_the_one_that_leads() {
+        for first in Reading::ALL {
+            let order: Vec<Reading> = first.and_the_rest().collect();
+            assert_eq!(order[0], first);
+            assert_eq!(order.len(), Reading::ALL.len());
+            assert!(Reading::ALL.iter().all(|one| order.contains(one)));
+        }
     }
 }

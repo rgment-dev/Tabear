@@ -39,7 +39,7 @@ pub use registration::{
 pub use startup::{
     Startup, packaged, reclaim as reclaim_startup, set as set_startup, state as startup_state,
 };
-pub use system::system_name;
+pub use system::{preferred_languages, system_name};
 
 #[derive(Debug, thiserror::Error)]
 pub enum RegistrationError {
