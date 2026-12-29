@@ -95,7 +95,7 @@ also under About → Licence texts.
 | `fallible-streaming-iterator` | 0.1.9 | MIT/Apache-2.0 |
 | `fastrand` | 2.5.0 | Apache-2.0 OR MIT |
 | `fdeflate` | 0.3.7 | MIT OR Apache-2.0 |
-| `field-offset` | 0.3.6 | MIT OR Apache-2.0 |
+| `field-offset` | 0.3.8 | MIT OR Apache-2.0 |
 | `filetime` | 0.2.30 | MIT/Apache-2.0 |
 | `fixed_decimal` | 0.7.3 | Unicode-3.0 |
 | `flate2` | 1.1.11 | MIT OR Apache-2.0 |
