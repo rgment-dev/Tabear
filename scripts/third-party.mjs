@@ -206,7 +206,13 @@ const noticed = (at) => {
 };
 
 // What ships is the union of every build, so the list is the same whichever machine writes it.
-const SHIPPED = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"];
+const SHIPPED = [
+  "x86_64-pc-windows-msvc",
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+];
 
 const crates = () => {
   const seen = new Map();
@@ -266,7 +272,7 @@ const carried = (pkg) => {
   const at = dirname(pkg.manifest_path);
   const files = new Set();
   for (const one of readdirSync(at)) {
-    if (/^(licen[cs]e|copying|notice)/i.test(one) && statSync(join(at, one)).isFile()) {
+    if (/^((un)?licen[cs]e|copying|notice)/i.test(one) && statSync(join(at, one)).isFile()) {
       files.add(join(at, one));
     }
   }
