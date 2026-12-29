@@ -2,8 +2,6 @@
 
 mod hook;
 mod open;
-mod patience;
-mod press;
 
 pub use hook::{Catching, answer_for_the_click, catch};
 pub use open::{OpenApp, Unread, open_apps, pages_of};

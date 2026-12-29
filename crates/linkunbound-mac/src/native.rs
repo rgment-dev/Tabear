@@ -380,6 +380,15 @@ fn named_unless_ours(app: &NSRunningApplication) -> Option<Origin> {
     })
 }
 
+/// A running app by its bundle id, as `source_app` names the one in front.
+#[must_use]
+pub fn app_at(bundle_id: &str) -> Option<Origin> {
+    let id = NSString::from_str(bundle_id);
+    NSRunningApplication::runningApplicationsWithBundleIdentifier(&id)
+        .iter()
+        .find_map(|app| named_unless_ours(&app))
+}
+
 static LAST_SEEN: Mutex<Option<Origin>> = Mutex::new(None);
 
 fn note_activation(app: Option<Retained<NSRunningApplication>>) {

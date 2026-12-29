@@ -1,6 +1,7 @@
 #![cfg(target_os = "macos")]
 
 mod access;
+mod clicks;
 mod detect;
 mod events;
 mod files;
@@ -23,6 +24,7 @@ pub(crate) fn is_one_of_ours(bundle_id: &str) -> bool {
 }
 
 pub use access::ask_to_read_profiles;
+pub use clicks::{Catching, Heard, ask_to_be_trusted, catch, is_trusted};
 pub use detect::{app_named, app_path, bundle_id_named, installed_browsers};
 pub use events::{Event, Listening, listen};
 pub use files::{running_from, trash};
@@ -32,7 +34,7 @@ pub use legacy::{
     Legacy, installed as legacy_installed, retire as retire_legacy, reveal as reveal_legacy,
 };
 pub use native::{
-    Watching, color_behind_the_page, copy_text, cursor, digit_behind, dress_window,
+    Watching, app_at, color_behind_the_page, copy_text, cursor, digit_behind, dress_window,
     front_application, front_is_ours, image_base, is_in_front, keep_off_the_taskbar,
     keep_what_is_typed, let_whoever_opens_next_come_forward, others_running, retire, shift_is_down,
     source_app, take_the_keyboard, translated, tuck_beside, watch_activations, windows_are_light,

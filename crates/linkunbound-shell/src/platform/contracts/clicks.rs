@@ -25,6 +25,11 @@ pub trait Clicks {
         heard: impl Fn(Caught) + Send + 'static,
     ) -> Option<Self::Catching>;
 
+    /// Not once the system took it away, as macOS does with the permission.
+    fn holds(&self, _catching: &Self::Catching) -> bool {
+        true
+    }
+
     /// Asked before what the click opens is shown: whoever holds a click back answers for it.
     fn answer_for_the_click(&self) {}
 

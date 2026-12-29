@@ -1,15 +1,17 @@
 use std::fs;
 use std::path::Path;
 
-const AUDITED: [&str; 8] = [
+const AUDITED: [&str; 10] = [
     "access.rs",
     "events.rs",
+    "eyes.rs",
     "fonts.rs",
     "glass.rs",
     "icons.rs",
     "native.rs",
     "registration.rs",
     "startup.rs",
+    "tap.rs",
 ];
 
 /// Split so this file does not match its own search.

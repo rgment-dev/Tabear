@@ -146,7 +146,8 @@ unsafe_stays_where_it_was_audited() {
   # the installed families; clicks/hook.rs holds the mouse hook of the apps turned on, the windows it stands for, the
   # UI Automation that tells a link and the press it gives back; platform/windows/shop.rs talks to the Store and reaches unsafe only to hand it a window
   # handle and to join the process apartment. The Mac crate reaches it for framework statics,
-  # blocks, a class of its own, the window behind a raw handle, the OS version and a default it keeps; its own audit test lists the
+  # blocks, a class of its own, the window behind a raw handle, the OS version and a default it keeps, and under
+  # clicks/ for the event tap and the accessibility tree, both C interfaces; its own audit test lists the
   # same files. platform/linux/webkit.rs sets WebKit's variables before any thread starts. The Linux
   # crate's image.rs only takes the address of the linker's __ehdr_start.
   local audited found
@@ -154,6 +155,8 @@ unsafe_stays_where_it_was_audited() {
 app/src-tauri/src/platform/windows/shop.rs
 crates/linkunbound-linux/src/image.rs
 crates/linkunbound-mac/src/access.rs
+crates/linkunbound-mac/src/clicks/eyes.rs
+crates/linkunbound-mac/src/clicks/tap.rs
 crates/linkunbound-mac/src/events.rs
 crates/linkunbound-mac/src/fonts.rs
 crates/linkunbound-mac/src/glass.rs

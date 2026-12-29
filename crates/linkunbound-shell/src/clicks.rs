@@ -28,6 +28,17 @@ impl<S: Clicks> Taking<S> {
         }
     }
 
+    /// The permission may come or go with nothing else changing. Whether that made a difference.
+    pub fn hold_again(&mut self, system: &S, heard: impl Fn(Caught) + Send + 'static) -> bool {
+        let holds = |catching| system.holds(catching);
+        if self.paused || self.apps.is_empty() || self.catching.as_ref().is_some_and(holds) {
+            return false;
+        }
+        let held = self.catching.is_some();
+        self.hold(system, heard);
+        held != self.catching.is_some()
+    }
+
     pub fn pause_or_go_on(&mut self, system: &S, heard: impl Fn(Caught) + Send + 'static) {
         self.paused = !self.paused;
         self.hold(system, heard);
@@ -56,7 +67,7 @@ impl<S: Clicks> Taking<S> {
 #[cfg(test)]
 mod tests {
     use super::Taking;
-    use crate::platform::fake::{OtherLike, System, WindowsLike};
+    use crate::platform::fake::{MacLike, OtherLike, System, WindowsLike};
     use linkunbound_core::intercept::{
         Catalogue, Chosen, Custom, Links, Os, Program, Watched, bundled, watched,
     };
@@ -126,6 +137,39 @@ mod tests {
             windows.catching().last().map(Vec::as_slice),
             Some(["com.notes".to_owned()].as_slice())
         );
+    }
+
+    #[test]
+    fn a_permission_taken_away_and_given_back_is_noticed_with_nothing_else_changing() {
+        let mac = System::<MacLike>::new();
+        let mut taking = Taking::default();
+        taking.follow(&mac, apps(&["com.chat"]), |_| {});
+        assert!(!taking.hold_again(&mac, |_| {}), "still not allowed");
+        assert_eq!(taking.paused(), None);
+
+        mac.allow_catching(true);
+        assert!(taking.hold_again(&mac, |_| {}));
+        assert_eq!(taking.paused(), Some(false));
+        let asked = mac.catching().len();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.catching().len(), asked, "a good hold is left alone");
+
+        mac.allow_catching(false);
+        assert!(taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.holds_on_the_clicks(), 0);
+        assert_eq!(taking.paused(), None);
+    }
+
+    #[test]
+    fn a_pause_and_no_app_at_all_ask_for_nothing_again() {
+        let mac = System::<MacLike>::new().catching_clicks();
+        let mut taking = Taking::default();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        taking.follow(&mac, apps(&["com.chat"]), |_| {});
+        taking.pause_or_go_on(&mac, |_| {});
+        let asked = mac.catching().len();
+        assert!(!taking.hold_again(&mac, |_| {}));
+        assert_eq!(mac.catching().len(), asked);
     }
 
     #[test]

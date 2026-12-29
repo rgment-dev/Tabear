@@ -4,11 +4,11 @@
 
 Every crate in [THIRD-PARTY-BUNDLED.md](https://github.com/rgment-dev/Tabear/blob/main/THIRD-PARTY-BUNDLED.md)
 comes with the licence text it ships, or, when it ships none, the text of the licence it declares.
-Each text appears once, under the crates that carry it: 238 texts for 376 crates.
+Each text appears once, under the crates that carry it: 238 texts for 377 crates.
 
 ## Text 1
 
-`accesskit_consumer` 0.38.0, `accesskit_macos` 0.26.3, `accesskit_windows` 0.34.0, `accesskit_winit` 0.33.2, `accesskit` 0.24.1, `const-field-offset` 0.2.1, `dispatch2` 0.3.1, `lyon_algorithms` 1.0.22, `lyon_extra` 1.1.0, `lyon_geom` 1.0.20, `lyon_path` 1.0.19, `objc2-app-kit` 0.3.2, `objc2-core-foundation` 0.3.2, `objc2-core-graphics` 0.3.2, `objc2-core-services` 0.3.2, `objc2-core-text` 0.3.2, `objc2-exception-helper` 0.1.1, `objc2-osa-kit` 0.3.2, `objc2-quartz-core` 0.3.2, `objc2-service-management` 0.3.2, `objc2-uniform-type-identifiers` 0.3.2, `objc2-web-kit` 0.3.2, `vtable` 0.5.1
+`accesskit_consumer` 0.38.0, `accesskit_macos` 0.26.3, `accesskit_windows` 0.34.0, `accesskit_winit` 0.33.2, `accesskit` 0.24.1, `const-field-offset` 0.2.1, `dispatch2` 0.3.1, `lyon_algorithms` 1.0.22, `lyon_extra` 1.1.0, `lyon_geom` 1.0.20, `lyon_path` 1.0.19, `objc2-app-kit` 0.3.2, `objc2-application-services` 0.3.2, `objc2-core-foundation` 0.3.2, `objc2-core-graphics` 0.3.2, `objc2-core-services` 0.3.2, `objc2-core-text` 0.3.2, `objc2-exception-helper` 0.1.1, `objc2-osa-kit` 0.3.2, `objc2-quartz-core` 0.3.2, `objc2-service-management` 0.3.2, `objc2-uniform-type-identifiers` 0.3.2, `objc2-web-kit` 0.3.2, `vtable` 0.5.1
 
 ```text
 Apache License

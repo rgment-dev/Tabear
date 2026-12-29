@@ -31,11 +31,11 @@ fn turned_on() -> Watched {
 /// Settings runs in another process: the file is the only channel between them.
 pub fn follow(ui: &Ui) {
     let now = touched_at();
-    if now == ui.clicks_seen.get() {
-        return;
+    if now != ui.clicks_seen.replace(now) {
+        look_again(ui);
+    } else if ui.clicks.borrow_mut().hold_again(&Current, heard) {
+        tell_the_tray(ui);
     }
-    ui.clicks_seen.set(now);
-    look_again(ui);
 }
 
 fn look_again(ui: &Ui) {
