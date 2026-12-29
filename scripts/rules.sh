@@ -157,6 +157,7 @@ crates/linkunbound-linux/src/image.rs
 crates/linkunbound-mac/src/access.rs
 crates/linkunbound-mac/src/clicks/eyes.rs
 crates/linkunbound-mac/src/clicks/tap.rs
+crates/linkunbound-mac/src/clicks/waking.rs
 crates/linkunbound-mac/src/events.rs
 crates/linkunbound-mac/src/fonts.rs
 crates/linkunbound-mac/src/glass.rs

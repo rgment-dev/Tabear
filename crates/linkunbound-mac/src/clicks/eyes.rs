@@ -4,7 +4,7 @@
 
 use std::ffi::c_void;
 use std::ptr::NonNull;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
 
 use linkunbound_core::intercept::App;
@@ -17,7 +17,7 @@ use objc2_core_foundation::{
     CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType, CFURL, CGPoint, CGSize,
 };
 
-use super::page::{Element, Read, Size, is_a_block, is_main, is_on_a_page, link_around};
+use super::page::{Element, Read, Size, is_a_block, is_main, link_around};
 
 /// How long a click may wait to learn whether it fell on a link.
 pub const PATIENCE: Duration = Duration::from_millis(40);
@@ -28,11 +28,6 @@ const SETTLES_WITHIN: Duration = Duration::from_millis(8);
 /// first click in a page held by another.
 const A_BLOCK_SETTLES_WITHIN: Duration = Duration::from_millis(24);
 const ASKING_GIVES_UP_SECONDS: f32 = 0.25;
-/// Chromium gets its pages ready to be read only once somebody asks about one, too late for the
-/// click that asks first: an app that comes to the front is asked this often until it shows one.
-const WAKES_EVERY: Duration = Duration::from_millis(200);
-const WAKES: u32 = 50;
-
 #[must_use]
 pub fn is_trusted() -> bool {
     unsafe { AXIsProcessTrusted() }
@@ -49,73 +44,27 @@ pub fn ask_to_be_trusted() -> bool {
     unsafe { AXIsProcessTrustedWithOptions(Some(options.as_opaque())) }
 }
 
-pub enum Ask {
-    /// An app turned on came to the front.
-    Wake(i32),
-    Click {
-        id: u32,
-        at: CGPoint,
-        process: i32,
-        app: App,
-        asked: Instant,
-    },
+pub struct Ask {
+    pub id: u32,
+    pub at: CGPoint,
+    pub process: i32,
+    pub app: App,
+    pub asked: Instant,
 }
 
 /// The link of each click that TaBear takes, under the number it was asked with.
-pub fn answer_until_done(asked: &Receiver<Ask>, answer: &Sender<(u32, Option<String>)>) {
+pub fn answer_until_done(asks: &Receiver<Ask>, answer: &Sender<(u32, Option<String>)>) {
     unsafe {
         let _ = AXUIElement::new_system_wide().set_messaging_timeout(ASKING_GIVES_UP_SECONDS);
     }
-    let mut asleep: Option<Asleep> = None;
-    loop {
-        let ask = if asleep.is_some() {
-            asked.recv_timeout(WAKES_EVERY)
-        } else {
-            asked.recv().map_err(|_| RecvTimeoutError::Disconnected)
-        };
-        match ask {
-            Ok(Ask::Wake(process)) => {
-                asleep = autoreleasepool(|_| Asleep::new(process).asked());
-            }
-            Ok(Ask::Click { asked, .. }) if asked.elapsed() >= PATIENCE => {}
-            Ok(Ask::Click {
-                id,
-                at,
-                process,
-                app,
-                asked,
-            }) => {
-                let link = autoreleasepool(|_| link_at(at, process, &app, asked));
-                if answer.send((id, link)).is_err() {
-                    return;
-                }
-            }
-            Err(RecvTimeoutError::Timeout) => {
-                asleep = autoreleasepool(|_| asleep.and_then(Asleep::asked));
-            }
-            Err(RecvTimeoutError::Disconnected) => return,
+    for ask in asks {
+        if ask.asked.elapsed() >= PATIENCE {
+            continue;
         }
-    }
-}
-
-struct Asleep {
-    app: Seen,
-    tries: u32,
-}
-
-impl Asleep {
-    fn new(process: i32) -> Self {
-        Self {
-            app: Seen::app(process),
-            tries: WAKES,
+        let link = autoreleasepool(|_| link_at(ask.at, ask.process, &ask.app, ask.asked));
+        if answer.send((ask.id, link)).is_err() {
+            return;
         }
-    }
-
-    /// Nothing once it is awake, or after too many tries.
-    fn asked(mut self) -> Option<Self> {
-        self.tries -= 1;
-        let awake = self.app.middle_of_its_window().is_some_and(is_on_a_page);
-        (!awake && self.tries > 0).then_some(self)
     }
 }
 
@@ -130,10 +79,10 @@ fn link_at(at: CGPoint, process: i32, app: &App, asked: Instant) -> Option<Strin
 }
 
 #[derive(PartialEq)]
-struct Seen(CFRetained<AXUIElement>);
+pub struct Seen(CFRetained<AXUIElement>);
 
 impl Seen {
-    fn app(process: i32) -> Self {
+    pub fn app(process: i32) -> Self {
         Self(unsafe { AXUIElement::new_application(process) })
     }
 
@@ -166,7 +115,7 @@ impl Seen {
         }
     }
 
-    fn middle_of_its_window(&self) -> Option<Self> {
+    pub fn middle_of_its_window(&self) -> Option<Self> {
         let window = self
             .get("AXFocusedWindow")?
             .downcast::<AXUIElement>()

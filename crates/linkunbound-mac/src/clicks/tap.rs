@@ -11,15 +11,10 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use block2::RcBlock;
 use linkunbound_core::intercept::{App, Patience, Point, Press, Released, Running, Watched};
-use objc2::rc::{Retained, autoreleasepool};
-use objc2::runtime::ProtocolObject;
+use objc2::rc::autoreleasepool;
 use objc2::{ClassType, msg_send};
-use objc2_app_kit::{
-    NSEvent, NSPopUpMenuWindowLevel, NSRunningApplication, NSWindow, NSWorkspace,
-    NSWorkspaceDidActivateApplicationNotification,
-};
+use objc2_app_kit::{NSEvent, NSPopUpMenuWindowLevel, NSRunningApplication, NSWindow};
 use objc2_core_foundation::{
     CFArray, CFDictionary, CFMachPort, CFNumber, CFRetained, CFRunLoop, CFString, CGPoint,
     kCFRunLoopDefaultMode,
@@ -29,10 +24,11 @@ use objc2_core_graphics::{
     CGEventTapPlacement, CGEventTapProxy, CGEventType, CGMainDisplayID, CGWindowListCopyWindowInfo,
     CGWindowListOption, kCGWindowLayer, kCGWindowNumber, kCGWindowOwnerPID,
 };
-use objc2_foundation::{NSInteger, NSNotification, NSObjectProtocol, NSPoint};
+use objc2_foundation::{NSInteger, NSPoint};
 
 use super::Heard;
 use super::eyes::{Ask, PATIENCE, answer_until_done, is_trusted};
+use super::waking::{Waking, wake_what_comes_forward};
 
 /// How far a hand may shake and still click.
 const SLACK: Point = (4, 4);
@@ -41,7 +37,7 @@ const CHECKS_EVERY_SECONDS: f64 = 2.0;
 
 /// Everything is let go of when this is dropped: the tap, the watch on apps and both threads.
 pub struct Catching {
-    fronts: Retained<ProtocolObject<dyn NSObjectProtocol>>,
+    _waking: Option<Waking>,
     stop: Arc<AtomicBool>,
     turning: Turning,
     running: Option<JoinHandle<()>>,
@@ -59,11 +55,6 @@ impl Catching {
 
 impl Drop for Catching {
     fn drop(&mut self) {
-        unsafe {
-            NSWorkspace::sharedWorkspace()
-                .notificationCenter()
-                .removeObserver(self.fronts.as_ref());
-        }
         self.stop.store(true, Ordering::Release);
         self.turning.0.stop();
         if let Some(running) = self.running.take() {
@@ -97,7 +88,7 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
     let stop = Arc::new(AtomicBool::new(false));
     let (up, came_up) = channel();
     let running = {
-        let (watched, ask, stop) = (watched.clone(), ask.clone(), Arc::clone(&stop));
+        let (watched, stop) = (watched.clone(), Arc::clone(&stop));
         std::thread::Builder::new()
             .name("clicks".to_owned())
             .spawn(move || {
@@ -119,7 +110,7 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
     };
     let turning = came_up.recv().ok()?;
     Some(Catching {
-        fronts: wake_what_comes_forward(watched, ask),
+        _waking: wake_what_comes_forward(watched),
         stop,
         turning,
         running: Some(running),
@@ -130,35 +121,6 @@ pub fn catch(watched: Watched, heard: impl Fn(Heard) + Send + 'static) -> Option
 fn hurry() {
     unsafe {
         libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0);
-    }
-}
-
-fn wake_what_comes_forward(
-    watched: Watched,
-    ask: Sender<Ask>,
-) -> Retained<ProtocolObject<dyn NSObjectProtocol>> {
-    let tell = move || {
-        let front = NSWorkspace::sharedWorkspace()
-            .frontmostApplication()
-            .filter(|app| {
-                app.bundleIdentifier()
-                    .is_some_and(|id| app_for(&watched, &id.to_string()).is_some())
-            });
-        if let Some(front) = front {
-            let _ = ask.send(Ask::Wake(front.processIdentifier()));
-        }
-    };
-    tell();
-    let block = RcBlock::new(move |_: NonNull<NSNotification>| tell());
-    unsafe {
-        NSWorkspace::sharedWorkspace()
-            .notificationCenter()
-            .addObserverForName_object_queue_usingBlock(
-                Some(NSWorkspaceDidActivateApplicationNotification),
-                None,
-                None,
-                &block,
-            )
     }
 }
 
@@ -401,7 +363,7 @@ impl Tap {
         while self.answers.try_recv().is_ok() {}
         let id = self.clicks.get().wrapping_add(1);
         self.clicks.set(id);
-        let ask = Ask::Click {
+        let ask = Ask {
             id,
             at,
             process,

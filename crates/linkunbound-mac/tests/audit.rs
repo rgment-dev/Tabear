@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-const AUDITED: [&str; 10] = [
+const AUDITED: [&str; 11] = [
     "access.rs",
     "events.rs",
     "eyes.rs",
@@ -12,6 +12,7 @@ const AUDITED: [&str; 10] = [
     "registration.rs",
     "startup.rs",
     "tap.rs",
+    "waking.rs",
 ];
 
 /// Split so this file does not match its own search.
