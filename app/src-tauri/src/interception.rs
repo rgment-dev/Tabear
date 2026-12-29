@@ -405,8 +405,12 @@ mod tests {
 
     #[test]
     fn an_app_that_would_be_refused_is_never_looked_at() {
+        let exe = match Os::here() {
+            Some(Os::Macos) => "/Applications/MyBrowser.app".to_owned(),
+            _ => app("mybrowser"),
+        };
         let browsers = [Browser {
-            exe: app("mybrowser"),
+            exe,
             ..Default::default()
         }];
         let fresh = || draft("Fresh", "fresh");
