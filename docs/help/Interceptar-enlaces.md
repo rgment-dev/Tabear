@@ -59,7 +59,7 @@ Si no se puede agregar, el formulario dice por qué:
 
 ## En una terminal
 
-En Windows también sirve en la terminal de una app marcada, como la de Orca. Haz clic en un enlace y sale a tu navegador predeterminado: si es TaBear, se abre TaBear.
+También sirve en la terminal de una app marcada, como la de Orca. Haz clic en un enlace y sale a tu navegador predeterminado: si es TaBear, se abre TaBear.
 
 TaBear no lee la terminal, así que no sabe a dónde va cada enlace. Por eso salen todos, también los de `localhost`, y la terminal sigue como siempre en las apps con **Con comodín** o **Regex**. En Orca ya no sale el menú del enlace, y la ruta de un archivo se abre directo.
 
@@ -82,10 +82,9 @@ Son cosas distintas. Aquí eliges en qué apps TaBear recibe tus clics. En [[Reg
 
 ## Lo que no puede interceptar
 
-- En Mac, los enlaces dentro de una terminal.
 - Los enlaces que tocas con el dedo o con un lápiz.
 - Las aplicaciones abiertas como administrador, en Windows.
-- En Mac, a veces, el primer enlace de una app recién abierta. El siguiente ya llega a TaBear.
+- En Mac, a veces, los primeros clics en una app recién abierta. Al poco rato ya llegan a TaBear.
 - Los enlaces que Windows manda directo a Edge. Consulta [[Solución de problemas|Solución-de-problemas#teams-u-outlook-abren-edge]].
 
 ## Tu privacidad

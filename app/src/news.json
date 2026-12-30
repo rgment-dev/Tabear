@@ -8,7 +8,7 @@
     "es": [
       {
         "title": "Un clic, también en la terminal",
-        "said": "en Windows, los enlaces que ves en la terminal de apps como Orca ya salen a tu navegador predeterminado con un clic normal. Si es TaBear, eliges ahí con qué abrirlos. Solo pasa en las apps que marcaste en «Interceptar enlaces», y no tienes que encender nada más."
+        "said": "los enlaces que ves en la terminal de apps como Orca ya salen a tu navegador predeterminado con un clic normal. Si es TaBear, eliges ahí con qué abrirlos. Solo pasa en las apps que marcaste en «Interceptar enlaces», y no tienes que encender nada más."
       },
       {
         "title": "Tu terminal sigue siendo tuya",
@@ -18,7 +18,7 @@
     "en": [
       {
         "title": "One click, in the terminal too",
-        "said": "On Windows, the links you see in the terminal of apps like Orca now go to your default browser with a normal click. If that is TaBear, you pick there what opens them. It only happens in the apps you ticked in Intercept links, and there is nothing else to turn on."
+        "said": "The links you see in the terminal of apps like Orca now go to your default browser with a normal click. If that is TaBear, you pick there what opens them. It only happens in the apps you ticked in Intercept links, and there is nothing else to turn on."
       },
       {
         "title": "Your terminal is still yours",
