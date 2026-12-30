@@ -77,7 +77,7 @@ They're different things. Here you pick the apps where TaBear gets your clicks. 
 
 ## If something bothers you
 
-- **A pause**: right-click the tray icon, or the menu bar one on a Mac › **Pause Intercept links**. It lasts until you resume it or restart TaBear.
+- **A pause**: right-click the tray icon, or the menu bar one on a Mac › **Pause Intercept links**. It lasts until you resume it, hide the icon or restart TaBear. With the icon hidden, turn **Intercept links** off under **Settings › Defaults** instead.
 - **A slow app**: if it doesn't answer several clicks in a row in time, TaBear lets it go and tells you. It opens its own links again. To try again, pause and resume.
 
 ## What it can't intercept

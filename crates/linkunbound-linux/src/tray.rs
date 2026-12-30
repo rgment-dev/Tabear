@@ -3,7 +3,7 @@
 use std::sync::mpsc::{self, Receiver, Sender};
 
 use ksni::menu::{MenuItem, StandardItem};
-use ksni::{Icon, Status, ToolTip, TrayMethods as _};
+use ksni::{Handle, Icon, Status, ToolTip, TrayMethods as _};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::portal;
@@ -35,7 +35,8 @@ impl Host {
         portal::run(move || serve(item, inbox)).then_some(Self { orders, chosen })
     }
 
-    /// The protocol cannot hide an item, so a hidden one is `Passive`, which hosts tuck away.
+    /// The protocol cannot hide an item, and hosts only tuck a `Passive` one away, so a hidden
+    /// one is taken off the bus.
     pub fn set_visible(&self, visible: bool) {
         let _ = self.orders.send(Order::Show(visible));
     }
@@ -53,22 +54,43 @@ impl Host {
 }
 
 /// Waits for a missing watcher: at login the resident may beat Ubuntu's AppIndicator extension.
-async fn serve(item: Item, mut orders: UnboundedReceiver<Order>) {
-    let Ok(handle) = item.assume_sni_available(true).spawn().await else {
-        return;
-    };
+async fn serve(mut item: Item, mut orders: UnboundedReceiver<Order>) {
+    let mut shown: Option<Handle<Item>> = None;
     while let Some(order) = orders.recv().await {
-        if handle.update(|item| item.obey(order)).await.is_none() {
-            return;
+        match order {
+            Order::Show(true) if shown.is_none() => {
+                shown = item.clone().assume_sni_available(true).spawn().await.ok();
+            }
+            Order::Show(true) => {}
+            Order::Show(false) => take_down(shown.take()).await,
+            Order::Relabel { settings, quit } => {
+                item.relabel(settings, quit);
+                if let Some(handle) = &shown {
+                    let (settings, quit) = (item.settings.clone(), item.quit.clone());
+                    if handle
+                        .update(|item| item.relabel(settings, quit))
+                        .await
+                        .is_none()
+                    {
+                        shown = None;
+                    }
+                }
+            }
         }
     }
-    handle.shutdown().await;
+    take_down(shown).await;
 }
 
+async fn take_down(shown: Option<Handle<Item>>) {
+    if let Some(handle) = shown {
+        handle.shutdown().await;
+    }
+}
+
+#[derive(Clone)]
 struct Item {
     settings: String,
     quit: String,
-    visible: bool,
     pictures: Vec<Icon>,
     chosen: Sender<Chosen>,
 }
@@ -90,20 +112,14 @@ impl Item {
         Some(Self {
             settings: settings.to_owned(),
             quit: quit.to_owned(),
-            visible: true,
             pictures,
             chosen,
         })
     }
 
-    fn obey(&mut self, order: Order) {
-        match order {
-            Order::Show(visible) => self.visible = visible,
-            Order::Relabel { settings, quit } => {
-                self.settings = settings;
-                self.quit = quit;
-            }
-        }
+    fn relabel(&mut self, settings: String, quit: String) {
+        self.settings = settings;
+        self.quit = quit;
     }
 
     /// The host's token is only readable inside the event, so it is kept before the resident
@@ -128,11 +144,7 @@ impl ksni::Tray for Item {
     }
 
     fn status(&self) -> Status {
-        if self.visible {
-            Status::Active
-        } else {
-            Status::Passive
-        }
+        Status::Active
     }
 
     /// No `icon_name`: hosts would prefer it, and the packages install no size between 32 and 128.
@@ -206,7 +218,6 @@ mod tests {
         let item = Item {
             settings: "Settings".to_owned(),
             quit: "Quit".to_owned(),
-            visible: true,
             pictures: vec![argb((1, 1, &[1, 2, 3, 4])).unwrap()],
             chosen: heard,
         };
@@ -275,22 +286,9 @@ mod tests {
     }
 
     #[test]
-    fn hiding_makes_the_item_passive_and_showing_makes_it_active() {
-        let (mut item, _chosen) = item();
-        assert_eq!(item.status(), Status::Active);
-        item.obey(Order::Show(false));
-        assert_eq!(item.status(), Status::Passive);
-        item.obey(Order::Show(true));
-        assert_eq!(item.status(), Status::Active);
-    }
-
-    #[test]
     fn relabelling_changes_the_menu_and_escapes_underscores() {
         let (mut item, _chosen) = item();
-        item.obey(Order::Relabel {
-            settings: "_Ajustes".to_owned(),
-            quit: "Sa_lir".to_owned(),
-        });
+        item.relabel("_Ajustes".to_owned(), "Sa_lir".to_owned());
         let menu = item.menu();
         assert_eq!(standard(item.menu(), 0).label, "__Ajustes");
         assert_eq!(standard(menu, 2).label, "Sa__lir");

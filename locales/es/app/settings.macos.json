@@ -10,6 +10,7 @@
   "chooseGo": "Abrir Ajustes del Sistema",
   "browsersNone": "macOS no reporta ningún navegador instalado.",
   "startupWindows": "Desactivado desde Ajustes del Sistema > General > Ítems de inicio",
+  "trayTitle": "Ocultar el icono de la barra de menús",
   "unregisterTitle": "Dejar de ser el navegador predeterminado",
   "unregisterNote": "Los enlaces vuelven al navegador que los abría antes",
   "unregisterBody": "macOS te pedirá confirmación. Podrás volver a elegir TaBear en Predeterminadas.",

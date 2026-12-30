@@ -796,6 +796,20 @@ mod tests {
     }
 
     #[test]
+    fn a_tray_hidden_in_1_x_is_shown_again() {
+        let dir = scratch("legacy-hide-tray");
+        fs::create_dir_all(&dir).expect("a place to put them");
+        fs::write(dir.join("hide_tray"), "1").expect("written");
+        fs::write(dir.join("theme"), "dark").expect("written");
+
+        let read = Store::at(&dir).prefs();
+        assert!(!read.tray_hidden);
+        assert_eq!(read.theme, crate::Theme::Dark);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn a_file_saved_with_a_byte_order_mark_is_still_read() {
         let dir = scratch("bom");
         fs::create_dir_all(&dir).expect("should create");

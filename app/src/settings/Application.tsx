@@ -38,6 +38,7 @@ type Preferences = {
   /// The choice: the code of a file in `locales/`, or `system`. Left out, `locale` decides.
   language?: string | null;
   shortcut: string | null;
+  tray_hidden: boolean;
   notify_on_rule: boolean;
   looks_for_updates: boolean;
   updates_automatically?: boolean | null;
@@ -127,7 +128,8 @@ function heldAsOf(settings: Settings, settling: number): string | null {
 }
 
 /// What was asked for and refused: its line says why.
-type Spot = "language" | "startup" | "shortcut" | "notify" | "looks" | "automatic" | "source";
+type Spot =
+  "language" | "startup" | "shortcut" | "tray" | "notify" | "looks" | "automatic" | "source";
 
 function ShortcutLine({
   state,
@@ -375,6 +377,21 @@ export default function Application({
             apply={(patch) => apply("shortcut", patch)}
             askAgain={confirmShortcut}
           />
+          <Line title={t("trayTitle")} note={t("trayNote")} refusal={refusalAt("tray")}>
+            <Switch
+              on={prefs.tray_hidden}
+              label={t("trayTitle")}
+              describedBy={refusalAt("tray")?.id}
+              onChange={(tray_hidden) => apply("tray", { tray_hidden })}
+            />
+          </Line>
+          {prefs.tray_hidden && (
+            <Line title={t("quitTitle")}>
+              <Button small onClick={() => void invoke("app_quit").catch(noop)}>
+                {t("quitButton")}
+              </Button>
+            </Line>
+          )}
           <Line title={t("notifyTitle")} note={t("notifyNote")} refusal={refusalAt("notify")}>
             <Switch
               on={prefs.notify_on_rule}

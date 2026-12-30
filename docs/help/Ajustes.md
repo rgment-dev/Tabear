@@ -1,6 +1,6 @@
 # Ajustes
 
-Abre la ventana de ajustes con doble clic en el ícono de la bandeja (o de la barra de menús), con **clic derecho › Ajustes**, o con el atajo global **`Alt+Shift+L`**. En Linux basta un clic en el ícono de la bandeja, y abrir TaBear desde la lista de apps hace lo mismo. Tiene seis páginas y **Acerca de**, al pie de la barra lateral, y abre en **Navegadores**.
+Abre la ventana de ajustes con doble clic en el ícono de la bandeja (o de la barra de menús), con **clic derecho › Ajustes**, o con el atajo global **`Alt+Shift+L`**. En Linux basta un clic en el ícono de la bandeja, y abrir TaBear otra vez desde tus aplicaciones hace lo mismo en cualquier sistema. Tiene seis páginas y **Acerca de**, al pie de la barra lateral, y abre en **Navegadores**.
 
 <p align="center">
   <picture>
@@ -81,6 +81,7 @@ Una vista previa del selector, con tus propios navegadores, queda siempre a la v
 | General | **Idioma de la aplicación** | Automático, Español, Inglés |
 | | **Iniciar con el sistema** | El primer enlace de cada sesión se abre al instante. En Windows también se puede desactivar en Configuración › Aplicaciones › Inicio; en Mac, en Ajustes del Sistema › General › Ítems de inicio. En Linux pasa por el portal Background de tu escritorio donde lo ofrece, que puede pedirte confirmarlo, o si no por una entrada en `~/.config/autostart/`; las aplicaciones de inicio de tu escritorio lo muestran |
 | | **Atajo para abrir los ajustes** | Presiona el botón y luego la combinación que quieras; `Esc` o `Tab` lo dejan como estaba. **Quitar** lo desactiva. Si otra aplicación ya la usa, te avisa. En Linux con Wayland lo guarda tu escritorio y te pide confirmarlo, y la página muestra la combinación que dejó. Consulta [Solución de problemas](Solución-de-problemas#linux) |
+| | **Ocultar el icono de la bandeja** (en Mac, **Ocultar el icono de la barra de menús**) | Viene apagado. TaBear sigue funcionando sin él: ábrelo otra vez desde tus aplicaciones para volver aquí. Mientras está oculto, **Salir** queda justo debajo. Si Interceptar enlaces estaba en pausa, al ocultarlo se reanuda |
 | | **Avisar cuando una regla abre sin preguntar** | El aviso breve con *Deshacer*. Consulta [[Reglas|Reglas#cuando-una-regla-decide]] |
 | Actualizaciones | **Buscar versiones nuevas en segundo plano** | Cada seis horas, sin abrir esta ventana. Consulta [[Actualizaciones]] |
 | | **Instalarlas solas** | En una copia que se actualiza a sí misma: cuando el selector no está a la vista; TaBear se reinicia solo. Necesita la búsqueda en segundo plano |

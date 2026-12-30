@@ -28,6 +28,7 @@ const PREFS = {
   locale: "system" as "system" | "spanish" | "english",
   language: undefined as string | undefined,
   shortcut: "Alt+Shift+L" as string | null,
+  tray_hidden: false,
   notify_on_rule: true,
   looks_for_updates: true,
 };
@@ -100,11 +101,11 @@ describe("on a Mac", () => {
     });
   });
 
-  /// The menu bar icon is the only way back to the picker once the Dock icon is gone with it,
-  /// so a Mac never offers to hide it.
-  it("never offers to hide the menu bar icon", async () => {
+  it("offers to hide the icon in its menu bar's words", async () => {
     mount();
-    await screen.findByRole("combobox", { name: "Idioma de la aplicación" });
+    expect(
+      await screen.findByRole("switch", { name: "Ocultar el icono de la barra de menús" }),
+    ).not.toBeChecked();
     expect(screen.queryByRole("switch", { name: "Ocultar el icono de la bandeja" })).toBeNull();
   });
 });
@@ -206,6 +207,38 @@ describe("application settings", () => {
 
   /// The resident asks the feed on its own; the switch is the one way to say not to, and it has
   /// to read back what is in force.
+  it("shows the tray icon as it comes, with no way out offered here", async () => {
+    mount();
+    expect(
+      await screen.findByRole("switch", { name: "Ocultar el icono de la bandeja" }),
+    ).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: "Salir" })).toBeNull();
+  });
+
+  it.each([["Alt+Shift+L"], [null]])(
+    "hides the tray icon and keeps everything else, with the shortcut at %s",
+    async (shortcut) => {
+      answers({ ...PREFS, shortcut });
+      mount();
+      await userEvent.click(
+        await screen.findByRole("switch", { name: "Ocultar el icono de la bandeja" }),
+      );
+      expect(invoke).toHaveBeenLastCalledWith("prefs_set", {
+        prefs: { ...PREFS, shortcut, tray_hidden: true },
+      });
+    },
+  );
+
+  it("offers to quit while the tray icon is hidden", async () => {
+    answers({ ...PREFS, tray_hidden: true });
+    mount();
+    expect(
+      await screen.findByRole("switch", { name: "Ocultar el icono de la bandeja" }),
+    ).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Salir" }));
+    expect(invoke).toHaveBeenLastCalledWith("app_quit");
+  });
+
   it("lets the background look for releases be turned off", async () => {
     mount();
     const look = await screen.findByRole("switch", {
@@ -673,6 +706,7 @@ describe("a refusal", () => {
   });
 
   it.each([
+    ["Ocultar el icono de la bandeja", "prefs_set"],
     ["Avisar cuando una regla abre sin preguntar", "prefs_set"],
     ["Buscar versiones nuevas en segundo plano", "prefs_set"],
     ["Instalar las actualizaciones solas", "updates_automatically_set"],
@@ -729,7 +763,7 @@ describe("the two sections", () => {
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(2);
     expect(within(general).getByRole("combobox")).toBeInTheDocument();
     expect(within(general).getByRole("button", { name: "Alt+Shift+L" })).toBeInTheDocument();
-    expect(within(general).getAllByRole("switch")).toHaveLength(2);
+    expect(within(general).getAllByRole("switch")).toHaveLength(3);
     expect(within(updates).getAllByRole("switch")).toHaveLength(2);
     expect(within(updates).getByRole("textbox")).toBeInTheDocument();
   });

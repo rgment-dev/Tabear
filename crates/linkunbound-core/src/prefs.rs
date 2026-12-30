@@ -168,6 +168,9 @@ pub struct Preferences {
     /// having chosen: an absent field falls back to the default combination.
     #[serde(default = "default_shortcut")]
     pub shortcut: Option<String>,
+    /// Not `hide_tray`: 1.x and an early 2.0 wrote that one, and it must hide nothing now.
+    #[serde(default)]
+    pub tray_hidden: bool,
     #[serde(default = "yes")]
     pub notify_on_rule: bool,
     /// Carried from 1.x so somebody who read the Edge notice once is not told again.
@@ -229,6 +232,7 @@ impl Default for Preferences {
             theme: Theme::default(),
             locale: Locale::default(),
             shortcut: default_shortcut(),
+            tray_hidden: false,
             notify_on_rule: true,
             edge_warning_dismissed: false,
             picker_style: PickerStyle::default(),
@@ -526,6 +530,35 @@ mod tests {
     fn turning_the_shortcut_off_is_kept_as_off() {
         let p: Preferences = serde_json::from_str(r#"{"shortcut": null}"#).unwrap();
         assert!(p.shortcut.is_none());
+    }
+
+    #[test]
+    fn a_file_from_before_the_tray_could_be_hidden_shows_it() {
+        let old: Preferences = serde_json::from_str(r#"{"theme": "dark"}"#).unwrap();
+        assert!(!old.tray_hidden);
+    }
+
+    #[test]
+    fn what_an_older_build_wrote_to_hide_the_tray_hides_nothing_and_keeps_the_rest() {
+        let old: Preferences =
+            serde_json::from_str(r#"{"hide_tray": true, "theme": "dark", "shortcut": null}"#)
+                .unwrap();
+        assert!(!old.tray_hidden);
+        assert_eq!(old.theme, Theme::Dark);
+        assert_eq!(old.shortcut, None);
+    }
+
+    #[test]
+    fn a_hidden_tray_survives_a_round_trip() {
+        let hidden = Preferences {
+            tray_hidden: true,
+            ..Preferences::default()
+        };
+        let written = serde_json::to_string(&hidden).unwrap();
+        assert!(written.contains(r#""tray_hidden":true"#), "{written}");
+        assert!(!written.contains("hide_tray"), "{written}");
+        let back: Preferences = serde_json::from_str(&written).unwrap();
+        assert_eq!(back, hidden);
     }
 
     #[test]

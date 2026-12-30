@@ -30,6 +30,7 @@ pub trait Tray {
 }
 
 pub trait TrayHost {
+    /// The host comes with no icon on screen: a hidden one must not flash at start.
     fn show(&self, visible: bool);
 
     fn relabel(&self, words: &Strings);

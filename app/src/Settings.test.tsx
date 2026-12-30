@@ -47,6 +47,7 @@ const PREFS = {
     theme: "system",
     locale: "system",
     shortcut: "Alt+Shift+L",
+    tray_hidden: false,
     notify_on_rule: true,
     picker_style: "classic",
     looks_for_updates: true,
