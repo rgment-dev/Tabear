@@ -521,11 +521,11 @@ also under About → Licence texts.
 | `yeslogic-fontconfig-sys` | 6.0.2 | MIT |
 | `yoke` | 0.8.4 | Unicode-3.0 |
 | `zbus_names` | 4.3.5 | MIT |
-| `zbus_utils` | 6.2.0 | MIT |
+| `zbus_utils` | 6.2.1 | MIT |
 | `zbus_xml` | 5.2.1 | MIT |
 | `zbus-lockstep` | 0.5.2 | MIT |
-| `zbus` | 5.19.1 | MIT |
-| `zbus` | 6.9.0 | MIT |
+| `zbus` | 5.19.2 | MIT |
+| `zbus` | 6.11.0 | MIT |
 | `zcheapstr` | 1.4.0 | MIT |
 | `zeno` | 0.3.3 | Apache-2.0 OR MIT |
 | `zerocopy` | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT |
@@ -534,12 +534,12 @@ also under About → Licence texts.
 | `zerotrie` | 0.2.5 | Unicode-3.0 |
 | `zerovec` | 0.11.9 | Unicode-3.0 |
 | `zmij` | 1.0.23 | MIT |
-| `zocket` | 0.2.3 | MIT |
-| `zruntime` | 0.2.5 | MIT |
+| `zocket` | 0.3.0 | MIT |
+| `zruntime` | 0.3.1 | MIT |
 | `zune-core` | 0.5.5 | MIT OR Apache-2.0 OR Zlib |
 | `zune-jpeg` | 0.5.17 | MIT OR Apache-2.0 OR Zlib |
-| `zvariant_utils` | 4.2.0 | MIT |
-| `zvariant` | 5.15.1 | MIT |
+| `zvariant_utils` | 4.2.1 | MIT |
+| `zvariant` | 5.15.2 | MIT |
 
 ## Drawn into the window
 
