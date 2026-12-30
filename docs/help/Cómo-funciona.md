@@ -45,10 +45,10 @@ TaBear son dos programas pequeños que se instalan juntos:
 
 | Parte | Qué hace | Cuándo funciona |
 | :-- | :-- | :-- |
-| **El residente** | Recibe los enlaces, muestra el selector y el aviso, y es dueño del ícono de la bandeja o de la barra de menús | Siempre, en silencio. Está escrito en Rust y dibujado con Slint para que sea liviano y el selector se abra al instante |
+| **El residente** | Recibe los enlaces, muestra el selector y el aviso, y es dueño del ícono de la bandeja o de la barra de menús, salvo que lo ocultes | Siempre, en silencio. Está escrito en Rust y dibujado con Slint para que sea liviano y el selector se abra al instante |
 | **La ventana de ajustes** | Reglas, navegadores, preferencias, registro, actualizaciones, el informe de diagnóstico | Solo cuando la abres. Está hecha con Tauri y React |
 
-Cerrar la ventana de ajustes libera su memoria; el residente sigue trabajando. Solo **Salir** en el menú de la bandeja lo detiene.
+Cerrar la ventana de ajustes libera su memoria; el residente sigue trabajando. Solo **Salir** lo detiene: está en el menú del ícono o, con el ícono oculto, en **Ajustes › Aplicación**.
 
 ## Las apps con navegador propio
 

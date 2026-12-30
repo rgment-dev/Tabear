@@ -45,10 +45,10 @@ TaBear is two small programs installed together:
 
 | Part | What it does | When it runs |
 | :-- | :-- | :-- |
-| **The resident** | Receives links, shows the picker and the notice, owns the tray or menu bar icon | All the time, quietly. It's written in Rust and drawn with Slint so it stays light and the picker opens instantly |
+| **The resident** | Receives links, shows the picker and the notice, owns the tray or menu bar icon, unless you hide it | All the time, quietly. It's written in Rust and drawn with Slint so it stays light and the picker opens instantly |
 | **The settings window** | Rules, browsers, preferences, registration, updates, the diagnostic report | Only when you open it. It's built with Tauri and React |
 
-Closing the settings window frees its memory; the resident keeps working. Only **Exit** in the tray menu stops it.
+Closing the settings window frees its memory; the resident keeps working. Only **Exit** stops it: it's in the icon's menu or, with the icon hidden, under **Settings › Application**.
 
 ## Apps with their own browser
 

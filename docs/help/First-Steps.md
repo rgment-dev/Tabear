@@ -51,6 +51,8 @@ TaBear runs in the background, in the **system tray** on Windows and Linux and t
 - **Right-click › Exit** stops it. Closing the settings window does *not* stop it: the part that receives links keeps running.
 - The global shortcut **`Alt+Shift+L`** (on a Mac, `⌥⇧L`) opens Settings from anywhere. On Linux with Wayland your desktop asks you to confirm it first. You can change it under [[Settings|Settings#application]].
 
+Don't want the icon there? Turn on **Hide the tray icon** (on a Mac, **Hide the menu bar icon**) under **Settings › Application**. TaBear keeps working, and opening it again from your apps brings up Settings, where **Exit** is then.
+
 On Windows, a new tray icon starts in the hidden area behind the **`^`** arrow at the right of the taskbar. Drag it onto the bar, or turn it on under Windows Settings › Personalization › Taskbar › Other system tray icons.
 
 On Linux, a click on the icon opens Settings. GNOME shows the icon only with the AppIndicator extension, which Ubuntu brings turned on; without it, open TaBear from the app list. See [[Troubleshooting|Troubleshooting#linux]].

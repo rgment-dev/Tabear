@@ -10,6 +10,7 @@
   "chooseGo": "Open System Settings",
   "browsersNone": "macOS reports no installed browser.",
   "startupWindows": "Turned off in System Settings > General > Login Items",
+  "trayTitle": "Hide the menu bar icon",
   "unregisterTitle": "Stop being the default browser",
   "unregisterNote": "Links go back to the browser that opened them before",
   "unregisterBody": "macOS will ask you to confirm. You can pick TaBear again under Defaults.",

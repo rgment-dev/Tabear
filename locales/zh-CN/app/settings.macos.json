@@ -10,6 +10,7 @@
   "chooseGo": "打开系统设置",
   "browsersNone": "macOS 报告没有已安装的浏览器。",
   "startupWindows": "已在系统设置 > 通用 > 登录项中关闭",
+  "trayTitle": "隐藏菜单栏图标",
   "unregisterTitle": "停止作为默认浏览器",
   "unregisterNote": "链接将交还给之前打开它们的浏览器",
   "unregisterBody": "macOS 会要求你确认。你可以在“默认应用”中重新选择 TaBear。",

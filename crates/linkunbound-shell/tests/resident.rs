@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 use linkunbound_core::{
     Browser, BrowserConfig, Profile, Rule, RuleSet, Scope, Store, Target, split_args,
 };
+use linkunbound_shell::platform::{Channel as _, Current};
 
 const FAKE: &str = "fake";
 const ON_WINDOWS: bool = cfg!(windows);
@@ -1347,4 +1348,24 @@ fn a_screen_reader_finds_the_browsers_of_the_picker_and_follows_the_arrows() {
             "the picker held the front and the focus did not follow, {what} is not {name}:\n{output}"
         );
     }
+}
+
+#[test]
+fn a_resident_told_to_quit_through_its_socket_leaves_by_itself() {
+    let mut world = Sandbox::new();
+    world.configure(
+        browser(Vec::new(), Vec::new()),
+        vec![rule_for("example.com", None, false)],
+    );
+    world.start_resident(&["https://example.com/"]);
+    world.launches(1);
+
+    assert!(Current.hand_over_at(&world.socket(), linkunbound_core::QUIT));
+
+    let deadline = Instant::now() + GIVE_UP_AFTER;
+    while world.resident_is_alive() {
+        assert!(Instant::now() < deadline, "the resident never left");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(world.launches(1).len(), 1, "the word is no link");
 }

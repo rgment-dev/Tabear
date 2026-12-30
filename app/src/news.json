@@ -13,6 +13,10 @@
       {
         "title": "Tu terminal sigue siendo tuya",
         "said": "TaBear no lee lo que hay en ella. Seleccionar texto, arrastrar y el clic derecho funcionan como siempre."
+      },
+      {
+        "title": "Oculta el icono si no lo usas",
+        "said": "en Ajustes, Aplicación, puedes quitarlo de la bandeja o de la barra de menús. Para volver a Ajustes, abre TaBear desde tus aplicaciones."
       }
     ],
     "en": [
@@ -23,6 +27,10 @@
       {
         "title": "Your terminal is still yours",
         "said": "TaBear does not read what is in it. Selecting text, dragging and right-clicking work as always."
+      },
+      {
+        "title": "Hide the icon if you do not use it",
+        "said": "In Settings, Application, you can take it off the tray or the menu bar. To get back to Settings, open TaBear from your apps."
       }
     ]
   },

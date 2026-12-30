@@ -8,7 +8,7 @@ pub const SETTINGS: &str = "linkunbound-settings";
 pub const PREVIEW: &str = "--preview";
 /// What the resident hands settings to open it on the browsers, to add one.
 pub const BROWSERS: &str = "--browsers";
-/// What the resident hands settings when it quits, so no window is left behind it.
+/// What the resident and settings hand each other on quitting, so neither is left behind.
 pub const QUIT: &str = "--quit";
 /// What the resident hands settings with the leave to come to the front it was given: the
 /// single-instance hand-over carries the arguments, never the environment.

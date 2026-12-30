@@ -338,9 +338,10 @@ impl Ui {
         paint(&self.picker, &self.notice, light);
         look::obey(&self.picker, &self.notice, prefs);
         if let Some(tray) = self.tray.as_ref() {
-            tray.show(true);
+            tray.show(!prefs.tray_hidden);
             tray.relabel(&self.words.get());
         }
+        taken::keep_the_pause_in_reach(self, prefs.tray_hidden);
         self.hold(prefs.shortcut.as_deref());
     }
 
@@ -718,8 +719,7 @@ fn main() -> Result<(), slint::PlatformError> {
         clicks_seen: Cell::default(),
         launch_decided: Cell::new(false),
     });
-    // Applied here rather than only on a later change: the tray was built
-    // visible and the theme never left settings at all.
+    // The tray waits to be told whether it shows, and the theme never left settings at all.
     state.obey(&store().prefs());
     notice::after_the_bear(&state);
     if stays {
