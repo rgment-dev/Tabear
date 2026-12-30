@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use linkunbound_core::intercept::interface_of;
+use linkunbound_core::intercept::{interface_of, is_terminal, terminal_is_on_a_link};
 
 const DEEPEST: usize = 80;
 /// The page of an app is a few steps from its window; past this many it has none of its own.
@@ -12,6 +12,8 @@ const ROUNDING: f64 = 2.0;
 /// What one thing on the screen is, and what holds it: nothing of what it says.
 pub struct Read<E> {
     pub role: String,
+    /// The names the page gives it, for its looks.
+    pub classes: Vec<String>,
     pub holder: Option<E>,
 }
 
@@ -35,10 +37,37 @@ pub trait Element: Sized {
     fn size(&self) -> Option<Size>;
 }
 
+/// Whether what was found is a link a terminal paints, told on the way up to the terminal.
+#[derive(Default)]
+struct Painted {
+    over_a_link: bool,
+    in_a_terminal: Option<bool>,
+}
+
+impl Painted {
+    fn is_told_by(&mut self, classes: &[String]) -> bool {
+        if self.in_a_terminal.is_some() {
+            return false;
+        }
+        let classes: Vec<&str> = classes.iter().map(String::as_str).collect();
+        self.over_a_link |= terminal_is_on_a_link(&classes);
+        self.in_a_terminal = is_terminal(&classes);
+        self.over_a_link && self.in_a_terminal == Some(true)
+    }
+}
+
+/// `Debug` only in the tests: the address must not find its way into a log or a panic message.
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+pub enum Goes {
+    To(String),
+    /// A terminal paints its links: that there is one is known, and where it leads is not.
+    WhereTheTerminalSays,
+}
+
 /// The page a link belongs to, and where the link goes.
 pub struct Link<E> {
     pub page: String,
-    pub url: String,
+    pub goes: Goes,
     pub document: E,
 }
 
@@ -46,25 +75,29 @@ pub struct Link<E> {
 /// click moves the caret.
 pub fn link_around<E: Element>(found: E, too_late: impl Fn() -> bool) -> Option<Link<E>> {
     let mut here = found;
-    let mut url = None;
+    let mut goes = None;
+    let mut painted = Painted::default();
     for _ in 0..DEEPEST {
         if too_late() {
             return None;
         }
         let read = here.read()?;
         match read.role.as_str() {
-            "AXLink" if url.is_none() => url = Some(here.address()?),
+            "AXLink" if goes.is_none() => goes = Some(Goes::To(here.address()?)),
             "AXTextArea" | "AXTextField" | "AXComboBox" => return None,
             "AXWebArea" => {
                 // Without a link below, whose page it is does not matter.
-                url.as_ref()?;
+                goes.as_ref()?;
                 if let Some(page) = here.address() {
-                    return url.map(|url| Link {
+                    return goes.map(|goes| Link {
                         page,
-                        url,
+                        goes,
                         document: here,
                     });
                 }
+            }
+            _ if goes.is_none() && painted.is_told_by(&read.classes) => {
+                goes = Some(Goes::WhereTheTerminalSays);
             }
             _ => {}
         }
@@ -148,6 +181,7 @@ mod tests {
     #[derive(Clone, Copy)]
     struct Node {
         role: &'static str,
+        classes: &'static [&'static str],
         address: Option<&'static str>,
         size: Option<Size>,
         readable: bool,
@@ -159,6 +193,10 @@ mod tests {
                 address: Some(address),
                 ..self
             }
+        }
+
+        fn classed(self, classes: &'static [&'static str]) -> Self {
+            Self { classes, ..self }
         }
 
         fn sized(self, width: f64, height: f64) -> Self {
@@ -179,6 +217,7 @@ mod tests {
     fn node(role: &'static str) -> Node {
         Node {
             role,
+            classes: &[],
             address: None,
             size: None,
             readable: true,
@@ -219,6 +258,7 @@ mod tests {
             };
             node.readable.then(|| Read {
                 role: node.role.to_owned(),
+                classes: node.classes.iter().map(ToString::to_string).collect(),
                 holder: above.map(|here| Self {
                     here,
                     ..self.clone()
@@ -269,13 +309,29 @@ mod tests {
         nodes
     }
 
-    fn found(nodes: &[Node]) -> Option<(String, String, usize)> {
+    fn found(nodes: &[Node]) -> Option<(String, Goes, usize)> {
         link_around(innermost_first(nodes), || false)
-            .map(|link| (link.page, link.url, link.document.here))
+            .map(|link| (link.page, link.goes, link.document.here))
     }
 
-    fn leads(page: &str, url: &str, document: usize) -> Option<(String, String, usize)> {
-        Some((page.to_owned(), url.to_owned(), document))
+    fn leads(page: &str, url: &str, document: usize) -> Option<(String, Goes, usize)> {
+        Some((page.to_owned(), Goes::To(url.to_owned()), document))
+    }
+
+    fn a_terminal_says(page: &str, document: usize) -> Option<(String, Goes, usize)> {
+        Some((page.to_owned(), Goes::WhereTheTerminalSays, document))
+    }
+
+    fn canvas() -> Node {
+        node("AXImage").classed(&["xterm-link-layer"])
+    }
+
+    fn screen_over_a_link() -> Node {
+        group().classed(&["xterm-screen", "xterm-cursor-pointer"])
+    }
+
+    fn terminal() -> Node {
+        group().classed(&["terminal", "xterm", "focus"])
     }
 
     #[test]
@@ -344,7 +400,7 @@ mod tests {
     #[test]
     fn an_address_is_asked_of_the_link_and_of_its_page_and_of_nothing_else() {
         let written = node("AXTextArea").at(OUTER);
-        let cases: [(&str, &[Node], &[usize]); 5] = [
+        let cases: [(&str, &[Node], &[usize]); 6] = [
             (
                 "a link",
                 &[text().at(OUTER), group().at(OUTER), link(), group(), page()],
@@ -354,6 +410,16 @@ mod tests {
             ("no link", &[text(), group(), page()], &[]),
             ("a text being written", &[text(), written, page()], &[]),
             ("a text inside a link", &[written, link(), page()], &[]),
+            (
+                "a terminal",
+                &[
+                    canvas().at(OUTER),
+                    screen_over_a_link().at(OUTER),
+                    terminal().at(OUTER),
+                    page(),
+                ],
+                &[3],
+            ),
         ];
         for (case, nodes, expected) in cases {
             let found = innermost_first(nodes);
@@ -361,6 +427,92 @@ mod tests {
             let _ = link_around(found, || false);
             assert_eq!(*asked.borrow(), expected, "{case}");
         }
+    }
+
+    #[test]
+    fn a_link_a_terminal_paints_is_told_with_the_page_that_holds_the_terminal() {
+        let cases: [(&str, &[Node], usize); 4] = [
+            (
+                "painted on a canvas",
+                &[canvas(), screen_over_a_link(), terminal(), page()],
+                3,
+            ),
+            (
+                "written in rows",
+                &[text(), group(), screen_over_a_link(), terminal(), page()],
+                4,
+            ),
+            (
+                "marked on the whole terminal",
+                &[
+                    canvas(),
+                    group().classed(&["xterm-screen"]),
+                    group().classed(&["terminal", "xterm", "xterm-cursor-pointer"]),
+                    page(),
+                ],
+                3,
+            ),
+            (
+                "on a page inside another",
+                &[
+                    canvas(),
+                    screen_over_a_link(),
+                    terminal(),
+                    page(),
+                    node("AXWebArea").at(OUTER),
+                ],
+                3,
+            ),
+        ];
+        for (case, nodes, document) in cases {
+            assert_eq!(found(nodes), a_terminal_says(PAGE, document), "{case}");
+        }
+    }
+
+    #[test]
+    fn a_terminal_with_the_pointer_on_no_link_is_let_be() {
+        let hand = group().classed(&["cursor-pointer", "xterm-cursor-pointer"]);
+        let card = group().classed(&["card", "xterm-hover"]);
+        let whole = group().classed(&["xterm", "xterm-cursor-pointer"]);
+        let cases: [(&str, &[Node]); 6] = [
+            (
+                "words",
+                &[
+                    canvas(),
+                    group().classed(&["xterm-screen"]),
+                    terminal(),
+                    page(),
+                ],
+            ),
+            ("the mark on something else", &[text(), hand, page()]),
+            (
+                "the mark on what holds the terminal",
+                &[canvas(), terminal(), hand, page()],
+            ),
+            ("what the app shows over it", &[text(), card, whole, page()]),
+            (
+                "where it is written",
+                &[
+                    node("AXTextField"),
+                    screen_over_a_link(),
+                    terminal(),
+                    page(),
+                ],
+            ),
+            (
+                "a terminal on no page",
+                &[canvas(), screen_over_a_link(), terminal(), node("AXWindow")],
+            ),
+        ];
+        for (case, nodes) in cases {
+            assert_eq!(found(nodes), None, "{case}");
+        }
+    }
+
+    #[test]
+    fn a_link_with_an_address_inside_a_terminal_goes_there() {
+        let nodes = [text(), link(), screen_over_a_link(), terminal(), page()];
+        assert_eq!(found(&nodes), leads(PAGE, URL, 4));
     }
 
     #[test]
@@ -511,6 +663,7 @@ mod tests {
             self.read.set(self.read.get() + 1);
             self.node.readable.then(|| Read {
                 role: self.node.role.to_owned(),
+                classes: Vec::new(),
                 holder: None,
             })
         }

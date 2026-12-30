@@ -28,7 +28,7 @@ use objc2_core_graphics::{
 use objc2_foundation::{NSInteger, NSPoint};
 
 use super::Heard;
-use super::eyes::{Ask, PATIENCE, answer_until_done, is_trusted};
+use super::eyes::{Ask, PATIENCE, Under, answer_until_done, is_trusted};
 
 /// How far a hand may shake and still click.
 const SLACK: Point = (4, 4);
@@ -132,7 +132,7 @@ struct Tap {
     watched: Watched,
     heard: Box<dyn Fn(Heard)>,
     ask: Sender<Ask>,
-    answers: Receiver<(u32, Option<String>)>,
+    answers: Receiver<(u32, Option<Under>)>,
     started: Instant,
     double: u32,
     port: OnceCell<CFRetained<CFMachPort>>,
@@ -279,7 +279,7 @@ impl Tap {
         match kind {
             CGEventType::LeftMouseDown => self.pressed(event),
             CGEventType::LeftMouseDragged => self.dragged(stream, event),
-            CGEventType::LeftMouseUp => self.released(),
+            CGEventType::LeftMouseUp => self.released(stream, event),
             _ => false,
         }
     }
@@ -315,9 +315,7 @@ impl Tap {
         }
         // An event goes to the active app even when it falls on the window of another, which only
         // comes to the front.
-        let front =
-            CGEvent::integer_value_field(Some(event), CGEventField::EventTargetUnixProcessID);
-        let Ok(front) = i32::try_from(front) else {
+        let Some(front) = target_of(event) else {
             return false;
         };
         let Some(bundle_id) = bundle_of(front) else {
@@ -329,19 +327,23 @@ impl Tap {
         if self.patience.borrow().is_out(&bundle_id) || !falls_on(at, front) {
             return false;
         }
-        let Some(answer) = self.link_under(at, front, app, began) else {
+        let Some(answer) = self.what_is_under(at, front, app, began) else {
             self.ran_late(app, &bundle_id);
             return false;
         };
         self.patience.borrow_mut().answered(&bundle_id);
-        answer.is_some_and(|url| self.hold(event, down, url, bundle_id))
+        answer.is_some_and(|under| self.hold(event, down, under, bundle_id))
     }
 
-    fn hold(&self, event: &CGEvent, down: Down, url: String, bundle_id: String) -> bool {
+    fn hold(&self, event: &CGEvent, down: Down, under: Under, bundle_id: String) -> bool {
         let Some(kept) = CGEvent::new_copy(Some(event)) else {
             return false;
         };
-        self.press.borrow_mut().hold(down, SLACK, url, bundle_id);
+        let mut press = self.press.borrow_mut();
+        match under {
+            Under::Link(url) => press.hold(down, SLACK, url, bundle_id),
+            Under::LinkInATerminal => press.hold_in_terminal(down, SLACK),
+        }
         self.kept.replace(Some(kept));
         true
     }
@@ -359,13 +361,12 @@ impl Tap {
         false
     }
 
-    fn released(&self) -> bool {
-        self.kept.take();
+    fn released(&self, stream: CGEventTapProxy, event: &CGEvent) -> bool {
+        let kept = self.kept.take();
         let released = self.press.borrow_mut().released(self.double);
         match released {
             Released::NotOurs => false,
             Released::SecondOfADouble => true,
-            Released::HandsOver { .. } => false,
             Released::Opens { url, program } => {
                 (self.heard)(Heard::Link {
                     url,
@@ -373,18 +374,29 @@ impl Tap {
                 });
                 true
             }
+            Released::HandsOver { .. } => {
+                let Some(kept) = kept else {
+                    return true;
+                };
+                if still_goes_there(&kept, event) {
+                    with_command(&kept);
+                    with_command(event);
+                }
+                unsafe { CGEvent::tap_post_event(stream, Some(&kept)) };
+                false
+            }
         }
     }
 
     /// The outer `None` is no answer in time; the inner one, no link there.
     #[allow(clippy::option_option)]
-    fn link_under(
+    fn what_is_under(
         &self,
         at: CGPoint,
         process: i32,
         app: &App,
         asked: Instant,
-    ) -> Option<Option<String>> {
+    ) -> Option<Option<Under>> {
         while self.answers.try_recv().is_ok() {}
         let id = self.clicks.get().wrapping_add(1);
         self.clicks.set(id);
@@ -398,9 +410,9 @@ impl Tap {
         self.ask.send(ask).ok()?;
         loop {
             let left = PATIENCE.saturating_sub(asked.elapsed());
-            let (of, link) = self.answers.recv_timeout(left).ok()?;
+            let (of, under) = self.answers.recv_timeout(left).ok()?;
             if of == id {
-                return Some(link);
+                return Some(under);
             }
         }
     }
@@ -410,6 +422,25 @@ impl Tap {
             (self.heard)(Heard::LetGo { app: app.clone() });
         }
     }
+}
+
+fn target_of(event: &CGEvent) -> Option<i32> {
+    let target = CGEvent::integer_value_field(Some(event), CGEventField::EventTargetUnixProcessID);
+    i32::try_from(target).ok()
+}
+
+/// Whether a press would still go to the app it was meant for, now that the release came: another
+/// may have come to the front meanwhile, and nobody ticked that one.
+fn still_goes_there(press: &CGEvent, release: &CGEvent) -> bool {
+    target_of(press).is_some_and(|app| {
+        target_of(release) == Some(app) && falls_on(CGEvent::location(Some(press)), app)
+    })
+}
+
+/// As if the person held the key down: no key is pressed, only this event says so.
+fn with_command(event: &CGEvent) {
+    let flags = CGEvent::flags(Some(event)) | CGEventFlags::MaskCommand;
+    CGEvent::set_flags(Some(event), flags);
 }
 
 fn the_button_is_down() -> bool {
@@ -484,6 +515,24 @@ mod tests {
     #[test]
     fn the_mark_of_the_tests_stands_for_a_person_only_in_their_build() {
         assert_eq!(by_a_person(512, TEST_MARK), cfg!(feature = "e2e-seam"));
+    }
+
+    #[test]
+    fn a_click_handed_over_says_command_and_what_it_said_before() {
+        let event = CGEvent::new_mouse_event(
+            None,
+            CGEventType::LeftMouseDown,
+            CGPoint::new(10.0, 20.0),
+            CGMouseButton::Left,
+        )
+        .unwrap();
+        CGEvent::set_flags(Some(&event), CGEventFlags::MaskAlphaShift);
+        with_command(&event);
+        assert_eq!(
+            CGEvent::flags(Some(&event)),
+            CGEventFlags::MaskAlphaShift | CGEventFlags::MaskCommand
+        );
+        assert_eq!(whole(CGEvent::location(Some(&event))), (10, 20));
     }
 
     #[test]
