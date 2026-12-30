@@ -45,18 +45,18 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CURSORINFO, CallNextHookEx, DispatchMessageW, EVENT_OBJECT_LOCATIONCHANGE,
-    EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, EnumChildWindows, EnumWindows, GA_ROOT,
-    GUI_INMENUMODE, GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO, GW_OWNER, GWL_EXSTYLE,
-    GetAncestor, GetClassNameW, GetClientRect, GetCursorInfo, GetForegroundWindow,
-    GetGUIThreadInfo, GetMessageW, GetShellWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW,
-    GetWindowTextLengthW, GetWindowThreadProcessId, HC_ACTION, HHOOK, IDC_HAND, IsHungAppWindow,
-    IsIconic, IsWindowVisible, LLMHF_INJECTED, LoadCursorW, MSG, MSLLHOOKSTRUCT, OBJID_WINDOW,
-    PM_NOREMOVE, PeekMessageW, PostMessageW, PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN,
-    SM_CYDRAG, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
-    SetForegroundWindow, SetWindowLongPtrW, SetWindowsHookExW, UnhookWindowsHookEx, WH_MOUSE_LL,
-    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
-    WM_QUIT, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT, WindowFromPoint,
+    CallNextHookEx, DispatchMessageW, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_DESKTOPSWITCH,
+    EVENT_SYSTEM_FOREGROUND, EnumChildWindows, EnumWindows, GA_ROOT, GUI_INMENUMODE,
+    GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO, GW_OWNER, GWL_EXSTYLE, GetAncestor,
+    GetClassNameW, GetClientRect, GetForegroundWindow, GetGUIThreadInfo, GetMessageW,
+    GetShellWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW, GetWindowTextLengthW,
+    GetWindowThreadProcessId, HC_ACTION, HHOOK, IsHungAppWindow, IsIconic, IsWindowVisible,
+    LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, OBJID_WINDOW, PM_NOREMOVE, PeekMessageW, PostMessageW,
+    PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG, SM_CYVIRTUALSCREEN,
+    SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetForegroundWindow, SetWindowLongPtrW,
+    SetWindowsHookExW, UnhookWindowsHookEx, WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT,
+    WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW,
+    WS_EX_TRANSPARENT, WindowFromPoint,
 };
 use windows::core::{BOOL, BSTR};
 
@@ -125,8 +125,6 @@ struct Click {
     at: Point,
     window: isize,
     process: u32,
-    /// The pointer says it is over something to click.
-    is_hand: bool,
     asked: Instant,
 }
 
@@ -303,18 +301,6 @@ fn a_menu_is_open() -> bool {
     let menus = GUI_INMENUMODE | GUI_POPUPMENUMODE | GUI_SYSTEMMENUMODE;
     unsafe { GetGUIThreadInfo(0, &raw mut front) }.is_ok()
         && ((front.flags & menus).0 != 0 || !front.hwndCapture.is_invalid())
-}
-
-/// What a terminal paints has no other sign of being a link.
-fn the_pointer_is_a_hand() -> bool {
-    let mut pointer = CURSORINFO {
-        cbSize: size_of::<CURSORINFO>() as u32,
-        ..Default::default()
-    };
-    unsafe {
-        GetCursorInfo(&raw mut pointer).is_ok()
-            && LoadCursorW(None, IDC_HAND).is_ok_and(|hand| hand == pointer.hCursor)
-    }
 }
 
 fn class_of(window: HWND) -> String {
@@ -594,7 +580,6 @@ impl Hook {
             at,
             window: under.window.0 as isize,
             process: under.process,
-            is_hand: the_pointer_is_a_hand(),
             asked,
         });
         self.ask.try_send(ask).ok()?;
@@ -904,7 +889,7 @@ impl Eyes {
     }
 
     /// What is at the point, once the answer has had time to be the right one.
-    fn settled_at(&self, at: Point, is_hand: bool) -> Option<IUIAutomationElement> {
+    fn settled_at(&self, at: Point) -> Option<IUIAutomationElement> {
         let point = POINT { x: at.0, y: at.1 };
         let look = || {
             let found = unsafe { self.asks.ElementFromPointBuildCache(point, &self.looks) }.ok()?;
@@ -914,11 +899,8 @@ impl Eyes {
         };
         let began = Instant::now();
         let (first, kind, bounds) = look()?;
-        // A hand over something the terminal does not own up to may be over a menu shown on top of it.
-        let is_its_own = with_classes(&first, |classes| {
-            terminal_is_on_a_link(classes) || (!is_hand && belongs_to_terminal(classes))
-        });
-        let settles = if is_a_block(kind) && !is_its_own {
+        // By then a terminal also says whether the pointer is over a link of its own.
+        let settles = if is_a_block(kind) && !with_classes(&first, belongs_to_terminal) {
             A_BLOCK_SETTLES_WITHIN
         } else {
             SETTLES_WITHIN
@@ -933,11 +915,12 @@ impl Eyes {
     }
 
     fn link_at(&self, click: &Click) -> Option<Link> {
-        let found = self.settled_at(click.at, click.is_hand)?;
+        let found = self.settled_at(click.at)?;
         let mut here = unsafe { found.BuildUpdatedCache(&self.reads) }.ok()?;
         let mut url = None;
         // A button an app puts inside its terminal is no part of what the terminal paints.
         let mut is_painted = true;
+        let mut is_on_a_link = false;
         for _ in 0..DEEPEST {
             // Something of another app may lie over the point without taking the click.
             if unsafe { here.CachedProcessId() }.ok()?.cast_unsigned() != click.process {
@@ -954,8 +937,9 @@ impl Eyes {
                 if kind == UIA_ButtonControlTypeId {
                     is_painted = false;
                 }
+                is_on_a_link |= with_classes(&here, terminal_is_on_a_link);
                 if let Some(is_terminal) = with_classes(&here, is_terminal) {
-                    return (is_terminal && is_painted && click.is_hand)
+                    return (is_terminal && is_painted && is_on_a_link)
                         .then(|| self.link_in_terminal(&here, click))?;
                 }
             }

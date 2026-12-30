@@ -7,8 +7,8 @@ const ON_A_LINK: &str = "xterm-cursor-pointer";
 
 /// Whether a click is on a terminal, by the classes of what lies there and of each thing that holds
 /// it: the first that answers counts. The links of a terminal are painted, so no system tells their
-/// address, only that the pointer is a hand over them. TaBear opens none: it hands the click to the
-/// app as one with Ctrl, or ⌘ on a Mac, which sends the link to the default browser.
+/// address, only [that there is one](terminal_is_on_a_link). TaBear opens none: it hands the click
+/// to the app as one with Ctrl, or ⌘ on a Mac, which sends the link to the default browser.
 #[must_use]
 pub fn is_terminal(classes: &[&str]) -> Option<bool> {
     if classes.contains(&OVER_IT) {
@@ -23,8 +23,8 @@ pub fn belongs_to_terminal(classes: &[&str]) -> bool {
     classes.iter().any(|class| class.starts_with(XTERM))
 }
 
-/// Whether the terminal itself says the pointer is over a link. It may take a moment to say so: the
-/// pointer is what counts.
+/// Whether the terminal says that the pointer is over a link, by the classes of a part of it. The
+/// path of a file counts as one too: nothing tells them apart.
 #[must_use]
 pub fn terminal_is_on_a_link(classes: &[&str]) -> bool {
     classes.contains(&ON_A_LINK)
