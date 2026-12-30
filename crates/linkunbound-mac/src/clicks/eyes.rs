@@ -17,7 +17,7 @@ use objc2_core_foundation::{
     CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType, CFURL, CGPoint, CGSize,
 };
 
-use super::page::{Element, Read, Size, is_a_block, is_main, link_around, origin_below};
+use super::page::{Element, Goes, Read, Size, is_a_block, is_main, link_around, origin_below};
 
 /// How long a click may wait to learn whether it fell on a link.
 pub const PATIENCE: Duration = Duration::from_millis(40);
@@ -82,28 +82,44 @@ pub fn origin_in(window: &Seen, until: Instant) -> Option<String> {
     autoreleasepool(|_| origin_below(window.clone(), || Instant::now() >= until))
 }
 
-/// The link of each click that TaBear takes, under the number it was asked with.
-pub fn answer_until_done(asks: &Receiver<Ask>, answer: &Sender<(u32, Option<String>)>) {
+/// What a click falls on that TaBear does something about.
+pub enum Under {
+    Link(String),
+    /// The app opens it itself, outside, once told to.
+    LinkInATerminal,
+}
+
+/// What each click falls on, under the number it was asked with.
+pub fn answer_until_done(asks: &Receiver<Ask>, answer: &Sender<(u32, Option<Under>)>) {
     give_up_soon();
     for ask in asks {
         if ask.asked.elapsed() >= PATIENCE {
             continue;
         }
-        let link = autoreleasepool(|_| link_at(ask.at, ask.process, &ask.app, ask.asked));
-        if answer.send((ask.id, link)).is_err() {
+        let under = autoreleasepool(|_| under(ask.at, ask.process, &ask.app, ask.asked));
+        if answer.send((ask.id, under)).is_err() {
             return;
         }
     }
 }
 
-fn link_at(at: CGPoint, process: i32, app: &App, asked: Instant) -> Option<String> {
+fn under(at: CGPoint, process: i32, app: &App, asked: Instant) -> Option<Under> {
     let found = Seen::app(process).settled_at(at)?;
     let link = link_around(found, || asked.elapsed() >= PATIENCE)?;
-    app.catches(&link.page, &link.url).or_else(|| {
-        is_main(&link.document)
-            .then(|| app.catches_in_main(&link.page, &link.url))
-            .flatten()
-    })
+    let main = || is_main(&link.document);
+    match &link.goes {
+        Goes::To(url) => app
+            .catches(&link.page, url)
+            .or_else(|| {
+                main()
+                    .then(|| app.catches_in_main(&link.page, url))
+                    .flatten()
+            })
+            .map(Under::Link),
+        Goes::WhereTheTerminalSays => (app.hands_over(&link.page, false)
+            || main() && app.hands_over(&link.page, true))
+        .then_some(Under::LinkInATerminal),
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -190,9 +206,22 @@ impl Seen {
     }
 }
 
+/// None of them where the app says it has no such thing, which macOS tells with a value of its own.
+fn names_in(said: CFRetained<CFType>) -> Vec<String> {
+    let Ok(said) = said.downcast::<CFArray>() else {
+        return Vec::new();
+    };
+    // SAFETY: an array of the accessibility tree holds objects, each looked at before it is used.
+    let said = unsafe { CFRetained::cast_unchecked::<CFArray<CFType>>(said) };
+    said.iter()
+        .filter_map(|one| one.downcast::<CFString>().ok())
+        .map(|name| name.to_string())
+        .collect()
+}
+
 impl Element for Seen {
     fn read(&self) -> Option<Read<Self>> {
-        let names = ["AXRole", "AXParent"].map(CFString::from_static_str);
+        let names = ["AXRole", "AXParent", "AXDOMClassList"].map(CFString::from_static_str);
         let names = CFArray::from_retained_objects(&names);
         let mut values: *const CFArray = std::ptr::null();
         let said = unsafe {
@@ -209,6 +238,7 @@ impl Element for Seen {
         let role = values.get(0)?.downcast::<CFString>().ok()?.to_string();
         Some(Read {
             role,
+            classes: values.get(2).map(names_in).unwrap_or_default(),
             holder: values
                 .get(1)
                 .and_then(|holder| holder.downcast::<AXUIElement>().ok())
