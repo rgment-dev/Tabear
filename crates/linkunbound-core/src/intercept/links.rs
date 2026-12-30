@@ -80,6 +80,10 @@ impl Links {
 }
 
 impl Matcher {
+    pub(super) fn takes_all(&self) -> bool {
+        self.said == Links::All
+    }
+
     /// Tried as it was sent and as a person reads it, `%C3%B3` being an «ó».
     pub(super) fn takes(&self, link: &str) -> bool {
         self.made.as_ref().is_none_or(|made| {

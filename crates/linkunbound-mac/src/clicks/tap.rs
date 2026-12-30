@@ -365,6 +365,7 @@ impl Tap {
         match released {
             Released::NotOurs => false,
             Released::SecondOfADouble => true,
+            Released::HandsOver { .. } => false,
             Released::Opens { url, program } => {
                 (self.heard)(Heard::Link {
                     url,

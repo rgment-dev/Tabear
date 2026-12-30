@@ -198,3 +198,32 @@ fn a_listed_origin_that_changes_more_than_a_local_port_is_paused() {
         assert_eq!(standing(accepted, listed), Standing::Paused, "{listed}");
     }
 }
+
+#[test]
+fn a_terminal_is_handed_over_only_from_the_interface_and_with_every_link_asked_for() {
+    let some = Links::Wildcard("example.com/*".to_owned());
+    let rows = [
+        ("app://main", "app://main/x", Links::All, true, true),
+        (
+            "app://main",
+            "https://site.test/x",
+            Links::All,
+            false,
+            false,
+        ),
+        (
+            "file://",
+            "file:///C:/notes/index.html",
+            Links::All,
+            false,
+            true,
+        ),
+        ("app://main", "app://main/x", some, false, false),
+    ];
+    for (origin, page, links, anywhere, in_main) in rows {
+        let watched = served(origin, links);
+        let app = &watched.apps()[0];
+        assert_eq!(app.hands_over(page, false), anywhere, "{page}");
+        assert_eq!(app.hands_over(page, true), in_main, "{page}");
+    }
+}

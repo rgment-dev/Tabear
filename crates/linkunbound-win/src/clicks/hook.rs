@@ -10,10 +10,11 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use linkunbound_core::intercept::{
-    App, Down, Patience, Point, Press, Released, Running, Watched, interface_of,
+    App, Down, Patience, Point, Press, Released, Running, Watched, belongs_to_terminal,
+    interface_of, is_terminal, terminal_is_on_a_link,
 };
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::Graphics::Gdi::{ClientToScreen, ScreenToClient};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
@@ -25,12 +26,13 @@ use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::{
     CUIAutomation8, HWINEVENTHOOK, IUIAutomation2, IUIAutomationCacheRequest, IUIAutomationElement,
     IUIAutomationTreeWalker, NotifyWinEvent, SetWinEventHook, TreeScope_Descendants,
-    UIA_BoundingRectanglePropertyId, UIA_CONTROLTYPE_ID, UIA_ControlTypePropertyId,
-    UIA_CustomControlTypeId, UIA_DocumentControlTypeId, UIA_EditControlTypeId,
-    UIA_FrameworkIdPropertyId, UIA_GroupControlTypeId, UIA_HyperlinkControlTypeId,
-    UIA_ListControlTypeId, UIA_ListItemControlTypeId, UIA_PaneControlTypeId,
-    UIA_ProcessIdPropertyId, UIA_TableControlTypeId, UIA_ValueIsReadOnlyPropertyId,
-    UIA_ValueValuePropertyId, UIA_WindowControlTypeId, UnhookWinEvent,
+    UIA_BoundingRectanglePropertyId, UIA_ButtonControlTypeId, UIA_CONTROLTYPE_ID,
+    UIA_ClassNamePropertyId, UIA_ControlTypePropertyId, UIA_CustomControlTypeId,
+    UIA_DocumentControlTypeId, UIA_EditControlTypeId, UIA_FrameworkIdPropertyId,
+    UIA_GroupControlTypeId, UIA_HyperlinkControlTypeId, UIA_ListControlTypeId,
+    UIA_ListItemControlTypeId, UIA_PaneControlTypeId, UIA_ProcessIdPropertyId,
+    UIA_TableControlTypeId, UIA_ValueIsReadOnlyPropertyId, UIA_ValueValuePropertyId,
+    UIA_WindowControlTypeId, UnhookWinEvent,
 };
 use windows::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForWindow, GetSystemMetricsForDpi,
@@ -46,11 +48,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_DESKTOPSWITCH,
     EVENT_SYSTEM_FOREGROUND, EnumChildWindows, EnumWindows, GA_ROOT, GUI_INMENUMODE,
     GUI_POPUPMENUMODE, GUI_SYSTEMMENUMODE, GUITHREADINFO, GW_OWNER, GWL_EXSTYLE, GetAncestor,
-    GetClassNameW, GetClientRect, GetGUIThreadInfo, GetMessageW, GetShellWindow, GetSystemMetrics,
-    GetWindow, GetWindowLongPtrW, GetWindowTextLengthW, GetWindowThreadProcessId, HC_ACTION, HHOOK,
-    IsHungAppWindow, IsIconic, IsWindowVisible, LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, OBJID_WINDOW,
-    PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG,
-    SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetWindowLongPtrW,
+    GetClassNameW, GetClientRect, GetForegroundWindow, GetGUIThreadInfo, GetMessageW,
+    GetShellWindow, GetSystemMetrics, GetWindow, GetWindowLongPtrW, GetWindowTextLengthW,
+    GetWindowThreadProcessId, HC_ACTION, HHOOK, IsHungAppWindow, IsIconic, IsWindowVisible,
+    LLMHF_INJECTED, MSG, MSLLHOOKSTRUCT, OBJID_WINDOW, PM_NOREMOVE, PeekMessageW, PostMessageW,
+    PostThreadMessageW, SM_CXDRAG, SM_CXVIRTUALSCREEN, SM_CYDRAG, SM_CYVIRTUALSCREEN,
+    SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SetForegroundWindow, SetWindowLongPtrW,
     SetWindowsHookExW, UnhookWindowsHookEx, WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT,
     WINEVENT_SKIPOWNPROCESS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WS_EX_TOOLWINDOW,
     WS_EX_TRANSPARENT, WindowFromPoint,
@@ -125,11 +128,17 @@ struct Click {
     asked: Instant,
 }
 
-/// The page a link belongs to, whether it is the one its window is made of, and where the link goes.
+/// The page a link belongs to, whether it is the one its window is made of, and what the link is.
 struct Link {
     page: String,
     is_main: bool,
-    url: String,
+    goes: Goes,
+}
+
+enum Goes {
+    To(String),
+    /// Where only the terminal that painted it knows.
+    WhereATerminalSays,
 }
 
 struct Under {
@@ -505,16 +514,20 @@ impl Hook {
             return false;
         };
         self.patience.borrow_mut().answered(&under.app.origin().key);
-        let caught = answer.and_then(|link| {
-            if link.is_main {
-                under.app.catches_in_main(&link.page, &link.url)
-            } else {
-                under.app.catches(&link.page, &link.url)
-            }
-        });
-        let Some(url) = caught else {
+        let Some(link) = answer else {
             return false;
         };
+        let app = &under.app;
+        let url = match &link.goes {
+            Goes::To(url) if link.is_main => app.catches_in_main(&link.page, url),
+            Goes::To(url) => app.catches(&link.page, url),
+            Goes::WhereATerminalSays => None,
+        };
+        let is_handed_over = matches!(link.goes, Goes::WhereATerminalSays)
+            && app.hands_over(&link.page, link.is_main);
+        if url.is_none() && !is_handed_over {
+            return false;
+        }
         let dpi = unsafe { GetDpiForWindow(under.window) };
         let slack = unsafe {
             (
@@ -523,9 +536,11 @@ impl Hook {
             )
         };
         self.pressed_on.set(under.window.0 as isize);
-        self.press
-            .borrow_mut()
-            .hold(down, slack, url, under.program);
+        let mut press = self.press.borrow_mut();
+        match url {
+            Some(url) => press.hold(down, slack, url, under.program),
+            None => press.hold_in_terminal(down, slack),
+        }
         true
     }
 
@@ -545,6 +560,10 @@ impl Hook {
             Released::SecondOfADouble => true,
             Released::Opens { url, program } => {
                 (self.heard)(Heard::Link { url, program });
+                true
+            }
+            Released::HandsOver { at } => {
+                hand_over(at, HWND(self.pressed_on.get() as *mut _));
                 true
             }
         }
@@ -700,6 +719,42 @@ fn give_back(from: Point, to: Option<Point>) {
     unsafe { SendInput(&events, size_of::<INPUT>() as i32) };
 }
 
+/// What a mouse message says is held down.
+const MK_LBUTTON: usize = 0x0001;
+const MK_CONTROL: usize = 0x0008;
+
+/// The click the app was not told of, as one with Ctrl. Told by a message and not by the keyboard:
+/// no key goes down that could stay so, or reach another app.
+fn hand_over(at: Point, within: HWND) {
+    let point = POINT { x: at.0, y: at.1 };
+    let window = unsafe { WindowFromPoint(point) };
+    // Something else may have come up there while the button was down.
+    if unsafe { GetAncestor(window, GA_ROOT) } != within {
+        return;
+    }
+    let mut inside = point;
+    if !unsafe { ScreenToClient(window, &raw mut inside) }.as_bool() {
+        return;
+    }
+    // As the click would have done, and so that the link is known to come from this app.
+    if unsafe { GetForegroundWindow() } != within {
+        answer_for_the_click();
+        let _ = unsafe { SetForegroundWindow(within) };
+    }
+    for (what, keys) in [
+        (WM_LBUTTONDOWN, MK_CONTROL | MK_LBUTTON),
+        (WM_LBUTTONUP, MK_CONTROL),
+    ] {
+        let _ = unsafe { PostMessageW(Some(window), what, WPARAM(keys), packed(inside)) };
+    }
+}
+
+/// A point as a mouse message carries it: two halves of 16 bits, each with its sign.
+fn packed(at: POINT) -> LPARAM {
+    let half = |of: i32| of as u32 & 0xFFFF;
+    LPARAM((half(at.y) << 16 | half(at.x)) as i32 as isize)
+}
+
 fn look_for_links(asked: &Receiver<Ask>, answer: &Sender<(u32, Option<Link>)>) {
     with_eyes(|eyes| answer_until_done(eyes, asked, answer));
 }
@@ -780,6 +835,9 @@ struct Eyes {
     asks: IUIAutomation2,
     looks: IUIAutomationCacheRequest,
     tree: IUIAutomationTreeWalker,
+    /// Goes from one page to the one that holds it in a single question. Step by step, from a
+    /// terminal as deep as they are, takes longer than a click may wait.
+    pages: IUIAutomationTreeWalker,
     /// What an element is and whose, never what it holds: it may be text being written.
     reads: IUIAutomationCacheRequest,
 }
@@ -795,15 +853,21 @@ impl Eyes {
             let looks = asks.CreateCacheRequest()?;
             looks.AddProperty(UIA_ControlTypePropertyId)?;
             looks.AddProperty(UIA_BoundingRectanglePropertyId)?;
+            looks.AddProperty(UIA_ClassNamePropertyId)?;
             let reads = asks.CreateCacheRequest()?;
             reads.AddProperty(UIA_ControlTypePropertyId)?;
             reads.AddProperty(UIA_ProcessIdPropertyId)?;
             reads.AddProperty(UIA_FrameworkIdPropertyId)?;
+            reads.AddProperty(UIA_ClassNamePropertyId)?;
             let tree = asks.RawViewWalker()?;
+            let kind = VARIANT::from(UIA_DocumentControlTypeId.0);
+            let page = asks.CreatePropertyCondition(UIA_ControlTypePropertyId, &kind)?;
+            let pages = asks.CreateTreeWalker(&page)?;
             Ok(Self {
                 asks,
                 looks,
                 tree,
+                pages,
                 reads,
             })
         }
@@ -834,8 +898,9 @@ impl Eyes {
             Some((found, kind, bounds))
         };
         let began = Instant::now();
-        let (_, kind, bounds) = look()?;
-        let settles = if is_a_block(kind) {
+        let (first, kind, bounds) = look()?;
+        // By then a terminal also says whether the pointer is over a link of its own.
+        let settles = if is_a_block(kind) && !with_classes(&first, belongs_to_terminal) {
             A_BLOCK_SETTLES_WITHIN
         } else {
             SETTLES_WITHIN
@@ -853,6 +918,9 @@ impl Eyes {
         let found = self.settled_at(click.at)?;
         let mut here = unsafe { found.BuildUpdatedCache(&self.reads) }.ok()?;
         let mut url = None;
+        // A button an app puts inside its terminal is no part of what the terminal paints.
+        let mut is_painted = true;
+        let mut is_on_a_link = false;
         for _ in 0..DEEPEST {
             // Something of another app may lie over the point without taking the click.
             if unsafe { here.CachedProcessId() }.ok()?.cast_unsigned() != click.process {
@@ -865,6 +933,16 @@ impl Eyes {
             if kind == UIA_HyperlinkControlTypeId && url.is_none() {
                 url = Some(address_of_link(&here)?);
             }
+            if url.is_none() {
+                if kind == UIA_ButtonControlTypeId {
+                    is_painted = false;
+                }
+                is_on_a_link |= with_classes(&here, terminal_is_on_a_link);
+                if let Some(is_terminal) = with_classes(&here, is_terminal) {
+                    return (is_terminal && is_painted && is_on_a_link)
+                        .then(|| self.link_in_terminal(&here, click))?;
+                }
+            }
             // Without a link below, whose page it is does not matter.
             if kind == UIA_DocumentControlTypeId && url.is_none() {
                 return None;
@@ -873,7 +951,7 @@ impl Eyes {
                 return url.map(|url| Link {
                     is_main: self.is_main(&here, click),
                     page,
-                    url,
+                    goes: Goes::To(url),
                 });
             }
             if click.asked.elapsed() >= PATIENCE {
@@ -882,6 +960,47 @@ impl Eyes {
             here = unsafe { self.tree.GetParentElementBuildCache(&here, &self.reads) }.ok()?;
         }
         None
+    }
+
+    fn link_in_terminal(&self, terminal: &IUIAutomationElement, click: &Click) -> Option<Link> {
+        let (holds, page) = self.page_above(terminal, click)?;
+        let is_main = covers(&holds, HWND(click.window as *mut _))
+            && !self.is_in_a_page(&holds, click)
+            && click.asked.elapsed() < PATIENCE;
+        Some(Link {
+            page,
+            is_main,
+            goes: Goes::WhereATerminalSays,
+        })
+    }
+
+    /// The nearest page with an address that holds this, and the address.
+    fn page_above(
+        &self,
+        inside: &IUIAutomationElement,
+        click: &Click,
+    ) -> Option<(IUIAutomationElement, String)> {
+        let mut here = inside.clone();
+        while click.asked.elapsed() < PATIENCE {
+            here = unsafe { self.pages.GetParentElementBuildCache(&here, &self.reads) }.ok()?;
+            if unsafe { here.CachedProcessId() }.ok()?.cast_unsigned() != click.process {
+                return None;
+            }
+            if let Some(address) = address_of_page(&here) {
+                return Some((here, address));
+            }
+        }
+        None
+    }
+
+    /// Whether another page holds this one. The first of a window hangs from the window itself, which
+    /// spares walking up to the desktop.
+    fn is_in_a_page(&self, page: &IUIAutomationElement, click: &Click) -> bool {
+        let hangs_from_the_window =
+            unsafe { self.tree.GetParentElementBuildCache(page, &self.reads) }
+                .and_then(|up| unsafe { up.CachedFrameworkId() })
+                .is_ok_and(|framework| framework == "Win32");
+        !hangs_from_the_window && self.page_above(page, click).is_some()
     }
 
     /// From the window down to the first pages with an address, and not into them: of the app only
@@ -933,6 +1052,13 @@ impl Eyes {
         }
         false
     }
+}
+
+fn with_classes<T>(element: &IUIAutomationElement, told: impl Fn(&[&str]) -> T) -> T {
+    let classes = unsafe { element.CachedClassName() }
+        .unwrap_or_default()
+        .to_string();
+    told(&classes.split_whitespace().collect::<Vec<_>>())
 }
 
 fn covers(page: &IUIAutomationElement, window: HWND) -> bool {
@@ -1143,6 +1269,15 @@ mod tests {
         second: LPARAM,
     ) -> LRESULT {
         unsafe { DefWindowProcW(window, what, first, second) }
+    }
+
+    #[test]
+    fn a_point_of_a_message_keeps_its_sign_on_both_sides() {
+        for (x, y) in [(0, 0), (460, 90), (-3, 12), (12, -3), (-1, -1)] {
+            let packed = packed(POINT { x, y }).0 as u32;
+            let half = |of: u32| i32::from((of & 0xFFFF) as u16 as i16);
+            assert_eq!((half(packed), half(packed >> 16)), (x, y));
+        }
     }
 
     #[test]

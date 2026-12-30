@@ -111,6 +111,14 @@ which application it is and lets the click through. To answer in time, it turns
 on the accessibility support of the applications you ticked, which can make them
 a little slower.
 
+**In the terminal** of an application you ticked, TaBear reads neither the link
+nor the text. It only checks whether the click lands on a terminal, which page
+holds it and whether the pointer is over something that opens, such as a link. If
+so, it holds the click back and hands it to the application as if you were
+holding Ctrl, or Command on a Mac; it presses no key. The application opens the
+link in your default browser, and TaBear only gets the address if that browser is
+TaBear.
+
 **On a Mac**, it needs the **Accessibility** permission. macOS asks you for it
 when you turn Intercept links on, never before. That permission allows much more,
 such as reading what other applications show or controlling them. TaBear only uses

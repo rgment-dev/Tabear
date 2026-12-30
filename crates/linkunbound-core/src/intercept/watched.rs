@@ -129,6 +129,16 @@ impl App {
         self.caught(page, true, link)
     }
 
+    /// Whether a click on a link of a terminal is handed back to the app for the default browser.
+    /// `page` holds the terminal; `is_main` as in `catches_in_main`. Its address is not known, so an
+    /// app of which only some links were asked for keeps them all.
+    #[must_use]
+    pub fn hands_over(&self, page: &str, is_main: bool) -> bool {
+        self.ways
+            .iter()
+            .any(|way| way.links.takes_all() && way.click.is_interface(page, is_main))
+    }
+
     fn caught(&self, page: &str, is_main: bool, link: &str) -> Option<String> {
         let link = unwrapped(link)?;
         let host = crate::host_of(&link)?;
