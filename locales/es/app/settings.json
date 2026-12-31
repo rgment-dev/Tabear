@@ -293,8 +293,6 @@
   "sourceSave": "Guardar",
   "trayTitle": "Ocultar el icono de la bandeja",
   "trayNote": "Para volver aquí, abre TaBear desde tus aplicaciones",
-  "quitTitle": "Cerrar TaBear por completo",
-  "quitButton": "Salir",
   "notifyTitle": "Avisar cuando una regla abre sin preguntar",
   "notifyNote": "Un aviso breve, con la opción de deshacer",
   "troubleSection": "Si algo va mal",

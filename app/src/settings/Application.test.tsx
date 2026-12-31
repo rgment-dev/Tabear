@@ -205,14 +205,11 @@ describe("application settings", () => {
     });
   });
 
-  /// The resident asks the feed on its own; the switch is the one way to say not to, and it has
-  /// to read back what is in force.
-  it("shows the tray icon as it comes, with no way out offered here", async () => {
+  it("shows the tray icon as it comes", async () => {
     mount();
     expect(
       await screen.findByRole("switch", { name: "Ocultar el icono de la bandeja" }),
     ).not.toBeChecked();
-    expect(screen.queryByRole("button", { name: "Salir" })).toBeNull();
   });
 
   it.each([["Alt+Shift+L"], [null]])(
@@ -229,16 +226,16 @@ describe("application settings", () => {
     },
   );
 
-  it("offers to quit while the tray icon is hidden", async () => {
+  it("reads a hidden tray icon back as hidden", async () => {
     answers({ ...PREFS, tray_hidden: true });
     mount();
     expect(
       await screen.findByRole("switch", { name: "Ocultar el icono de la bandeja" }),
     ).toBeChecked();
-    await userEvent.click(screen.getByRole("button", { name: "Salir" }));
-    expect(invoke).toHaveBeenLastCalledWith("app_quit");
   });
 
+  /// The resident asks the feed on its own; the switch is the one way to say not to, and it has
+  /// to read back what is in force.
   it("lets the background look for releases be turned off", async () => {
     mount();
     const look = await screen.findByRole("switch", {

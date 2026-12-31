@@ -341,7 +341,6 @@ impl Ui {
             tray.show(!prefs.tray_hidden);
             tray.relabel(&self.words.get());
         }
-        taken::keep_the_pause_in_reach(self, prefs.tray_hidden);
         self.hold(prefs.shortcut.as_deref());
     }
 

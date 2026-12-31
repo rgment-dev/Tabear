@@ -1,5 +1,4 @@
 about
-app_quit
 appearance_desktop
 appearance_get
 appearance_picker_placed

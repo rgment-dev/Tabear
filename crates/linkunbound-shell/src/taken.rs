@@ -48,14 +48,6 @@ pub fn pause_or_go_on(ui: &Ui) {
     tell_the_tray(ui);
 }
 
-/// The pause is only offered on the tray icon: hidden with it, nothing could lift it.
-pub fn keep_the_pause_in_reach(ui: &Ui, tray_hidden: bool) {
-    if tray_hidden {
-        ui.clicks.borrow_mut().go_on(&Current, heard);
-        tell_the_tray(ui);
-    }
-}
-
 fn tell_the_tray(ui: &Ui) {
     if let Some(tray) = &ui.tray {
         tray.offer_the_pause(ui.clicks.borrow().paused());

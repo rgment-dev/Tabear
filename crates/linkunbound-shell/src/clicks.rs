@@ -44,12 +44,6 @@ impl<S: Clicks> Taking<S> {
         self.hold(system, heard);
     }
 
-    pub fn go_on(&mut self, system: &S, heard: impl Fn(Caught) + Send + 'static) {
-        if self.paused {
-            self.pause_or_go_on(system, heard);
-        }
-    }
-
     /// Whether it is paused, or nothing while there is nothing to pause.
     #[must_use]
     pub fn paused(&self) -> Option<bool> {
@@ -176,42 +170,6 @@ mod tests {
         let asked = mac.catching().len();
         assert!(!taking.hold_again(&mac, |_| {}));
         assert_eq!(mac.catching().len(), asked);
-    }
-
-    #[test]
-    fn going_on_lifts_a_pause_and_holds_again() {
-        let windows = System::<WindowsLike>::new().catching_clicks();
-        let mut taking = Taking::default();
-        taking.follow(&windows, apps(&["com.chat"]), |_| {});
-        taking.pause_or_go_on(&windows, |_| {});
-        taking.go_on(&windows, |_| {});
-        assert_eq!(taking.paused(), Some(false));
-        assert_eq!(windows.holds_on_the_clicks(), 1);
-    }
-
-    #[test]
-    fn going_on_with_no_pause_changes_nothing() {
-        let windows = System::<WindowsLike>::new().catching_clicks();
-        let mut taking = Taking::default();
-        taking.follow(&windows, apps(&["com.chat"]), |_| {});
-        taking.go_on(&windows, |_| {});
-        assert_eq!(taking.paused(), Some(false));
-        assert_eq!(windows.catching().len(), 1);
-        assert_eq!(windows.holds_on_the_clicks(), 1);
-    }
-
-    #[test]
-    fn going_on_lifts_a_pause_even_with_no_app_on() {
-        let windows = System::<WindowsLike>::new().catching_clicks();
-        let mut taking = Taking::default();
-        taking.follow(&windows, apps(&["com.chat"]), |_| {});
-        taking.pause_or_go_on(&windows, |_| {});
-        taking.follow(&windows, Watched::default(), |_| {});
-        taking.go_on(&windows, |_| {});
-        assert_eq!(windows.holds_on_the_clicks(), 0);
-        taking.follow(&windows, apps(&["com.chat"]), |_| {});
-        assert_eq!(taking.paused(), Some(false));
-        assert_eq!(windows.holds_on_the_clicks(), 1);
     }
 
     #[test]

@@ -520,14 +520,6 @@ mod tests {
     }
 }
 
-/// The way out while the tray icon, whose menu has the other one, is hidden. With no resident
-/// there is nobody to tell and only this window to close.
-#[tauri::command]
-pub fn app_quit(app: AppHandle) {
-    linkunbound_shell::single::hand_over(linkunbound_core::QUIT);
-    crate::quit_with_the_resident(&app);
-}
-
 /// The picker over a sample link, so a look can be seen before it is kept. A resident already
 /// running takes the word over its socket; with none, one is started with it.
 #[tauri::command]

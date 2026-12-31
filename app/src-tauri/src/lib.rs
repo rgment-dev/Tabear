@@ -872,7 +872,6 @@ pub fn run() {
             appearance::appearance_reset,
             appearance::appearance_desktop,
             appearance::appearance_picker_placed,
-            shell::app_quit,
             shell::picker_preview,
             system::system_state,
             system::system_is_default,

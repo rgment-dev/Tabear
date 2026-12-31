@@ -21,15 +21,15 @@ Lo que queda después es un canal que usan algunas aplicaciones de Microsoft (y 
 
 ## El selector no aparece, no pasa nada
 
-- **TaBear no está funcionando.** Busca su ícono en la bandeja (detrás de la flecha `^` en Windows) o en la barra de menús. Si no está, o lo ocultaste, abre TaBear desde el menú Inicio, desde Aplicaciones o desde tu lista de apps en Linux.
+- **TaBear no está funcionando.** Busca su ícono en la bandeja (detrás de la flecha `^` en Windows) o en la barra de menús. Si no está, abre TaBear desde el menú Inicio, desde Aplicaciones o desde tu lista de apps en Linux.
 - **Hay una regla para ese enlace.** Se abrió directamente en un navegador que quizás quedó detrás de otras ventanas. Con el aviso activado verás *Una regla decidió por …*; revisa **Ajustes › Reglas**.
 - **En Mac, se está ejecutando desde la imagen de disco.** Muévelo a Aplicaciones y ábrelo desde ahí.
 
 ## No veo el ícono en la bandeja (Windows)
 
-Si activaste **Ocultar el icono de la bandeja**, abre TaBear desde el menú Inicio y desactívalo en **Ajustes › Aplicación**. Si no, está entre los íconos ocultos, detrás de la `^` a la derecha de la barra de tareas. Windows deja ahí cada aplicación nueva hasta que la arrastras a la barra, o la activas en Configuración de Windows › Personalización › Barra de tareas › Otros iconos de la bandeja del sistema.
+Está entre los íconos ocultos, detrás de la `^` a la derecha de la barra de tareas. Windows deja ahí cada aplicación nueva hasta que la arrastras a la barra, o la activas en Configuración de Windows › Personalización › Barra de tareas › Otros iconos de la bandeja del sistema.
 
-Cerrar la ventana de ajustes nunca detiene TaBear; solo **Salir** lo hace, en el menú de la bandeja o, con el ícono oculto, en **Ajustes › Aplicación**.
+Cerrar la ventana de ajustes nunca detiene TaBear; solo **Salir** en el menú de la bandeja lo hace.
 
 ## Interceptar enlaces está encendido y no hace nada (Mac)
 
@@ -111,7 +111,7 @@ Si eso lo arregla, déjalo para todas las sesiones agregando la línea `LINKUNBO
 
 ### No veo el ícono en la bandeja (Linux)
 
-Si activaste **Ocultar el icono de la bandeja**, abre TaBear desde la lista de apps y desactívalo en **Ajustes › Aplicación**. Si no, el ícono es un StatusNotifierItem. KDE Plasma lo muestra, y en GNOME necesita la extensión AppIndicator: Ubuntu la trae activada; en Debian o Fedora con GNOME instala `gnome-shell-extension-appindicator` y actívala en Extensiones. Sin ella TaBear sigue recibiendo enlaces, y al abrirlo desde la lista de apps aparece la ventana de ajustes.
+El ícono es un StatusNotifierItem. KDE Plasma lo muestra, y en GNOME necesita la extensión AppIndicator: Ubuntu la trae activada; en Debian o Fedora con GNOME instala `gnome-shell-extension-appindicator` y actívala en Extensiones. Sin ella TaBear sigue recibiendo enlaces, y al abrirlo desde la lista de apps aparece la ventana de ajustes.
 
 ### X11 y Wayland se comportan distinto
 

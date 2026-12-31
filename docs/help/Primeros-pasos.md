@@ -51,8 +51,6 @@ TaBear funciona en segundo plano, en la **bandeja del sistema** en Windows y Lin
 - **Clic derecho › Salir** lo detiene. Cerrar la ventana de ajustes *no* lo detiene: la parte que recibe los enlaces sigue funcionando.
 - El atajo global **`Alt+Shift+L`** (en Mac, `⌥⇧L`) abre los ajustes desde cualquier lugar. En Linux con Wayland, tu escritorio te pide confirmarlo primero. Puedes cambiarlo en [[Ajustes|Ajustes#aplicación]].
 
-¿No quieres el ícono ahí? Activa **Ocultar el icono de la bandeja** (en Mac, **Ocultar el icono de la barra de menús**) en **Ajustes › Aplicación**. TaBear sigue funcionando, y al abrirlo otra vez desde tus aplicaciones aparecen los ajustes, donde queda entonces **Salir**.
-
 En Windows, un ícono nuevo de la bandeja empieza en el área oculta detrás de la flecha **`^`**, a la derecha de la barra de tareas. Arrástralo a la barra, o actívalo en Configuración de Windows › Personalización › Barra de tareas › Otros iconos de la bandeja del sistema.
 
 En Linux, un clic en el ícono abre los ajustes. GNOME muestra el ícono solo con la extensión AppIndicator, que Ubuntu trae activada; sin ella, abre TaBear desde la lista de apps. Consulta [[Solución de problemas|Solución-de-problemas#linux]].

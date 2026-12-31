@@ -21,15 +21,15 @@ What's left after that is a channel some Microsoft apps (and Windows widgets and
 
 ## The picker doesn't appear, nothing happens
 
-- **TaBear isn't running.** Look for its icon in the tray (behind the `^` arrow on Windows) or the menu bar. If it isn't there, or you hid it, open TaBear from the Start menu, Applications or your Linux app list.
+- **TaBear isn't running.** Look for its icon in the tray (behind the `^` arrow on Windows) or the menu bar. If it isn't there, open TaBear from the Start menu, Applications or your Linux app list.
 - **There's a rule for that link.** It opened straight away in a browser that may be behind other windows. With the notice turned on you'll see *A rule decided for …*; check **Settings › Rules**.
 - **On a Mac, it's running from the disk image.** Move it to Applications and open it from there.
 
 ## I don't see the tray icon (Windows)
 
-If you turned on **Hide the tray icon**, open TaBear from the Start menu and turn it off under **Settings › Application**. Otherwise it's in the hidden icons, behind the `^` at the right of the taskbar. Windows keeps every new app there until you drag it onto the bar, or turn it on under Windows Settings › Personalization › Taskbar › Other system tray icons.
+It's in the hidden icons, behind the `^` at the right of the taskbar. Windows keeps every new app there until you drag it onto the bar, or turn it on under Windows Settings › Personalization › Taskbar › Other system tray icons.
 
-Closing the settings window never stops TaBear; only **Exit** does, in the tray menu or, with the icon hidden, under **Settings › Application**.
+Closing the settings window never stops TaBear; only **Exit** in the tray menu does.
 
 ## Intercept links is on and does nothing (Mac)
 
@@ -111,7 +111,7 @@ If that fixes it, keep it for every session by adding the line `LINKUNBOUND_SAFE
 
 ### I don't see the tray icon (Linux)
 
-If you turned on **Hide the tray icon**, open TaBear from the app list and turn it off under **Settings › Application**. Otherwise, the icon is a StatusNotifierItem. KDE Plasma shows it, and on GNOME it needs the AppIndicator extension: Ubuntu brings it turned on; on Debian or Fedora with GNOME install `gnome-shell-extension-appindicator` and turn it on under Extensions. Without it TaBear still receives links, and opening it from the app list brings up the settings window.
+The icon is a StatusNotifierItem. KDE Plasma shows it, and on GNOME it needs the AppIndicator extension: Ubuntu brings it turned on; on Debian or Fedora with GNOME install `gnome-shell-extension-appindicator` and turn it on under Extensions. Without it TaBear still receives links, and opening it from the app list brings up the settings window.
 
 ### X11 and Wayland behave differently
 
