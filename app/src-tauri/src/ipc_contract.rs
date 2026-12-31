@@ -297,7 +297,6 @@ fn answers() -> BTreeMap<&'static str, Value> {
         ("appearance_picker_placed", json!(true)),
         ("appearance_set", look()),
         ("appearance_reset", look()),
-        ("app_quit", nothing.clone()),
         ("picker_preview", nothing.clone()),
         ("system_state", state()),
         ("system_is_default", json!(true)),

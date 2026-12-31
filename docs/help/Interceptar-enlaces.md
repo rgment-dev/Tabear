@@ -77,7 +77,7 @@ Son cosas distintas. Aquí eliges en qué apps TaBear recibe tus clics. En [[Reg
 
 ## Si algo te molesta
 
-- **Una pausa**: clic derecho en el ícono de la bandeja, o de la barra de menús en Mac › **Pausar Interceptar enlaces**. Dura hasta que la quites, ocultes el ícono o reinicies TaBear. Con el ícono oculto, apaga **Interceptar enlaces** en **Ajustes › Predeterminadas**.
+- **Una pausa**: clic derecho en el ícono de la bandeja, o de la barra de menús en Mac › **Pausar Interceptar enlaces**. Dura hasta que la quites o reinicies TaBear.
 - **Una app lenta**: si no responde a tiempo a varios clics seguidos, TaBear la suelta y te avisa. Vuelve a abrir sus propios enlaces. Para probar otra vez, pon la pausa y quítala.
 
 ## Lo que no puede interceptar

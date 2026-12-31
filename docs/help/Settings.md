@@ -81,7 +81,7 @@ A preview of the picker, with your own browsers, stays in view and changes with 
 | General | **App language** | Automatic, English, Spanish |
 | | **Launch at system startup** | The first link of each session opens instantly. On Windows it can also be turned off in Windows Settings › Apps › Startup; on a Mac, in System Settings › General › Login Items. On Linux it goes through your desktop's Background portal where it offers one, which may ask you to confirm, or else through an entry in `~/.config/autostart/`; your desktop's startup applications list it |
 | | **Shortcut to open settings** | Press the button, then the combination you want; `Esc` or `Tab` leaves it as it was. **Remove** turns it off. If another app already uses it, it says so. On Linux with Wayland your desktop holds it and asks you to confirm it, and the page shows the combination it kept. See [Troubleshooting](Troubleshooting#linux) |
-| | **Hide the tray icon** (on a Mac, **Hide the menu bar icon**) | Off to begin with. TaBear keeps working without it: open it again from your apps to come back here. While it's hidden, **Exit** is right below. If Intercept links was paused, hiding the icon resumes it |
+| | **Hide the tray icon** (on a Mac, **Hide the menu bar icon**) | Off to begin with. TaBear keeps working without it: open it again from your apps to come back here. |
 | | **Warn when a rule opens without asking** | The brief notice with *Undo*. See [[Rules|Rules#when-a-rule-decides]] |
 | Updates | **Look for new versions in the background** | Every six hours, without opening this window. See [[Updates]] |
 | | **Install them on their own** | On a copy that updates itself: while the picker is out of sight; TaBear restarts on its own. Needs the background check |

@@ -1,12 +1,11 @@
 use std::rc::Rc;
 
-use linkunbound_core::{Origin, QUIT, normalise};
+use linkunbound_core::{Origin, normalise};
 use linkunbound_shell::handed::Handed;
-use linkunbound_shell::platform::{Asked, Current, Focus as _};
+use linkunbound_shell::platform::{Current, Focus as _};
 
 use crate::{
-    Arrival, Ui, announce, answered_by_rule, asked_for, fire, held, lent, life, present, preview,
-    store, ui,
+    Arrival, Ui, announce, answered_by_rule, fire, held, lent, life, present, preview, store, ui,
 };
 
 /// One link, start to finish, on the UI thread. Called the instant the socket
@@ -16,13 +15,9 @@ pub fn arrived(raw: String) {
         held::hold_for_the_loop(raw);
         return;
     };
-    let handed = Handed::read(&raw);
-    if handed.url == QUIT {
-        asked_for(Asked::Quit);
-        return;
-    }
     ui.catch_up();
     lent::go();
+    let handed = Handed::read(&raw);
     if let Some(token) = handed.token.clone() {
         Current.keep_for_the_next_window(token);
     }
@@ -60,30 +55,5 @@ pub fn pick(ui: &Rc<Ui>, url: String, source: Option<Origin>) {
     let arrival = Arrival { url, source };
     if life::picker(|| present(&ui.picker, &ui.words.get(), &ui.shown, arrival)) {
         ui.watch_focus();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::arrived;
-    use crate::tests::headless_ui;
-    use crate::{link_from, store};
-    use linkunbound_core::{Claim, QUIT};
-    use slint::ComponentHandle as _;
-
-    #[test]
-    fn the_word_to_quit_on_a_command_line_is_no_link() {
-        let said = ["tabear".to_owned(), QUIT.to_owned()];
-        assert_eq!(link_from(&said), None);
-    }
-
-    #[test]
-    fn a_word_to_quit_lets_go_of_the_shortcut_and_shows_no_picker() {
-        let ui = headless_ui();
-        store().note_shortcut(&Claim::Held("Alt+Shift+L".to_owned()));
-        assert_eq!(store().shortcut_held().as_deref(), Some("Alt+Shift+L"));
-        arrived(QUIT.to_owned());
-        assert_eq!(store().shortcut_held(), None);
-        assert!(!ui.picker.window().is_visible());
     }
 }

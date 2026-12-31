@@ -385,13 +385,6 @@ export default function Application({
               onChange={(tray_hidden) => apply("tray", { tray_hidden })}
             />
           </Line>
-          {prefs.tray_hidden && (
-            <Line title={t("quitTitle")}>
-              <Button small onClick={() => void invoke("app_quit").catch(noop)}>
-                {t("quitButton")}
-              </Button>
-            </Line>
-          )}
           <Line title={t("notifyTitle")} note={t("notifyNote")} refusal={refusalAt("notify")}>
             <Switch
               on={prefs.notify_on_rule}
