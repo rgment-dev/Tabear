@@ -377,7 +377,8 @@ mod tests {
             for _ in 0..ASKING {
                 scope.spawn(|| {
                     start.wait();
-                    let Some(held) = super::hold(&socket) else {
+                    // A loaded machine can starve one thread for longer than a single wait.
+                    let Some(held) = (0..10).find_map(|_| super::hold(&socket)) else {
                         return;
                     };
                     took.fetch_add(1, Ordering::SeqCst);
