@@ -34,4 +34,4 @@ freedesktop-icons = "0.4"
 # The versions Slint and winit already lock.
 resvg = "0.48"
 x11rb = { version = "0.13", features = ["randr"] }
-ksni = { version = "0.3", default-features = false, features = ["tokio"] }
+ksni = { version = "0.4", default-features = false, features = ["tokio"] }
