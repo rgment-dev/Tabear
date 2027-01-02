@@ -16610,7 +16610,7 @@ SOFTWARE.
 
 ## Text 288
 
-`zbus_names` 4.3.5, `zbus_utils` 6.2.1, `zbus_xml` 5.2.1, `zbus` 5.19.2, `zbus` 6.11.0, `zvariant` 5.15.2
+`zbus_names` 4.3.5, `zbus_utils` 6.3.0, `zbus_xml` 5.2.1, `zbus` 5.19.3, `zbus` 6.12.0, `zvariant` 5.15.2
 
 ```text
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
